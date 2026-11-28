@@ -5,6 +5,12 @@ export const IMAGE_VARIANTS: Record<string, number[]> = {
     480,
     800
   ],
+  "/carnaval-loader.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
   "/club-logos/ccds-debating-society.webp": [
     480
   ],
@@ -20,7 +26,11 @@ export const IMAGE_VARIANTS: Record<string, number[]> = {
     480,
     800
   ],
-  "/college-crest.webp": [],
+  "/college-crest.webp": [
+    480,
+    800,
+    1200
+  ],
   "/college-winter-citadel.webp": [
     480,
     800,
@@ -29,12 +39,67 @@ export const IMAGE_VARIANTS: Record<string, number[]> = {
   "/council-card-frame.webp": [
     480
   ],
+  "/council/principal-mozahidul-islam-chowdhury.webp": [],
   "/four-houses-heraldry.webp": [
     480,
     800,
     1200
   ],
+  "/gallery/carnaval-loader.webp": [
+    480,
+    800,
+    1200
+  ],
   "/hero-castle.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/ccds/moment-1.webp": [
+    480,
+    800,
+    1200
+  ],
+  "/houses/ccds/moment-2.webp": [
+    480,
+    800
+  ],
+  "/houses/ccds/moment-3.webp": [
+    480,
+    800
+  ],
+  "/houses/ccpac/moment-1.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/ccpac/moment-2.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/ccpac/moment-3.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/ccps/moment-1.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/ccps/moment-2.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/ccps/moment-3.webp": [
     480,
     800,
     1200,
