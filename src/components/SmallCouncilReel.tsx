@@ -345,15 +345,17 @@ export default function SmallCouncilReel() {
 
 
                       {/* tag chip: kept inside the frame's safe area, clear of the bottom ornaments */}
-                      <span
-                        className={`absolute bottom-[16%] left-[14%] right-[14%] text-center font-cinzel text-[8px] md:text-[9px] leading-snug tracking-[0.14em] uppercase px-2 py-1.5 border backdrop-blur-sm transition-colors duration-500 ${
-                          isActive
-                            ? "border-gold-2/40 bg-ink/80 text-bone"
-                            : "border-iron/50 bg-ink/60 text-bone-dim"
-                        }`}
-                      >
-                        {m.houseAllegiance}
-                      </span>
+                      {m.gotTitle && (
+                        <span
+                          className={`absolute bottom-[16%] left-[14%] right-[14%] text-center font-cinzel text-[8px] md:text-[9px] leading-snug tracking-[0.14em] uppercase px-2 py-1.5 border backdrop-blur-sm transition-colors duration-500 ${
+                            isActive
+                              ? "border-gold-2/40 bg-ink/80 text-bone"
+                              : "border-iron/50 bg-ink/60 text-bone-dim"
+                          }`}
+                        >
+                          {m.gotTitle}
+                        </span>
+                      )}
                     </button>
                   </div>
                 );
@@ -382,15 +384,14 @@ export default function SmallCouncilReel() {
 
 
             <div key={member.id} className="animate-fadeIn text-center min-w-0">
-              <p className="font-cinzel text-[10px] md:text-xs tracking-[0.42em] uppercase text-crimson-2">
-                {member.gotTitle}
-              </p>
-              <h3 className="font-cinzel text-xl md:text-[26px] font-semibold text-gold-2 mt-2 leading-snug">
+              <h3 className="font-cinzel text-xl md:text-[26px] font-semibold text-gold-2 leading-snug">
                 {member.name}
               </h3>
-              <p className="font-garamond italic text-bone-dim mt-1.5 text-sm md:text-base">
-                “{member.houseAllegiance}”
-              </p>
+              {member.gotTitle && (
+                <p className="font-cinzel text-[10px] md:text-xs tracking-[0.32em] uppercase text-crimson-2 mt-2">
+                  {member.gotTitle}
+                </p>
+              )}
             </div>
 
 
