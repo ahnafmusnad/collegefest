@@ -173,10 +173,6 @@ const MomentPrint: React.FC<{ moment: HouseMoment; index: number }> = ({ moment,
         <span className="-rotate-45 font-cinzel text-[10px] font-bold text-[#8ce8f2]">{ROMAN[index]}</span>
       </span>
     </div>
-    <figcaption className="px-2 pb-1 pt-3 text-center">
-      <p className="font-cinzel text-[14px] font-bold tracking-wide text-[#e7e3d8]">{moment.title}</p>
-      <p className="mt-1.5 font-garamond text-[14px] italic leading-snug text-bone-dim">{moment.caption}</p>
-    </figcaption>
   </figure>
 );
 
