@@ -77,16 +77,16 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
     ],
     /* ✏️ REPLACE NAMES + ADD PHOTOS */
     president: {
-      name: 'President Name',
+      name: 'Rajarshi Das Gupta',
       role: 'President, CCPAC',
       title: 'Lord of Winterfell',
       image: '/images/houses/ccpac/president.webp',
       quote: 'The universe is the oldest book in the realm — we simply learn to read it together.'
     },
     coreMembers: [
-      { name: 'Member Name', role: 'General Secretary', title: 'Maester of the Stars', image: '/images/houses/ccpac/member-1.webp' },
-      { name: 'Member Name', role: 'Organizing Secretary', title: 'Warden of the North', image: '/images/houses/ccpac/member-2.webp' },
-      { name: 'Member Name', role: 'Head, Olympiad Wing', title: 'First Ranger', image: '/images/houses/ccpac/member-3.webp' }
+      { name: 'Efaj Mahadi Bhuiyan', role: 'Vice President', title: 'Warden of the North', image: '/images/houses/ccpac/member-1.webp' },
+      { name: 'Labib Hasan', role: 'General Secretary', title: 'Maester of the Stars', image: '/images/houses/ccpac/member-2.webp' },
+      { name: 'Arithra Chowdhury', role: 'Joint Secretary', title: 'First Ranger', image: '/images/houses/ccpac/member-3.webp' }
     ],
     moments: [
       { img: '/images/houses/ccpac/moment-1.webp', title: 'Vigil Under the Stars', caption: 'An observation night on the Citadel grounds.' },
@@ -120,16 +120,16 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
     ],
     /* ✏️ REPLACE NAMES + ADD PHOTOS */
     president: {
-      name: 'President Name',
+      name: 'Sudhriti Paul',
       role: 'President, The Muses',
       title: 'Dragonlord of the Muses',
       image: '/images/houses/muses/president.webp',
       quote: 'A single well-chosen word can set a whole hall on fire.'
     },
     coreMembers: [
-      { name: 'Member Name', role: 'Vice President', title: 'Hand of the Queen', image: '/images/houses/muses/member-1.webp' },
-      { name: 'Member Name', role: 'General Secretary', title: 'Master of Scrolls', image: '/images/houses/muses/member-2.webp' },
-      { name: 'Member Name', role: 'Head, Cultural Wing', title: 'Keeper of the Flame', image: '/images/houses/muses/member-3.webp' }
+      { name: 'Khadiza Nower Namira', role: 'Academic Vice-President', title: 'Hand of the Queen', image: '/images/houses/muses/member-1.webp' },
+      { name: 'Apurba Das Joy', role: 'Administrative Vice-President', title: 'Master of Scrolls', image: '/images/houses/muses/member-2.webp' },
+      { name: 'Sheikh Faisal', role: 'General Manager', title: 'Keeper of the Flame', image: '/images/houses/muses/member-3.webp' }
     ],
     moments: [
       { img: '/images/houses/muses/moment-1.webp', title: 'Keepers of the Word', caption: 'A literary evening of readings and recitations.' },
@@ -162,16 +162,16 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
     ],
     /* ✏️ REPLACE NAMES + ADD PHOTOS */
     president: {
-      name: 'President Name',
+      name: 'Sabbir Hossain',
       role: 'President, CCDS',
       title: 'Lord of Casterly Rock',
       image: '/images/houses/ccds/president.webp',
       quote: 'Every argument is a debt — and we always pay it in full.'
     },
     coreMembers: [
-      { name: 'Member Name', role: 'Vice President', title: 'Hand of the Lion', image: '/images/houses/ccds/member-1.webp' },
-      { name: 'Member Name', role: 'General Secretary', title: 'Master of Motions', image: '/images/houses/ccds/member-2.webp' },
-      { name: 'Member Name', role: 'Head, Training Wing', title: 'Keeper of the Gold', image: '/images/houses/ccds/member-3.webp' }
+      { name: 'Ahnaf Azim', role: 'Vice President', title: 'Hand of the Lion', image: '/images/houses/ccds/member-1.webp' },
+      { name: 'Jit Chowdhury', role: 'General Secretary', title: 'Master of Motions', image: '/images/houses/ccds/member-2.webp' },
+      { name: 'Fairoj Zahin', role: 'Joint Secretary', title: 'Keeper of the Gold', image: '/images/houses/ccds/member-3.webp' }
     ],
     moments: [
       { img: '/images/houses/ccds/moment-1.webp', title: 'The War of Words', caption: 'CCDS debaters at a national tournament.' },
@@ -204,16 +204,16 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
     ],
     /* ✏️ REPLACE NAMES + ADD PHOTOS */
     president: {
-      name: 'President Name',
+      name: 'Fariha Marium Masud',
       role: 'President, CCPS',
       title: 'Lord of Storm\'s End',
       image: '/images/houses/ccps/president.webp',
       quote: 'Ours is the fury — and the patience to wait for the perfect light.'
     },
     coreMembers: [
-      { name: 'Member Name', role: 'Vice President', title: 'Master of Light', image: '/images/houses/ccps/member-1.webp' },
-      { name: 'Member Name', role: 'General Secretary', title: 'Keeper of the Archive', image: '/images/houses/ccps/member-2.webp' },
-      { name: 'Member Name', role: 'Head, Contests Wing', title: 'Herald of the Stag', image: '/images/houses/ccps/member-3.webp' }
+      { name: 'Efaj Mahadi Bhuiyan', role: 'General Secretary', title: 'Keeper of the Archive', image: '/images/houses/ccps/member-1.webp' },
+      { name: 'Rabab Nayeem Siha', role: 'Vice President', title: 'Master of Light', image: '/images/houses/ccps/member-2.webp' },
+      { name: 'Rajdeep Das Neel', role: 'Vice President', title: 'Herald of the Stag', image: '/images/houses/ccps/member-3.webp' }
     ],
     moments: [
       { img: '/images/houses/ccps/moment-1.webp', title: 'Capture the Campus', caption: '200+ participants and 50+ expressive entries.' },
