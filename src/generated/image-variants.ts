@@ -105,6 +105,24 @@ export const IMAGE_VARIANTS: Record<string, number[]> = {
     1200,
     1600
   ],
+  "/houses/muses/moment-1.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/muses/moment-2.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
+  "/houses/muses/moment-3.webp": [
+    480,
+    800,
+    1200,
+    1600
+  ],
   "/iron-bank-frame.webp": [
     480,
     800
