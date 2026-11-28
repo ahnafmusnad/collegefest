@@ -15,12 +15,24 @@ import {
   Building2, 
   Users,
   Landmark,
-  ScrollText
+  ScrollText,
+  AlertCircle
 } from 'lucide-react';
+
+
+const WEB3FORMS_ENDPOINT = 'https://api.web3forms.com/submit';
+const WEB3FORMS_ACCESS_KEY = 'ad017366-f8f5-4a49-b26e-fc07579b76d9';
 
 
 const Sponsorships: React.FC = () => {
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [submittedRecord, setSubmittedRecord] = useState<{
+    orgName: string;
+    tierInterested: string;
+  } | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+  const [botcheck, setBotcheck] = useState(false);
   const [formData, setFormData] = useState({
     orgName: '',
     repName: '',
@@ -31,17 +43,106 @@ const Sponsorships: React.FC = () => {
   });
 
 
-  const handleFormSubmit = async (e: React.FormEvent) => {
+  const handleFormSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setFormSubmitted(true);
-    try {
-      const { default: confetti } = await import('canvas-confetti');
-      confetti({
-        particleCount: 70,
-        spread: 60,
-        origin: { y: 0.7 }
+    if (isSubmitting) return;
+
+    // Honeypot guard: ignore automated bot submissions
+    if (botcheck) {
+      setSubmittedRecord({
+        orgName: formData.orgName.trim() || 'Your Organization',
+        tierInterested: formData.tierInterested,
       });
-    } catch {}
+      setFormSubmitted(true);
+      return;
+    }
+
+    const orgName = formData.orgName.trim();
+    const repName = formData.repName.trim();
+    const email = formData.email.trim();
+    const phone = formData.phone.trim();
+    const tierInterested = formData.tierInterested;
+    const notes = formData.notes.trim();
+
+    if (!orgName || !repName || !email || !phone) {
+      setSubmitError('Please fill in all required organization, representative, email, and phone fields.');
+      return;
+    }
+
+    setIsSubmitting(true);
+    setSubmitError(null);
+
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
+
+    try {
+      const payload = new FormData();
+      payload.append('access_key', WEB3FORMS_ACCESS_KEY);
+      payload.append('subject', `New Sponsorship Petition: ${orgName} (${tierInterested})`);
+      payload.append('from_name', 'Carnaval da Chittagong College — Sponsorship Portal');
+      payload.append('name', repName);
+      payload.append('email', email);
+      payload.append('replyto', email);
+      payload.append('organization', orgName);
+      payload.append('phone', phone);
+      payload.append('desired_tier', tierInterested);
+      payload.append('notes', notes || 'No additional notes provided');
+
+      const response = await fetch(WEB3FORMS_ENDPOINT, {
+        method: 'POST',
+        headers: {
+          Accept: 'application/json',
+        },
+        body: payload,
+        signal: controller.signal,
+      });
+
+      const result: { success?: boolean; message?: string } | null = await response
+        .json()
+        .catch(() => null);
+
+      if (!response.ok || !result?.success) {
+        throw new Error(
+          result?.message ||
+            `Submission failed (HTTP ${response.status}). Please try again or email us directly.`
+        );
+      }
+
+      setSubmittedRecord({ orgName, tierInterested });
+      setFormSubmitted(true);
+      setFormData({
+        orgName: '',
+        repName: '',
+        email: '',
+        phone: '',
+        tierInterested,
+        notes: '',
+      });
+
+      try {
+        const { default: confetti } = await import('canvas-confetti');
+        confetti({
+          particleCount: 70,
+          spread: 60,
+          origin: { y: 0.7 }
+        });
+      } catch {}
+    } catch (err) {
+      if (err instanceof DOMException && err.name === 'AbortError') {
+        setSubmitError(
+          'The request timed out. Please check your internet connection and try again, or email us directly at carnavaldactgclg@gmail.com.'
+        );
+      } else if (err instanceof Error && err.message) {
+        setSubmitError(err.message);
+      } else {
+        setSubmitError(
+          'We could not dispatch your petition right now. Please try again or email us at carnavaldactgclg@gmail.com.'
+        );
+      }
+    } finally {
+      window.clearTimeout(timeoutId);
+      setIsSubmitting(false);
+    }
   };
 
 
@@ -204,6 +305,8 @@ const Sponsorships: React.FC = () => {
                     href="#sponsor-form"
                     onClick={() => {
                       setFormData(prev => ({ ...prev, tierInterested: tier.name }));
+                      setFormSubmitted(false);
+                      setSubmitError(null);
                     }}
                   >
                     Select Tier
@@ -317,46 +420,84 @@ const Sponsorships: React.FC = () => {
               </div>
               <h4 className="font-cinzel text-xl font-bold text-white">Your Petition Has Reached The High Chamber!</h4>
               <p className="font-sans text-xs text-bone-dim max-w-md mx-auto">
-                Our Master of Coin and Fest Convener have received your raven for the <strong>{formData.tierInterested}</strong>. A royal representative will dispatch a message shortly.
+                Our Master of Coin and Fest Convener have received your raven
+                {submittedRecord?.orgName ? (
+                  <>
+                    {' '}
+                    from <strong>{submittedRecord.orgName}</strong>
+                  </>
+                ) : null}{' '}
+                for the{' '}
+                <strong>{submittedRecord?.tierInterested ?? formData.tierInterested}</strong>. A
+                royal representative will dispatch a message shortly.
               </p>
               <Button
                 variant="secondary"
                 size="sm"
                 className="mt-3"
-                onClick={() => setFormSubmitted(false)}
+                onClick={() => {
+                  setFormSubmitted(false);
+                  setSubmitError(null);
+                }}
               >
                 Send Another Petition
               </Button>
             </div>
           ) : (
-            <form onSubmit={handleFormSubmit} className="space-y-4">
+            <form onSubmit={handleFormSubmit} aria-busy={isSubmitting} className="space-y-4">
+              {/* Honeypot field for Web3Forms spam protection */}
+              <input
+                type="checkbox"
+                name="botcheck"
+                tabIndex={-1}
+                autoComplete="off"
+                checked={botcheck}
+                onChange={(e) => setBotcheck(e.target.checked)}
+                className="hidden"
+                aria-hidden="true"
+              />
+
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
+                  <label htmlFor="sponsor-org" className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
                     Organization / Brand Name *
                   </label>
                   <input
+                    id="sponsor-org"
+                    name="organization"
                     type="text"
                     required
+                    disabled={isSubmitting}
+                    autoComplete="organization"
                     value={formData.orgName}
-                    onChange={(e) => setFormData({ ...formData, orgName: e.target.value })}
+                    onChange={(e) => {
+                      setSubmitError(null);
+                      setFormData(prev => ({ ...prev, orgName: e.target.value }));
+                    }}
                     placeholder="e.g. Apex Holdings, Stark Beverages"
-                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none disabled:opacity-60"
                   />
                 </div>
 
 
                 <div>
-                  <label className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
+                  <label htmlFor="sponsor-rep" className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
                     Representative Name & Title *
                   </label>
                   <input
+                    id="sponsor-rep"
+                    name="name"
                     type="text"
                     required
+                    disabled={isSubmitting}
+                    autoComplete="name"
                     value={formData.repName}
-                    onChange={(e) => setFormData({ ...formData, repName: e.target.value })}
+                    onChange={(e) => {
+                      setSubmitError(null);
+                      setFormData(prev => ({ ...prev, repName: e.target.value }));
+                    }}
                     placeholder="e.g. John Doe, Brand Manager"
-                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none disabled:opacity-60"
                   />
                 </div>
               </div>
@@ -364,44 +505,64 @@ const Sponsorships: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
+                  <label htmlFor="sponsor-email" className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
                     Official Email Address *
                   </label>
                   <input
+                    id="sponsor-email"
+                    name="email"
                     type="email"
                     required
+                    disabled={isSubmitting}
+                    autoComplete="email"
                     value={formData.email}
-                    onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                    onChange={(e) => {
+                      setSubmitError(null);
+                      setFormData(prev => ({ ...prev, email: e.target.value }));
+                    }}
                     placeholder="rep@brand.com"
-                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none disabled:opacity-60"
                   />
                 </div>
 
 
                 <div>
-                  <label className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
+                  <label htmlFor="sponsor-phone" className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
                     Contact Phone Number *
                   </label>
                   <input
+                    id="sponsor-phone"
+                    name="phone"
                     type="tel"
                     required
+                    disabled={isSubmitting}
+                    autoComplete="tel"
                     value={formData.phone}
-                    onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                    onChange={(e) => {
+                      setSubmitError(null);
+                      setFormData(prev => ({ ...prev, phone: e.target.value }));
+                    }}
                     placeholder="+880 1819-XXXXXX"
-                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none"
+                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none disabled:opacity-60"
                   />
                 </div>
               </div>
 
 
               <div>
-                <label className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
+                <label htmlFor="sponsor-tier" className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
                   Desired Partnership Tier *
                 </label>
                 <select
+                  id="sponsor-tier"
+                  name="desired_tier"
+                  disabled={isSubmitting}
                   value={formData.tierInterested}
-                  onChange={(e) => setFormData({ ...formData, tierInterested: e.target.value })}
-                  className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white outline-none"
+                  onChange={(e) => {
+                    setSubmitError(null);
+                    setFormData(prev => ({ ...prev, tierInterested: e.target.value }));
+                  }}
+                  className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white outline-none disabled:opacity-60"
                 >
                   <option value="Title Sponsor">Title Sponsor - Official Naming Rights</option>
                   <option value="Power Sponsor">Power Sponsor - Powered-By Naming</option>
@@ -413,25 +574,64 @@ const Sponsorships: React.FC = () => {
 
 
               <div>
-                <label className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
+                <label htmlFor="sponsor-notes" className="block text-xs font-cinzel font-semibold text-bone-dim mb-1">
                   Custom Inquiries & Desired Segment Alignments
                 </label>
                 <textarea
+                  id="sponsor-notes"
+                  name="notes"
                   rows={3}
+                  disabled={isSubmitting}
                   value={formData.notes}
-                  onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                    placeholder="Specify particular tournament co-branding, booth preferences, or campus activation ideas..."
-                    className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none resize-none"
+                  onChange={(e) => {
+                    setSubmitError(null);
+                    setFormData(prev => ({ ...prev, notes: e.target.value }));
+                  }}
+                  placeholder="Specify particular tournament co-branding, booth preferences, or campus activation ideas..."
+                  className="w-full px-4 py-3 rounded-xl bg-ink/80 border border-iron focus:border-ember focus:ring-1 focus:ring-ember text-xs text-white placeholder-ash outline-none resize-none disabled:opacity-60"
                 />
               </div>
+
+
+              {submitError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-3 p-3.5 rounded-xl bg-red-950/50 border border-red-500/60 text-xs text-red-100"
+                >
+                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0 mt-0.5" />
+                  <div className="space-y-1">
+                    <p className="font-semibold text-white">{submitError}</p>
+                    <p className="text-bone-dim">
+                      You can also contact our Sponsorship Wing directly at{' '}
+                      <a
+                        href="mailto:carnavaldactgclg@gmail.com"
+                        className="text-gold-2 underline hover:text-white"
+                      >
+                        carnavaldactgclg@gmail.com
+                      </a>{' '}
+                      or{' '}
+                      <a
+                        href="tel:+8801776810739"
+                        className="text-gold-2 underline hover:text-white"
+                      >
+                        +880 1776-810739
+                      </a>
+                      .
+                    </p>
+                  </div>
+                </div>
+              )}
 
 
               <div className="pt-2 text-center">
                 <Button
                   type="submit"
+                  disabled={isSubmitting}
                   className="w-full sm:w-auto"
                 >
-                  DISPATCH PETITION TO MASTER OF COIN
+                  {isSubmitting
+                    ? 'DISPATCHING PETITION...'
+                    : 'DISPATCH PETITION TO MASTER OF COIN'}
                 </Button>
               </div>
             </form>
