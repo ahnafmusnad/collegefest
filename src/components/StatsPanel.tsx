@@ -2,13 +2,14 @@ import { Fragment } from "react";
 import { Landmark, Swords, Trophy, Users } from "lucide-react";
 import { Reveal } from "./Reveal";
 import { CountUp } from "./CountUp";
+import { useContent } from "../content/ContentContext";
 /* ============================================================
    THE REALM IN NUMBERS — a single hanging tapestry
    One wide cloth suspended from an iron rod, carrying all
    four proclamations of the realm. No glare — just cloth
    that sways gently and lifts toward the viewer on hover.
    ============================================================ */
-const STATS = [
+const buildStats = (segmentCount: number) => [
   {
     icon: Landmark,
     end: 4,
@@ -19,7 +20,7 @@ const STATS = [
   },
   {
     icon: Swords,
-    end: 8,
+    end: segmentCount,
     label: "Competitive Segments",
     flavor: "battles of wit & might",
     accent: "#d8ded9",
@@ -99,6 +100,8 @@ const Divider = () => (
   </div>
 );
 export default function StatsPanel() {
+  const { content } = useContent();
+  const STATS = buildStats(content.segments.length);
   return (
     <div className="relative mx-auto max-w-5xl">
       {/* ---- heraldic overline ---- */}

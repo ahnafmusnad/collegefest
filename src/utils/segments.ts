@@ -1,0 +1,89 @@
+/**
+ * Shared segment helpers — one source of truth for how a trial's group and
+ * its schedule time are labelled across the public pages and the admin console.
+ */
+import type { Segment, SegmentGroupKey } from '../types';
+
+export const SEGMENT_GROUP_KEYS: SegmentGroupKey[] = ['group', 'solo', 'online'];
+
+export interface SegmentGroupMeta {
+  key: SegmentGroupKey;
+  /** Short label used in admin dropdowns and cards. */
+  label: string;
+  /** Longer public-facing description. */
+  description: string;
+}
+
+export const SEGMENT_GROUP_META: Record<SegmentGroupKey, SegmentGroupMeta> = {
+  group: {
+    key: 'group',
+    label: 'Group Segments',
+    description: 'Team trials contested on the Citadel grounds.',
+  },
+  solo: {
+    key: 'solo',
+    label: 'Solo Segments',
+    description: 'Individual on-ground trials — champions forged in person.',
+  },
+  online: {
+    key: 'online',
+    label: 'Online Segments',
+    description: 'Submit from anywhere — judged by scroll and screen.',
+  },
+};
+
+/** Dropdown options for the admin console. */
+export const SEGMENT_GROUP_OPTIONS = SEGMENT_GROUP_KEYS.map((key) => ({
+  value: key,
+  label: SEGMENT_GROUP_META[key].label,
+}));
+
+/** Legacy segment IDs from before the group became editable, kept so an
+ *  already-published snapshot can be back-filled on load. */
+const LEGACY_GROUP_BY_ID: Record<string, SegmentGroupKey> = {
+  'seg-debate-fest': 'group',
+  'seg-physics-auction': 'group',
+  'seg-team-quiz': 'group',
+  'seg-treasure-hunt': 'group',
+  'seg-physics-olympiad': 'solo',
+  'seg-english-olympiad': 'solo',
+  'seg-macro-photography': 'solo',
+  'seg-colour-hunt': 'solo',
+  'seg-scientific-article-writing': 'online',
+  'seg-why-is-it-debatable': 'online',
+  'seg-explaining-the-theory': 'online',
+  'seg-story-writing': 'online',
+  'seg-beyond-the-matrics': 'online',
+  'seg-scrapbook': 'online',
+  'seg-academic-meme': 'online',
+  'seg-where-words-bloom': 'online',
+  'seg-canvas-of-tales': 'online',
+  'seg-rewrite-the-history': 'online',
+  'seg-flip-the-script': 'online',
+  'seg-defend-the-character': 'online',
+};
+
+/** Fills in a missing/invalid group so older saved content keeps rendering. */
+export const resolveSegmentGroup = (segment: Pick<Segment, 'id' | 'segmentGroup'>): SegmentGroupKey => {
+  const value = segment.segmentGroup;
+  if (value === 'group' || value === 'solo' || value === 'online') return value;
+  return LEGACY_GROUP_BY_ID[segment.id] ?? 'online';
+};
+
+export const segmentGroupLabel = (segment: Pick<Segment, 'id' | 'segmentGroup'>): string =>
+  SEGMENT_GROUP_META[resolveSegmentGroup(segment)].label;
+
+/* ---------------------------------------------------------- schedule time */
+
+const TBA_TOKENS = new Set(['', 'tbd', 'tba', 't.b.a', 't.b.d', 'to be announced', 'to be decided', '-', '—', 'n/a']);
+
+/** True when a time has not been announced yet (empty, TBD, TBA, …). */
+export const isTimeTba = (time?: string | null): boolean =>
+  TBA_TOKENS.has((time ?? '').trim().toLowerCase());
+
+/** What a visitor should read for a time — a real time, else "TBA". */
+export const timeLabel = (time?: string | null): string =>
+  isTimeTba(time) ? 'TBA' : (time as string).trim();
+
+/** Tooltip / aria text for a TBA time. */
+export const TIME_TBA_TITLE = 'To be announced';

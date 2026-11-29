@@ -39,12 +39,21 @@ export interface ClubHouse {
   };
 }
 
+/** The two on-ground banners — team trials and solo trials — plus the online trials. */
+export type SegmentGroupKey = 'group' | 'solo' | 'online';
+
 export interface Segment {
   id: string;
   title: string;
   gotTitle: string;
   houseId: string;
   category: 'Debate' | 'Science & Tech' | 'Language & Literature' | 'Culture & Arts' | 'Gaming & Fun';
+  /**
+   * Which trial banner this competition flies under on the Segments page:
+   * group (team, on-ground), solo (individual, on-ground) or online.
+   * Editable from the admin console.
+   */
+  segmentGroup: SegmentGroupKey;
   prizePool: string;
   goldDragons: number; // GoT currency flair
   teamSize: string;

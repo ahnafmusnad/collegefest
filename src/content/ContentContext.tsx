@@ -19,6 +19,7 @@ import React, {
 import {
   buildDefaultContent,
   mergeDeep,
+  normalizeContent,
   THEME_COLOR_CSS_VARS,
   type SiteContent,
   type ThemeColors,
@@ -73,7 +74,7 @@ const readCache = (): SiteContent | null => {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    return mergeDeep(buildDefaultContent(), JSON.parse(raw));
+    return normalizeContent(mergeDeep(buildDefaultContent(), JSON.parse(raw)));
   } catch {
     return null;
   }
@@ -150,7 +151,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({
         .maybeSingle();
       if (error) throw error;
       if (data?.content) {
-        const merged = mergeDeep(buildDefaultContent(), data.content);
+        const merged = normalizeContent(mergeDeep(buildDefaultContent(), data.content));
         setContent(merged);
         writeCache(merged);
         setLastSavedAt(data.updated_at ?? null);
@@ -188,7 +189,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({
 
   const publishContent = useCallback(
     async (next: SiteContent): Promise<PublishResult> => {
-      const doc = structuredClone(next);
+      const doc = normalizeContent(next);
       if (!supabase) {
         // Preview mode: persist only to this browser.
         writeCache(doc);

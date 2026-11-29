@@ -1,6 +1,7 @@
 import React from 'react';
 import { useContent } from '../content/ContentContext';
-import { ClubHouse, Segment } from '../types';
+import { ClubHouse, Segment, SegmentGroupKey } from '../types';
+import { resolveSegmentGroup, SEGMENT_GROUP_META, timeLabel, TIME_TBA_TITLE } from '../utils/segments';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
 import Button from '../components/ui/Button';
@@ -31,7 +32,7 @@ interface SegmentsProps {
 }
 
 interface SegmentGroup {
-  key: string;
+  key: SegmentGroupKey;
   numeral: string;
   title: string;
   gotTitle: string;
@@ -39,78 +40,65 @@ interface SegmentGroup {
   icon: React.ReactNode;
   formatLabel: string;
   venueSummary: string;
-  segmentIds: string[];
 }
 
-const SEGMENT_GROUPS: SegmentGroup[] = [
+/* The three trial banners. Which segments fly under each banner is decided
+   per segment in the Admin Console (segmentGroup), so this list only holds
+   the decoration. */
+const GROUP_FRAMES: Omit<SegmentGroup, 'title'>[] = [
   {
     key: 'group',
     numeral: 'I',
-    title: 'Group Segments',
     gotTitle: 'Banners That March Together',
     blurb: 'Team trials on the Citadel grounds — bring your battalion.',
     icon: <Users className="h-4 w-4" />,
-    formatLabel: 'Teams of 3',
+    formatLabel: 'Teams',
     venueSummary: 'Chittagong College',
-    segmentIds: [
-      'seg-debate-fest',
-      'seg-physics-auction',
-      'seg-team-quiz',
-      'seg-treasure-hunt',
-    ],
   },
   {
     key: 'solo',
     numeral: 'II',
-    title: 'Solo Segments',
     gotTitle: 'One Name Upon The Crest',
-    blurb: 'Single champions forged in science, language and the lens.',
+    blurb: 'Single champions tested in person — science, language and the lens.',
     icon: <User className="h-4 w-4" />,
     formatLabel: 'Solo / Duo',
     venueSummary: 'Chittagong College',
-    segmentIds: [
-      'seg-physics-olympiad',
-      'seg-english-olympiad',
-      'seg-macro-photography',
-    ],
   },
   {
     key: 'online',
     numeral: 'III',
-    title: 'Online Segments',
     gotTitle: 'Ravens Across The Realm',
     blurb: 'Submit from anywhere — the realm judges by scroll and screen.',
     icon: <Globe className="h-4 w-4" />,
     formatLabel: 'Solo · Online Entry',
-    venueSummary: 'Chittagong College',
-    segmentIds: [
-      'seg-colour-hunt',
-      'seg-scientific-article-writing',
-      'seg-why-is-it-debatable',
-      'seg-explaining-the-theory',
-      'seg-story-writing',
-      'seg-beyond-the-matrics',
-      'seg-scrapbook',
-      'seg-academic-meme',
-    ],
+    venueSummary: 'Online Submission',
   },
 ];
 
-const resolveSegments = (ids: string[], all: Segment[]): Segment[] =>
-  ids
-    .map((id) => all.find((s) => s.id === id))
-    .filter((s): s is Segment => Boolean(s));
+type SegmentGroupWithSegments = SegmentGroup & { segments: Segment[] };
+
+const buildSegmentGroups = (all: Segment[]): SegmentGroupWithSegments[] =>
+  GROUP_FRAMES.map((frame) => ({
+    ...frame,
+    title: SEGMENT_GROUP_META[frame.key].label,
+    segments: all.filter((s) => resolveSegmentGroup(s) === frame.key),
+  })).filter((group) => group.segments.length > 0);
 
 const GroupFrameCard: React.FC<{
-  group: SegmentGroup;
+  group: SegmentGroupWithSegments;
+  /** A full-width banner lays its roster out in two columns on desktop. */
+  wide?: boolean;
   onOpenRulesModal: (segment: Segment) => void;
-}> = ({ group, onOpenRulesModal }) => {
+}> = ({ group, wide = false, onOpenRulesModal }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
   const FOUR_HOUSES = content.houses;
-  const segments = resolveSegments(group.segmentIds, content.segments);
-  const totalDragons = segments.reduce((sum, s) => sum + s.goldDragons, 0);
-  const venueSummary = group.venueSummary;
+  const segments = group.segments;
+
+  const venueSummary =
+    group.key === 'online'
+      ? segments.find((s) => s.venue)?.venue || group.venueSummary
+      : group.venueSummary;
   const dateSummary = FEST_METADATA.dates;
 
   return (
@@ -139,7 +127,11 @@ const GroupFrameCard: React.FC<{
         </header>
 
         {/* ── Roster ─────────────────────────────────────────── */}
-        <div className="mt-5 grid gap-3.5 md:grid-cols-2 lg:mt-4 lg:grid-cols-1">
+        <div
+          className={`mt-5 grid gap-3.5 md:grid-cols-2 xl:mt-4 ${
+            wide ? 'xl:grid-cols-2' : 'xl:grid-cols-1'
+          }`}
+        >
           {segments.map((seg) => (
             <button
               key={seg.id}
@@ -159,9 +151,12 @@ const GroupFrameCard: React.FC<{
               </span>
 
               <span className="shrink-0 text-right">
-                <span className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums">
+                <span
+                  className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
+                  title={TIME_TBA_TITLE}
+                >
                   <Clock className="h-3 w-3 text-[#5bc9d6]" />
-                  {seg.time}
+                  {timeLabel(seg.time)}
                 </span>
               </span>
 
@@ -220,14 +215,21 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
   const hero = content.pageHeroes.segments;
+  const segmentGroups = buildSegmentGroups(content.segments);
+  /* The on-ground banners sit side by side; the online banner — which carries
+     the most trials — runs full width beneath them with a two-column roster.
+     A banner with no segments is dropped entirely. */
+  const groundGroups = segmentGroups.filter((g) => g.key !== 'online');
+  const onlineGroup = segmentGroups.find((g) => g.key === 'online');
+  const groundColumns = groundGroups.length === 1 ? 'lg:grid-cols-1' : 'lg:grid-cols-2';
   return (
-    <div className="pt-24 pb-20 px-4 text-bone max-w-6xl mx-auto space-y-32">
+    <div className="pt-24 pb-20 px-4 text-bone max-w-6xl mx-auto space-y-24">
       {/* Page Hero */}
       <PageHero
         image={hero?.image ?? '/images/tour.webp'}
         eyebrow={hero?.eyebrow ?? 'The Citadel Trials of Skill'}
         title={hero?.title ?? 'Tourneys & Competitions'}
-        description={hero?.description ?? 'Fifteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.'}
+        description={hero?.description ?? `${content.segments.length} trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.`}
       >
         <div className="inline-flex items-center gap-3 rounded-2xl border border-gold/40 bg-ink-3/40 px-5 py-2.5 font-cinzel text-xs font-bold text-gold-2 backdrop-blur-md sm:text-sm">
           <Trophy className="h-4 w-4 text-gold" />
@@ -245,15 +247,23 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal }) => {
         </div>
       </Reveal>
 
-      {/* Three framed group banners — stacked on mobile, all three
-          abreast on desktop, each keeping its compact mobile shape. */}
-      <div className="grid grid-cols-1 gap-20 lg:grid-cols-3 lg:items-start lg:gap-6">
-        {SEGMENT_GROUPS.map((group, idx) => (
-          <Reveal key={group.key} delay={idx * 80}>
-            <GroupFrameCard group={group} onOpenRulesModal={onOpenRulesModal} />
-          </Reveal>
-        ))}
-      </div>
+      {/* The framed trial banners. Which segments appear under each banner
+          is set per segment in the Admin Console (Trial group). */}
+      {groundGroups.length > 0 && (
+        <div className={`grid grid-cols-1 gap-16 ${groundColumns} lg:items-start lg:gap-6`}>
+          {groundGroups.map((group, idx) => (
+            <Reveal key={group.key} delay={idx * 80}>
+              <GroupFrameCard group={group} onOpenRulesModal={onOpenRulesModal} />
+            </Reveal>
+          ))}
+        </div>
+      )}
+
+      {onlineGroup && (
+        <Reveal delay={80}>
+          <GroupFrameCard group={onlineGroup} wide onOpenRulesModal={onOpenRulesModal} />
+        </Reveal>
+      )}
 
       {/* Global Registration Banner */}
       <Reveal

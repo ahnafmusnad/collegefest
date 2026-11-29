@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useContent } from '../content/ContentContext';
+import { isTimeTba, timeLabel, TIME_TBA_TITLE } from '../utils/segments';
 import type { FestDaySchedule } from '../types';
 import { Reveal } from '../components/Reveal';
 import CitadelArenas from '../components/CitadelArenas';
@@ -256,10 +257,11 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
           <Reveal className="mx-auto max-w-3xl text-center">
             <Eyebrow>The Citadel Order of Events</Eyebrow>
             <h2 className={`font-cinzel mt-5 text-4xl font-bold tracking-wide sm:text-5xl ${SILVER}`}>
-              The 3-Day Festival Itinerary
+              The Festival Itinerary
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-bone-dim sm:text-base">
               Select a festival day to reveal tournament rounds, ceremonies, and stage acts.
+              Exact times are still to be announced.
             </p>
             <OrnamentRule className="mt-8" />
           </Reveal>
@@ -305,7 +307,7 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
                     {activeDaySchedule.gotTitle}
                   </h3>
                   <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-bone-dim sm:text-[11px]">
-                    {activeDaySchedule.date}
+                    {activeDaySchedule.date} &middot; Times TBA
                   </p>
                   <p className="font-garamond mt-1 max-w-2xl text-[12px] italic leading-snug text-bone/85 sm:text-[13px]">
                     {activeDaySchedule.description}
@@ -321,9 +323,14 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
                       key={`${activeDaySchedule.day}-${idx}`}
                       className="group grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b border-iron/20 py-2.5 transition-colors duration-300 last:border-0 sm:grid-cols-[70px_auto_1fr_auto] sm:gap-x-4 sm:px-3"
                     >
-                      {/* Time chip */}
-                      <span className="inline-flex items-center text-[11px] font-bold tracking-[0.14em] text-[#5bc9d6] transition-colors duration-300 group-hover:text-gold-2">
-                        {evt.time}
+                      {/* Time chip — “TBA” while the hour is unannounced */}
+                      <span
+                        className={`inline-flex items-center text-[11px] font-bold tracking-[0.14em] transition-colors duration-300 group-hover:text-gold-2 ${
+                          isTimeTba(evt.time) ? 'text-bone-dim italic' : 'text-[#5bc9d6]'
+                        }`}
+                        title={TIME_TBA_TITLE}
+                      >
+                        {timeLabel(evt.time)}
                       </span>
 
 
