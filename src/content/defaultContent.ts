@@ -230,6 +230,24 @@ const segmentOrderIndex = (id: string): number => {
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 };
 
+/** The factory place records, keyed by id. */
+const FACTORY_LOCATIONS = new Map(CAMPUS_LOCATIONS.map((loc) => [loc.id, loc]));
+
+/** The blurbs shipped before places became place-only. A snapshot still
+ *  carrying one of these has never been edited, so it gets the new wording. */
+const RETIRED_LOCATION_COPY: Record<string, string> = {
+  'loc-main-gate':
+    'The grand entrance to the Chittagong College heritage campus, where banners fly and the realm’s warriors gather each morning.',
+  'loc-admin-building':
+    'The historic heart of the college, where the Principal’s office presides and dignitaries are received during ceremonies.',
+  'loc-academic-building':
+    'The venerable academic block where the Debate Fest, both Olympiads and the Team Quiz unfold in halls of rigorous intellect.',
+  'loc-parade-ground':
+    'The open grounds where the Citadel gathers — opening and closing ceremonies, the Team Physics Auction, and the coronation of champions.',
+  'loc-parade-lane':
+    'A scenic lane along the parade grounds, alive with colour and light — home to the Macro Photography Contest and Colour Hunt.',
+};
+
 /**
  * Makes any stored content snapshot safe to render — run on cached content,
  * freshly fetched published content and before publishing:
@@ -239,6 +257,11 @@ const segmentOrderIndex = (id: string): number => {
  *   • a snapshot published before the online-segment rewrite has the retired
  *     trials swapped for the new ones, and its invented schedule times reset
  *     to "TBA" until the committee announces the real order;
+ *   • schedule venues are dropped everywhere — they are not fixed yet, and
+ *     they are not editable, so nothing should surface one;
+ *   • campus places become pure place descriptions: the retired "events
+ *     hosted here" lists go, and the factory blurbs (which named tournaments)
+ *     are replaced with the place-only wording;
  *   • never invents anything on later loads, so committee edits (including
  *     deletions) always stick.
  */
@@ -249,6 +272,32 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   out.segments = out.segments
     .filter((s) => !RETIRED_SEGMENT_IDS.has(s.id))
     .map((s) => ({ ...s, segmentGroup: resolveSegmentGroup(s) }));
+
+  // Venues are not fixed and no longer part of the schedule model.
+  out.schedule = out.schedule.map((day) => ({
+    ...day,
+    events: day.events.map(({ time, title, type }) => ({ time, title, type })),
+  }));
+
+  // Places describe themselves only — no "hosted here" lists, no event names
+  // in the blurb. Factory wording replaces the old tournament-naming text.
+  out.campusLocations = out.campusLocations.map((loc) => {
+    const factory = FACTORY_LOCATIONS.get(loc.id);
+    const { eventsHosted: _retired, ...place } =
+      loc as CampusLocation & { eventsHosted?: string[] };
+    const blurbsToReplace = [
+      RETIRED_LOCATION_COPY[loc.id],
+      factory?.description,
+    ].filter((text): text is string => Boolean(text));
+    const neverEdited = blurbsToReplace.some(
+      (text) => text.trim() === place.description.trim()
+    );
+    return {
+      ...place,
+      description:
+        neverEdited && factory ? factory.description : place.description,
+    };
+  });
 
   if (needsSegmentRewrite) {
     const existing = new Set(out.segments.map((s) => s.id));

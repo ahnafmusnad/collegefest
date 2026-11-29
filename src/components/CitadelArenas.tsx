@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
-import { ChevronDown, Gem, MapPin, X } from 'lucide-react';
+import { ChevronDown, MapPin, X } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 import type { CampusLocation } from '../types';
 import { Reveal } from './Reveal';
@@ -242,12 +242,12 @@ function DetailPlaque({
               <div className="flex items-start justify-between gap-3">
                 <span className="inline-flex items-center gap-2 rounded-full border border-iron bg-ink/70 px-4 py-1.5 font-cinzel text-[10px] tracking-[0.32em] text-mint">
                   <MapPin className="h-3.5 w-3.5" />
-                  SELECTED VENUE
+                  SELECTED LANDMARK
                 </span>
                 {onClose && (
                   <button
                     onClick={onClose}
-                    aria-label="Fold arena record"
+                    aria-label="Fold landmark record"
                     className="grid h-8 w-8 shrink-0 place-items-center border border-iron text-bone-dim transition-colors hover:border-mint/60 hover:text-mint lg:hidden"
                   >
                     <X className="h-4 w-4" />
@@ -271,25 +271,6 @@ function DetailPlaque({
           <p className="mt-6 max-w-2xl font-sans text-[16px] font-light leading-relaxed text-bone">
             {loc.description}
           </p>
-
-
-          <div className="mt-7">
-            <p className="flex items-center gap-2.5 font-cinzel text-[11px] font-semibold tracking-[0.3em] text-bone-dim">
-              <Gem className="h-3.5 w-3.5 text-teal-glow" />
-              TOURNAMENTS HOSTED HERE:
-            </p>
-            <div className="mt-4 flex flex-wrap gap-2.5">
-              {loc.eventsHosted.map((e) => (
-                <span
-                  key={e}
-                  className="group/chip cursor-default border border-iron bg-ink-3/60 px-3.5 py-2 font-sans text-sm text-bone transition-all duration-300 hover:border-teal-glow/70 hover:bg-teal-glow/10 hover:text-silver"
-                >
-                  <span className="mr-2 inline-block h-1.5 w-1.5 rounded-full bg-teal-glow align-middle transition-transform duration-300 group-hover/chip:scale-150" />
-                  {e}
-                </span>
-              ))}
-            </div>
-          </div>
 
 
           <FlourishDivider className="mt-8 h-4 w-full text-iron" />
@@ -381,7 +362,7 @@ export default function CitadelArenas() {
 
 
         <p className="mx-auto mt-3 max-w-lg font-sans text-xs font-light text-bone-dim sm:text-sm">
-          Explore key tournament venues situated across Chittagong College’s historic grounds.
+          Explore the historic places and landmarks that shape Chittagong College’s grounds.
         </p>
 
 

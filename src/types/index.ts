@@ -109,17 +109,16 @@ export interface FestDaySchedule {
   events: {
     time: string;
     title: string;
-    venue: string;
+    /** Venue and presenting house are left off until the committee fixes them. */
     type: 'ceremony' | 'competition' | 'entertainment' | 'banquet';
-    house?: string;
   }[];
 }
 
+/** A place on the campus map — name, alias, a purely descriptive blurb and its pin. */
 export interface CampusLocation {
   id: string;
   name: string;
   gotAlias: string;
   description: string;
   coordinates: { x: number; y: number };
-  eventsHosted: string[];
 }

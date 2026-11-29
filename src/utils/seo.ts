@@ -40,9 +40,9 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     path: '/description',
     title: 'Fest Chronicle, Schedule & Campus Map | Carnaval da Chittagong College 2026',
     description:
-      'Explore the official two-day event schedule (December 25–26, 2026), heritage campus venue map, festival lore, and FAQs for Carnaval da Chittagong College at Chawkbazar, Chattogram.',
+      'Explore the official two-day event schedule (December 25–26, 2026), heritage campus place map, festival lore, and FAQs for Carnaval da Chittagong College at Chawkbazar, Chattogram.',
     keywords:
-      'CDCC Schedule, Carnaval da Chittagong College Dates, Chittagong College Campus Map, December 25 26 2026 Fest, Chawkbazar Chittagong College Event, Parade Ground Chittagong College, CDCC FAQ',
+      'CDCC Schedule, Carnaval da Chittagong College Dates, Chittagong College Campus Places & Landmarks, December 25 26 2026 Fest, Chawkbazar Chittagong College Event, Parade Ground Chittagong College, CDCC FAQ',
     image: '/images/hero-castle.webp',
     imageAlt: 'The Red Citadel of Chittagong College under a winter storm',
     breadcrumbName: 'The Citadel Chronicle',

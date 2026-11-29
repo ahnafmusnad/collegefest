@@ -886,15 +886,15 @@ export const FEST_SCHEDULE: FestDaySchedule[] = [
     date: 'Friday, December 25, 2026',
     title: 'The Gathering of Banners',
     gotTitle: 'Prologue: When the Raven Sings',
-    description: 'The royal opening ceremony, the written olympiads, the National Debate Fest preliminaries, and the first frames of the photography contest. Exact timings are yet to be announced.',
+    description: 'The royal opening ceremony, the written olympiads, the National Debate Fest preliminaries, and the first frames of the photography contest. Venues and exact timings are yet to be announced.',
     events: [
-      { time: 'TBA', title: 'Grand Opening Ceremony & Principal’s Proclamation', venue: 'Parade Ground', type: 'ceremony' },
-      { time: 'TBA', title: 'National Debate Fest — Preliminary Rounds', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
-      { time: 'TBA', title: 'Physics Olympiad — Written Round', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'English Olympiad — Written Round', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Team Quiz — Preliminary Rounds', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Macro Photography Contest — On-Spot Window', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
-      { time: 'TBA', title: 'Day 1 Prize Distribution', venue: 'Parade Ground', type: 'ceremony' }
+      { time: 'TBA', title: 'Grand Opening Ceremony & Principal’s Proclamation', type: 'ceremony' },
+      { time: 'TBA', title: 'National Debate Fest — Preliminary Rounds', type: 'competition' },
+      { time: 'TBA', title: 'Physics Olympiad — Written Round', type: 'competition' },
+      { time: 'TBA', title: 'English Olympiad — Written Round', type: 'competition' },
+      { time: 'TBA', title: 'Team Quiz — Preliminary Rounds', type: 'competition' },
+      { time: 'TBA', title: 'Macro Photography Contest — On-Spot Window', type: 'competition' },
+      { time: 'TBA', title: 'Day 1 Prize Distribution', type: 'ceremony' }
     ]
   },
   {
@@ -902,13 +902,13 @@ export const FEST_SCHEDULE: FestDaySchedule[] = [
     date: 'Saturday, December 26, 2026',
     title: 'The Grand Finals & Coronation',
     gotTitle: 'Act II: The Clash of Champions',
-    description: 'The Grand Final of debates, the Team Physics Auction spectacle, the Treasure Hunt and Colour Hunt across campus, and the closing coronation. Exact timings are yet to be announced.',
+    description: 'The Grand Final of debates, the Team Physics Auction spectacle, the Treasure Hunt and Colour Hunt across campus, and the closing coronation. Venues and exact timings are yet to be announced.',
     events: [
-      { time: 'TBA', title: 'National Debate Fest — Grand Final', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
-      { time: 'TBA', title: 'Team Physics Auction', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'Treasure Hunt — The Citadel Quest', venue: 'Main Gate → Parade Ground', type: 'competition' },
-      { time: 'TBA', title: 'Colour Hunt — Hues of the Citadel', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
-      { time: 'TBA', title: 'Closing Ceremony & Coronation of Champions', venue: 'Parade Ground', type: 'ceremony' }
+      { time: 'TBA', title: 'National Debate Fest — Grand Final', type: 'competition' },
+      { time: 'TBA', title: 'Team Physics Auction', type: 'competition' },
+      { time: 'TBA', title: 'Treasure Hunt — The Citadel Quest', type: 'competition' },
+      { time: 'TBA', title: 'Colour Hunt — Hues of the Citadel', type: 'competition' },
+      { time: 'TBA', title: 'Closing Ceremony & Coronation of Champions', type: 'ceremony' }
     ]
   }
 ];
@@ -918,41 +918,36 @@ export const CAMPUS_LOCATIONS: CampusLocation[] = [
     id: 'loc-main-gate',
     name: 'Main Gate',
     gotAlias: 'The North Gate of the Citadel',
-    description: 'The grand entrance to the Chittagong College heritage campus, where banners fly and the realm’s warriors gather each morning.',
-    coordinates: { x: 50, y: 8 },
-    eventsHosted: ['Treasure Hunt Starting Point', 'Sponsor Banners', 'Welcome & Registration']
+    description: 'The grand entrance to the Chittagong College heritage campus, where banners fly and the realm’s visitors first cross into the grounds each morning.',
+    coordinates: { x: 50, y: 8 }
   },
   {
     id: 'loc-admin-building',
     name: 'Administrative Building',
     gotAlias: 'The Red Keep',
-    description: 'The historic heart of the college, where the Principal’s office presides and dignitaries are received during ceremonies.',
-    coordinates: { x: 50, y: 30 },
-    eventsHosted: ['Guest Reception', 'Dignitary Lounge', 'Official Ceremonies']
+    description: 'The historic heart of the college, home to the Principal’s office and the halls where dignitaries and guests of the Citadel are received.',
+    coordinates: { x: 50, y: 30 }
   },
   {
     id: 'loc-academic-building',
     name: 'Academic Building',
     gotAlias: 'The Hall of Scrolls & Science',
-    description: 'The venerable academic block where the Debate Fest, both Olympiads and the Team Quiz unfold in halls of rigorous intellect.',
-    coordinates: { x: 35, y: 55 },
-    eventsHosted: ['National Debate Fest', 'Physics Olympiad', 'English Olympiad', 'Team Quiz']
+    description: 'The venerable academic block of Chittagong College — lecture halls, laboratories and the quiet corridors of study that have carried its scholars for generations.',
+    coordinates: { x: 35, y: 55 }
   },
   {
     id: 'loc-parade-ground',
     name: 'Parade Ground',
     gotAlias: 'The Tourney Grounds',
-    description: 'The open grounds where the Citadel gathers — opening and closing ceremonies, the Team Physics Auction, and the coronation of champions.',
-    coordinates: { x: 65, y: 60 },
-    eventsHosted: ['Opening Ceremony', 'Team Physics Auction', 'Closing Ceremony', 'Prize Distribution']
+    description: 'The broad open grounds at the centre of the campus, where the Citadel gathers beneath the winter sky — its largest and most storied gathering place.',
+    coordinates: { x: 65, y: 60 }
   },
   {
     id: 'loc-parade-lane',
     name: 'Parade by Lane',
     gotAlias: 'The Photographer’s Alley',
-    description: 'A scenic lane along the parade grounds, alive with colour and light — home to the Macro Photography Contest and Colour Hunt.',
-    coordinates: { x: 75, y: 40 },
-    eventsHosted: ['Macro Photography Contest', 'Colour Hunt', 'Campus Photo Walks']
+    description: 'A scenic lane running alongside the parade grounds, threaded with heritage brick, winter light and long shadows at the edge of the campus.',
+    coordinates: { x: 75, y: 40 }
   }
 ];
 

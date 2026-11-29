@@ -47,7 +47,7 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
 | Social Links | Facebook / Instagram / YouTube / … URLs in the footer & menu |
 | The Four Houses | Club names, short names, house names, mottos, sigils, logos, lore, achievements, points, members, links — and each house's **Chronicle** (leaders, portraits, pillars, photo moments) |
 | Segments & Trials | Every competition: name, host house, **trial group** (Group / Solo / Online — this decides which banner it appears under on the Segments page), subject category, prize, team size, venue, date/time, description, rules, judging criteria, tags, featured flag. Three counters at the top show exactly which segments are in each banner |
-| Schedule & Arenas | The two-day schedule (days, dates, events, times, venues, types) and the campus venue records powering the arena map. Leave every **time as “TBA”** until the hour is fixed — the public schedule prints “TBA” until then, never a guessed time |
+| Schedule & Arenas | The two-day schedule (days, dates, event titles, times, types) and the campus place records behind the **Campus Arenas & Landmarks** map. Leave every **time as “TBA”** until the hour is fixed, and keep every **venue out of the schedule** — venues are not fixed yet and are not part of the schedule at all. Each place carries only a description of the place itself, never a list of events hosted there |
 | Sponsors & Brands | Tier names, pitches, perks, **brand names at each tier**, card styling |
 | Small Council | The Chief Patron card + every organizer (name, role, quote, portrait, contact links) |
 | FAQs & Sorting Quiz | The home-page FAQ accordion + the House Sorting quiz questions |

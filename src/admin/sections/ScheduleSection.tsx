@@ -7,7 +7,6 @@ import {
   Area,
   Num,
   Select,
-  StringList,
   addItemButtonClass,
 } from '../fields';
 import type { SectionProps } from '../types';
@@ -53,7 +52,7 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
     <div>
       <SectionHeader
         title="Schedule & Campus Arenas"
-        blurb="The two-day order of battle shown on the Chronicle page, plus the venue records powering the Campus Arenas map (coordinates are percentages on the carved map, 0–100)."
+        blurb="The two-day order of battle shown on the Chronicle page, plus the place records powering the Campus Arenas & Landmarks section (coordinates are percentages on the carved map, 0–100). Venues and times stay off the public page until they are typed in here."
       />
 
       {/* -------- days -------- */}
@@ -94,37 +93,29 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
               </span>
               <p className="mb-2 text-[11px] leading-snug text-ash">
                 Times are unannounced — leave each one as “TBA”. The public schedule shows “TBA”
-                until a real time is typed in here.
+                until a real time is typed in here. Venues are deliberately not shown.
               </p>
               <div className="space-y-2">
                 {day.events.map((evt, j) => (
-                  <div key={j} className="grid gap-2 rounded-lg border border-iron bg-ink p-2 lg:grid-cols-[92px_2fr_1fr_1fr_auto]">
+                  <div key={j} className="grid gap-2 rounded-lg border border-iron bg-ink p-2 lg:grid-cols-[92px_2fr_1fr_auto]">
                     <input className="rounded-md border border-iron bg-ink-2 px-3 py-2 text-sm text-bone outline-none focus:border-crimson-2"
                       aria-label="Time" title="To be announced — type a real time once it is fixed" placeholder="TBA" value={evt.time}
                       onChange={(e) => setDay(i, (d) => { d.events[j].time = e.target.value; })} />
                     <input className="rounded-md border border-iron bg-ink-2 px-3 py-2 text-sm text-bone outline-none focus:border-crimson-2"
                       aria-label="Event title" placeholder="Event" value={evt.title}
                       onChange={(e) => setDay(i, (d) => { d.events[j].title = e.target.value; })} />
-                    <input className="rounded-md border border-iron bg-ink-2 px-3 py-2 text-sm text-bone outline-none focus:border-crimson-2"
-                      aria-label="Venue" placeholder="Venue" value={evt.venue}
-                      onChange={(e) => setDay(i, (d) => { d.events[j].venue = e.target.value; })} />
                     <Select value={evt.type} options={EVENT_TYPE_OPTIONS}
                       onChange={(v) => setDay(i, (d) => { d.events[j].type = v as typeof evt.type; })} />
-                    <div className="flex items-center gap-2">
-                      <input className="w-36 rounded-md border border-iron bg-ink-2 px-3 py-2 text-xs text-bone placeholder-ash outline-none focus:border-crimson-2 lg:w-40"
-                        aria-label="House (optional)" placeholder="House (optional)" value={evt.house ?? ''}
-                        onChange={(e) => setDay(i, (d) => { d.events[j].house = e.target.value || undefined; })} />
-                      <button type="button" aria-label="Remove event"
-                        className="rounded-md border border-[#5a2c2c] px-2.5 py-2 text-xs text-[#d99] hover:text-[#f0b9b9]"
-                        onClick={() => setDay(i, (d) => { d.events.splice(j, 1); })}>
-                        ✕
-                      </button>
-                    </div>
+                    <button type="button" aria-label="Remove event"
+                      className="rounded-md border border-[#5a2c2c] px-2.5 py-2 text-xs text-[#d99] hover:text-[#f0b9b9]"
+                      onClick={() => setDay(i, (d) => { d.events.splice(j, 1); })}>
+                      ✕
+                    </button>
                   </div>
                 ))}
                 <button type="button" className={addItemButtonClass}
                   onClick={() => setDay(i, (d) => {
-                    d.events.push({ time: 'TBA', title: '', venue: '', type: 'competition' });
+                    d.events.push({ time: 'TBA', title: '', type: 'competition' });
                   })}>
                   <Plus className="h-4 w-4" /> Add event to Day {day.day}
                 </button>
@@ -140,8 +131,8 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
       {/* -------- campus locations -------- */}
       <div className="mt-8">
         <SectionHeader
-          title="Campus Arenas (Venue Records)"
-          blurb="The venues on the carved campus map in the Chronicle page. Coordinates are percentages of the map artwork."
+          title="Campus Arenas & Landmarks (Place Records)"
+          blurb="The places on the carved campus map. Each one carries a name, an in-world alias, a description of the place itself and its pin position — nothing about what happens there, since venues are not fixed yet. Coordinates are percentages of the map artwork."
         />
         <div className="space-y-4">
           {locations.map((loc, i) => (
@@ -171,14 +162,9 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
                     onChange={(v) => patch((d) => { d.campusLocations[i].coordinates.y = v; })} />
                 </Field>
               </div>
-              <Field label="Description">
+              <Field label="Description" hint="Describe the place itself — its history, setting and atmosphere. Do not list events hosted here.">
                 <Area rows={2} value={loc.description}
                   onChange={(v) => patch((d) => { d.campusLocations[i].description = v; })} />
-              </Field>
-              <Field label="Events hosted here (one per line)">
-                <StringList values={loc.eventsHosted}
-                  onChange={(v) => patch((d) => { d.campusLocations[i].eventsHosted = v; })}
-                  placeholder="Opening Ceremony" addLabel="Add event" />
               </Field>
             </Card>
           ))}
@@ -190,7 +176,6 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
                 gotAlias: 'The New Ground',
                 description: '',
                 coordinates: { x: 50, y: 50 },
-                eventsHosted: [],
               });
             })}>
             <Plus className="h-4 w-4" /> Add a venue

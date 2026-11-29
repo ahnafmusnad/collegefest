@@ -261,7 +261,7 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-bone-dim sm:text-base">
               Select a festival day to reveal tournament rounds, ceremonies, and stage acts.
-              Exact times are still to be announced.
+              Venues and exact times are still to be announced.
             </p>
             <OrnamentRule className="mt-8" />
           </Reveal>
@@ -340,27 +340,15 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
                       </span>
 
 
-                      {/* Title + house */}
+                      {/* Title */}
                       <div className="col-span-2 sm:col-span-1">
                         <p className="text-[13px] font-semibold text-white transition-colors duration-300 group-hover:text-gold-2 sm:text-sm">
                           {evt.title}
                         </p>
-                        {evt.house && (
-                          <p className="mt-0.5 text-[10px] tracking-wide text-bone-dim">
-                            Presented by <span className="text-[#5bc9d6]">{evt.house}</span>
-                          </p>
-                        )}
                       </div>
 
-
-
-
-                      {/* Venue + type */}
+                      {/* Type only — the venue is not fixed yet */}
                       <div className="col-span-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:col-span-1 sm:justify-end">
-                        <span className="inline-flex items-center gap-1.5 text-[11px] text-bone-dim">
-                          <MapPin className="h-3.5 w-3.5 text-[#5bc9d6]" />
-                          {evt.venue}
-                        </span>
                         <span
                           className={`text-[10px] font-bold uppercase tracking-[0.2em] ${
                             evt.type === 'ceremony'
