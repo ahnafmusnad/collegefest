@@ -29,7 +29,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     path: '/',
     title: 'Carnaval da Chittagong College 2026 | National Winter Fest | CDCC',
     description:
-      'Carnaval da Chittagong College (CDCC) — the grand national winter festival on December 25–26, 2026 at Chittagong College Heritage Campus. Compete across 15 segments in Debate, Physics, English, Photography & Culture hosted by the Four Great Houses (CCPAC, CCELLC, CCDS, CCPS) for a 150,000+ BDT prize pool.',
+      'Carnaval da Chittagong College (CDCC) — the grand national winter festival on December 25–26, 2026 at Chittagong College Heritage Campus. Compete across 19 segments in Debate, Physics, English, Photography & Culture hosted by the Four Great Houses (CCPAC, CCELLC, CCDS, CCPS) for a 150,000+ BDT prize pool.',
     keywords:
       'Carnaval da Chittagong College, CDCC, CDCC Fest 2026, Chittagong College Fest, Chittagong College Winter Fest, Chittagong College, CCPAC, CCELLC, The Muses, CCDS, CCPS, National Debate Fest, Physics Olympiad Bangladesh, English Olympiad, Photography Contest Chattogram, College Festival Bangladesh',
     image: '/images/iron-throne-hero.webp',
@@ -61,9 +61,9 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
   },
   segments: {
     path: '/segments',
-    title: '15 Competition Segments & Rulebooks | Carnaval da Chittagong College 2026',
+    title: '19 Competition Segments & Rulebooks | Carnaval da Chittagong College 2026',
     description:
-      'Browse all 15 national competition segments at Carnaval da Chittagong College: National Debate Fest, Team Physics Auction, Physics Olympiad, English Olympiad, Team Quiz, Macro Photography, Treasure Hunt, Colour Hunt, Scientific Article Writing, Story Writing, Academic Meme & more.',
+      'Browse all 19 competition segments at Carnaval da Chittagong College: National Debate Fest, Team Physics Auction, Physics Olympiad, English Olympiad, Team Quiz, Treasure Hunt, Macro Photography, Colour Hunt, Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme.',
     keywords:
       'CDCC Segments, National Debate Fest Chittagong College, Team Physics Auction, Physics Olympiad 2026, English Olympiad 2026, Macro Photography Contest, Treasure Hunt, Colour Hunt, Scientific Article Writing, Academic Meme Contest',
     image: '/images/tour.webp',

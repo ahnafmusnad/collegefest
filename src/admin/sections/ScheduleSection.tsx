@@ -92,11 +92,15 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
               <span className="mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.16em] text-bone-dim">
                 Events on this day
               </span>
+              <p className="mb-2 text-[11px] leading-snug text-ash">
+                Times are unannounced — leave each one as “TBA”. The public schedule shows “TBA”
+                until a real time is typed in here.
+              </p>
               <div className="space-y-2">
                 {day.events.map((evt, j) => (
                   <div key={j} className="grid gap-2 rounded-lg border border-iron bg-ink p-2 lg:grid-cols-[92px_2fr_1fr_1fr_auto]">
                     <input className="rounded-md border border-iron bg-ink-2 px-3 py-2 text-sm text-bone outline-none focus:border-crimson-2"
-                      aria-label="Time" placeholder="09:00 AM" value={evt.time}
+                      aria-label="Time" title="To be announced — type a real time once it is fixed" placeholder="TBA" value={evt.time}
                       onChange={(e) => setDay(i, (d) => { d.events[j].time = e.target.value; })} />
                     <input className="rounded-md border border-iron bg-ink-2 px-3 py-2 text-sm text-bone outline-none focus:border-crimson-2"
                       aria-label="Event title" placeholder="Event" value={evt.title}
@@ -120,7 +124,7 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
                 ))}
                 <button type="button" className={addItemButtonClass}
                   onClick={() => setDay(i, (d) => {
-                    d.events.push({ time: '', title: '', venue: '', type: 'competition' });
+                    d.events.push({ time: 'TBA', title: '', venue: '', type: 'competition' });
                   })}>
                   <Plus className="h-4 w-4" /> Add event to Day {day.day}
                 </button>

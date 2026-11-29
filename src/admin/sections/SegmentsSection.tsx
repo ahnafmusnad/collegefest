@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react';
+import { Globe, Plus, User, Users } from 'lucide-react';
 import {
   Card,
   Field,
@@ -12,7 +12,8 @@ import {
   addItemButtonClass,
 } from '../fields';
 import type { SectionProps } from '../types';
-import type { Segment } from '../../types';
+import type { Segment, SegmentGroupKey } from '../../types';
+import { resolveSegmentGroup, SEGMENT_GROUP_OPTIONS, SEGMENT_GROUP_META } from '../../utils/segments';
 
 const CATEGORY_OPTIONS = [
   { value: 'Debate', label: 'Debate' },
@@ -21,6 +22,16 @@ const CATEGORY_OPTIONS = [
   { value: 'Culture & Arts', label: 'Culture & Arts' },
   { value: 'Gaming & Fun', label: 'Gaming & Fun' },
 ];
+
+/* The three banners on the Segments page — this is what decides which card
+   a competition appears under, not its subject category. */
+const GROUP_OPTIONS = SEGMENT_GROUP_OPTIONS.map((o) => ({ value: o.value, label: o.label }));
+
+const GROUP_BADGE: Record<SegmentGroupKey, { icon: React.ReactNode; className: string }> = {
+  group: { icon: <Users className="h-3 w-3" />, className: 'border-crimson/60 bg-crimson/30 text-[#e7b3b3]' },
+  solo: { icon: <User className="h-3 w-3" />, className: 'border-gold/60 bg-gold/20 text-gold-2' },
+  online: { icon: <Globe className="h-3 w-3" />, className: 'border-[#5bc9d6]/60 bg-[#5bc9d6]/15 text-[#8ce8f2]' },
+};
 
 export default function SegmentsSection({ draft, patch }: SectionProps) {
   const segments = draft.segments;
@@ -46,13 +57,14 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
         gotTitle: 'The New Trial',
         houseId: d.houses[0]?.id ?? '',
         category: 'Culture & Arts',
+        segmentGroup: 'online',
         prizePool: '',
         goldDragons: 1000,
         teamSize: 'Solo',
         entryFee: 'Tickify Pass',
         venue: 'Chittagong College',
         date: 'December 25, 2026',
-        time: 'TBD',
+        time: 'TBA',
         description: '',
         rules: [],
         judgingCriteria: [],
@@ -65,14 +77,37 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
     <div>
       <SectionHeader
         title="Segments & Trials"
-        blurb="Every competition on the Segments page — name, host house, prize, schedule, rules and judging criteria. Segment IDs stay fixed in the background, so re-ordering here is safe."
+        blurb="Every competition on the Segments page — name, host house, trial group, prize, schedule, rules and judging criteria. “Trial group” decides which banner (Group, Solo or Online) the segment appears under; “Category” is its subject. Segment IDs stay fixed in the background, so re-ordering here is safe."
       />
+
+      {/* Which segments sit in which banner, at a glance */}
+      <div className="mb-5 grid gap-3 sm:grid-cols-3">
+        {(['group', 'solo', 'online'] as SegmentGroupKey[]).map((key) => {
+          const inGroup = segments.filter((s) => resolveSegmentGroup(s) === key);
+          return (
+            <div key={key} className="rounded-xl border border-iron bg-ink-2/70 p-3">
+              <div className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] border-iron text-bone-dim">
+                {GROUP_BADGE[key].icon}
+                {SEGMENT_GROUP_META[key].label}
+              </div>
+              <p className="mt-2 text-2xl font-semibold text-gold-2 leading-none">{inGroup.length}</p>
+              <p className="mt-1 text-[11px] leading-snug text-bone-dim">
+                {SEGMENT_GROUP_META[key].description}
+              </p>
+              <p className="mt-2 text-[11px] leading-snug text-ash">
+                {inGroup.map((s) => s.title || 'Untitled').join(' · ') || 'No segments yet'}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+
       <div className="space-y-4">
         {segments.map((seg, i) => (
           <Card
             key={seg.id}
             title={seg.title || 'Untitled segment'}
-            subtitle={seg.category}
+            subtitle={`${SEGMENT_GROUP_META[resolveSegmentGroup(seg)].label} · ${seg.category}`}
             onMoveUp={i > 0 ? () => move(i, -1) : undefined}
             onMoveDown={i < segments.length - 1 ? () => move(i, 1) : undefined}
             onRemove={() => {
@@ -89,8 +124,21 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
               <Field label="Hosted by (house)">
                 <Select value={seg.houseId} onChange={(v) => update(i, (s) => { s.houseId = v; })} options={houseOptions} />
               </Field>
-              <Field label="Category">
+              <Field label="Category" hint="The subject the trial belongs to — shown as a chip on the rules card.">
                 <Select value={seg.category} onChange={(v) => update(i, (s) => { s.category = v as Segment['category']; })} options={CATEGORY_OPTIONS} />
+              </Field>
+              <Field label="Trial group" hint="Which banner it appears under on the Segments page: group (team, on-ground), solo (individual, on-ground) or online.">
+                <div className="flex items-center gap-2">
+                  <Select
+                    value={resolveSegmentGroup(seg)}
+                    onChange={(v) => update(i, (s) => { s.segmentGroup = v as SegmentGroupKey; })}
+                    options={GROUP_OPTIONS}
+                  />
+                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${GROUP_BADGE[resolveSegmentGroup(seg)].className}`}>
+                    {GROUP_BADGE[resolveSegmentGroup(seg)].icon}
+                    {SEGMENT_GROUP_META[resolveSegmentGroup(seg)].label.split(' ')[0]}
+                  </span>
+                </div>
               </Field>
               <Field label="Prize pool" hint='e.g. "Valyrian Steel Crest & Gold Medal"'>
                 <Text value={seg.prizePool} onChange={(v) => update(i, (s) => { s.prizePool = v; })} />
@@ -110,8 +158,8 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
               <Field label="Date">
                 <Text value={seg.date} onChange={(v) => update(i, (s) => { s.date = v; })} />
               </Field>
-              <Field label="Time">
-                <Text value={seg.time} onChange={(v) => update(i, (s) => { s.time = v; })} />
+              <Field label="Time" hint="Leave as “TBA” until the hour is announced — visitors then see “TBA”, never a guessed time.">
+                <Text value={seg.time} onChange={(v) => update(i, (s) => { s.time = v; })} placeholder="TBA" />
               </Field>
             </div>
 

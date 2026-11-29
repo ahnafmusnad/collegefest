@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { X, MapPin, Clock, Users, ShieldAlert, ScrollText, Gem } from 'lucide-react';
 import { Segment } from '../types';
 import { useContent } from '../content/ContentContext';
+import { segmentGroupLabel, timeLabel, TIME_TBA_TITLE } from '../utils/segments';
 import Button from './ui/Button';
 
 interface SegmentRulesModalProps {
@@ -11,14 +12,14 @@ interface SegmentRulesModalProps {
 }
 
 /* One quick-fact cell of the decree header */
-const FactCell: React.FC<{ icon: React.ReactNode; label: string; value: string }> = ({ icon, label, value }) => (
+const FactCell: React.FC<{ icon: React.ReactNode; label: string; value: string; title?: string }> = ({ icon, label, value, title }) => (
   <div className="flex items-center gap-2.5 border border-[#5bc9d6]/20 bg-ink/60 px-3 py-2.5 backdrop-blur-sm">
     <span className="flex h-7 w-7 shrink-0 rotate-45 items-center justify-center border border-[#5bc9d6]/40 bg-ink-2/80">
       <span className="-rotate-45 text-[#5bc9d6]">{icon}</span>
     </span>
     <div className="min-w-0">
       <div className="text-[8.5px] font-cinzel uppercase tracking-[0.22em] text-ash">{label}</div>
-      <div className="truncate text-[12px] font-bold text-gold-2 sm:text-[13px]">{value}</div>
+      <div className="truncate text-[12px] font-bold text-gold-2 sm:text-[13px]" title={title}>{value}</div>
     </div>
   </div>
 );
@@ -99,6 +100,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
               <span className="border border-[#5bc9d6]/45 bg-ink/70 px-2.5 py-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.24em] text-[#8ce8f2] sm:text-[10px]">
                 {segment.category}
               </span>
+              <span className="border border-[#5bc9d6]/45 bg-ink/70 px-2.5 py-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.24em] text-[#8ce8f2] sm:text-[10px]">
+                {segmentGroupLabel(segment)}
+              </span>
               {house && (
                 <span className="flex items-center gap-1.5 border border-iron/70 bg-ink/70 px-2.5 py-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.2em] text-bone-dim sm:text-[10px]">
                   <span className="h-1 w-1 rotate-45 bg-[#5bc9d6]" aria-hidden="true" />
@@ -123,7 +127,12 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
           <div className="mt-5 grid grid-cols-2 gap-2 lg:grid-cols-4">
             <FactCell icon={<Users className="h-3.5 w-3.5" />} label="Team Size" value={segment.teamSize} />
             <FactCell icon={<MapPin className="h-3.5 w-3.5" />} label="Citadel Venue" value={segment.venue} />
-            <FactCell icon={<Clock className="h-3.5 w-3.5" />} label="Schedule" value={segment.time} />
+            <FactCell
+              icon={<Clock className="h-3.5 w-3.5" />}
+              label="Schedule"
+              value={timeLabel(segment.time)}
+              title={TIME_TBA_TITLE}
+            />
           </div>
 
           {/* ── Description ───────────────────────────────── */}

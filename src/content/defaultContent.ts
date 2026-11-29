@@ -39,6 +39,7 @@ import {
   PAGE_SEO_CONFIG,
   type PageSeoMeta,
 } from '../utils/seo';
+import { resolveSegmentGroup } from '../utils/segments';
 
 export interface SocialLink {
   name: string;
@@ -170,7 +171,7 @@ const DEFAULT_PAGE_HEROES: PageHeroesContent = {
     eyebrow: 'The Citadel Trials of Skill',
     title: 'Tourneys & Competitions',
     description:
-      'Fifteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.',
+      'Nineteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.',
   },
   sponsorships: {
     image: '/images/college-winter-citadel.webp',
@@ -216,6 +217,53 @@ export function buildDefaultContent(): SiteContent {
     announcement: { show: false, text: '' },
   };
   return structuredClone(defaults);
+}
+
+/** Trials retired when the online segments were rewritten. Finding either one
+ *  in a published snapshot means the document predates that rewrite. */
+const RETIRED_SEGMENT_IDS = new Set(['seg-story-writing', 'seg-beyond-the-matrics']);
+
+/** Factory order of segment IDs — the canonical running order. */
+const FACTORY_SEGMENT_ORDER = FEST_SEGMENTS.map((s) => s.id);
+const segmentOrderIndex = (id: string): number => {
+  const index = FACTORY_SEGMENT_ORDER.indexOf(id);
+  return index === -1 ? Number.MAX_SAFE_INTEGER : index;
+};
+
+/**
+ * Makes any stored content snapshot safe to render — run on cached content,
+ * freshly fetched published content and before publishing:
+ *
+ *   • every segment carries a valid, editable segment group (older snapshots
+ *     predate that field);
+ *   • a snapshot published before the online-segment rewrite has the retired
+ *     trials swapped for the new ones, and its invented schedule times reset
+ *     to "TBA" until the committee announces the real order;
+ *   • never invents anything on later loads, so committee edits (including
+ *     deletions) always stick.
+ */
+export function normalizeContent(doc: SiteContent): SiteContent {
+  const out = structuredClone(doc);
+  const needsSegmentRewrite = out.segments.some((s) => RETIRED_SEGMENT_IDS.has(s.id));
+
+  out.segments = out.segments
+    .filter((s) => !RETIRED_SEGMENT_IDS.has(s.id))
+    .map((s) => ({ ...s, segmentGroup: resolveSegmentGroup(s) }));
+
+  if (needsSegmentRewrite) {
+    const existing = new Set(out.segments.map((s) => s.id));
+    out.segments.push(
+      ...FEST_SEGMENTS.filter((s) => !existing.has(s.id)).map((s) => structuredClone(s))
+    );
+    out.segments.sort((a, b) => segmentOrderIndex(a.id) - segmentOrderIndex(b.id));
+
+    out.schedule = out.schedule.map((day) => ({
+      ...day,
+      events: day.events.map((evt) => ({ ...evt, time: 'TBA' })),
+    }));
+  }
+
+  return out;
 }
 
 const isPlainObject = (v: unknown): v is Record<string, unknown> =>
