@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { FOUR_HOUSES, FEST_SEGMENTS } from '../data/festData';
-import { HOUSE_DETAILS, type HouseKeeper, type HouseMoment } from '../data/houseDetails';
+import { useContent } from '../content/ContentContext';
+import { type HouseKeeper, type HouseMoment } from '../data/houseDetails';
 import { ClubHouse, PageType } from '../types';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
@@ -191,7 +191,12 @@ interface ClubsProps {
 
 
 const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHouse, focusHouseId }) => {
-  const [activeHouseId, setActiveHouseId] = useState<string>(focusHouseId ?? userPledgedHouse?.id ?? FOUR_HOUSES[0].id);
+  const { content } = useContent();
+  const FOUR_HOUSES = content.houses;
+  const FEST_SEGMENTS = content.segments;
+  const HOUSE_DETAILS = content.houseDetails;
+  const hero = content.pageHeroes.clubs;
+  const [activeHouseId, setActiveHouseId] = useState<string>(focusHouseId ?? userPledgedHouse?.id ?? FOUR_HOUSES[0]?.id ?? '');
   const dossierRef = useRef<HTMLElement>(null);
 
   // When the home lore archive sends us here, open that house's chronicle
@@ -209,9 +214,9 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
 
   const activeIndex = Math.max(0, FOUR_HOUSES.findIndex((h) => h.id === activeHouseId));
   const activeHouse = FOUR_HOUSES[activeIndex];
-  const details = HOUSE_DETAILS[activeHouse.id];
-  const hostedTrials = FEST_SEGMENTS.filter((s) => s.houseId === activeHouse.id);
-  const isActivePledged = userPledgedHouse?.id === activeHouse.id;
+  const details = activeHouse ? HOUSE_DETAILS[activeHouse.id] : undefined;
+  const hostedTrials = activeHouse ? FEST_SEGMENTS.filter((s) => s.houseId === activeHouse.id) : [];
+  const isActivePledged = activeHouse ? userPledgedHouse?.id === activeHouse.id : false;
 
   // Update Clubs page meta description, title, keywords & Club Organization JSON-LD
   useEffect(() => {
@@ -220,6 +225,7 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
       page: 'clubs',
       activeHouse,
       goldTheme: isGold,
+      seo: content.seo,
     });
 
     const clubsJsonLd = {
@@ -279,8 +285,14 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
     };
   }, [activeHouse]);
 
-
-
+  if (!activeHouse) {
+    return (
+      <div className="pt-28 pb-20 px-6 text-center">
+        <p className="font-cinzel text-2xl text-gold-2">The Houses are being marshalled…</p>
+        <p className="mt-3 text-bone-dim">No clubs are configured yet. The committee can add them in the Admin Console.</p>
+      </div>
+    );
+  }
 
   const membersOf = (house: ClubHouse) =>
     HOUSE_DETAILS[house.id]?.membersLabel ?? (house.memberCount > 0 ? `${house.memberCount}+` : '—');
@@ -331,10 +343,10 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
 
       {/* Page Hero — unchanged */}
       <PageHero
-        image="/images/four-houses-heraldry.webp"
-        eyebrow="The Citadel Quadrumvirate"
-        title="The Four Great Houses"
-        description="Four legendary clubs anchor Chittagong College’s student body. Each house bears its own sigil, sacred motto, heroic ancestry, and fierce competitive fire."
+        image={hero?.image ?? '/images/four-houses-heraldry.webp'}
+        eyebrow={hero?.eyebrow ?? 'The Citadel Quadrumvirate'}
+        title={hero?.title ?? 'The Four Great Houses'}
+        description={hero?.description ?? 'Four legendary clubs anchor Chittagong College’s student body. Each house bears its own sigil, sacred motto, heroic ancestry, and fierce competitive fire.'}
       />
 
 

@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { X, MapPin, Clock, Users, ShieldAlert, ScrollText, Gem } from 'lucide-react';
 import { Segment } from '../types';
-import { FOUR_HOUSES, FEST_METADATA } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 
 interface SegmentRulesModalProps {
@@ -35,6 +35,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   onClose,
   onRegisterTickify
 }) => {
+  const { content } = useContent();
+  const FOUR_HOUSES = content.houses;
+  const FEST_METADATA = content.meta;
   /* esc-to-close + body scroll lock while the decree is open */
   useEffect(() => {
     if (!segment) return;

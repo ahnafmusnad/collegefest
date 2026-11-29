@@ -1,6 +1,6 @@
 import React from 'react';
-import { FEST_SEGMENTS, FEST_METADATA, FOUR_HOUSES } from '../data/festData';
-import { Segment } from '../types';
+import { useContent } from '../content/ContentContext';
+import { ClubHouse, Segment } from '../types';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
 import Button from '../components/ui/Button';
@@ -18,8 +18,8 @@ import {
 } from 'lucide-react';
 
 /** The real club hosting a trial — its familiar abbreviation when it has one. */
-const hostLabel = (houseId: string): string => {
-  const house = FOUR_HOUSES.find((h) => h.id === houseId);
+const hostLabel = (houseId: string, houses: ClubHouse[]): string => {
+  const house = houses.find((h) => h.id === houseId);
   if (!house) return 'Organizing Committee';
   const abbr = house.name.match(/\(([^)]+)\)/)?.[1];
   return abbr ?? house.shortName;
@@ -96,16 +96,19 @@ const SEGMENT_GROUPS: SegmentGroup[] = [
   },
 ];
 
-const resolveSegments = (ids: string[]): Segment[] =>
+const resolveSegments = (ids: string[], all: Segment[]): Segment[] =>
   ids
-    .map((id) => FEST_SEGMENTS.find((s) => s.id === id))
+    .map((id) => all.find((s) => s.id === id))
     .filter((s): s is Segment => Boolean(s));
 
 const GroupFrameCard: React.FC<{
   group: SegmentGroup;
   onOpenRulesModal: (segment: Segment) => void;
 }> = ({ group, onOpenRulesModal }) => {
-  const segments = resolveSegments(group.segmentIds);
+  const { content } = useContent();
+  const FEST_METADATA = content.meta;
+  const FOUR_HOUSES = content.houses;
+  const segments = resolveSegments(group.segmentIds, content.segments);
   const totalDragons = segments.reduce((sum, s) => sum + s.goldDragons, 0);
   const venueSummary = group.venueSummary;
   const dateSummary = FEST_METADATA.dates;
@@ -151,7 +154,7 @@ const GroupFrameCard: React.FC<{
                   {seg.title}
                 </span>
                 <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
-                  Hosted by {hostLabel(seg.houseId)}
+                  Hosted by {hostLabel(seg.houseId, FOUR_HOUSES)}
                 </span>
               </span>
 
@@ -214,14 +217,17 @@ const GroupFrameCard: React.FC<{
 };
 
 const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal }) => {
+  const { content } = useContent();
+  const FEST_METADATA = content.meta;
+  const hero = content.pageHeroes.segments;
   return (
     <div className="pt-24 pb-20 px-4 text-bone max-w-6xl mx-auto space-y-32">
       {/* Page Hero */}
       <PageHero
-        image="/images/tour.webp"
-        eyebrow="The Citadel Trials of Skill"
-        title="Tourneys & Competitions"
-        description="Fifteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify."
+        image={hero?.image ?? '/images/tour.webp'}
+        eyebrow={hero?.eyebrow ?? 'The Citadel Trials of Skill'}
+        title={hero?.title ?? 'Tourneys & Competitions'}
+        description={hero?.description ?? 'Fifteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.'}
       >
         <div className="inline-flex items-center gap-3 rounded-2xl border border-gold/40 bg-ink-3/40 px-5 py-2.5 font-cinzel text-xs font-bold text-gold-2 backdrop-blur-md sm:text-sm">
           <Trophy className="h-4 w-4 text-gold" />

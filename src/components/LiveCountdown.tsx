@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { FEST_METADATA } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import CountdownTablets from './CountdownTablets';
 
 
@@ -11,8 +11,8 @@ interface TimeLeft {
 }
 
 
-function computeTimeLeft(): TimeLeft {
-  const difference = new Date(FEST_METADATA.countdownTarget).getTime() - Date.now();
+function computeTimeLeft(target: string): TimeLeft {
+  const difference = new Date(target).getTime() - Date.now();
   if (difference <= 0) return { days: 0, hours: 0, minutes: 0, seconds: 0 };
   return {
     days: Math.floor(difference / (1000 * 60 * 60 * 24)),
@@ -37,12 +37,14 @@ function computeTimeLeft(): TimeLeft {
    tick now re-renders four numbers instead of the whole page. Same visual
    result, a fraction of the work. */
 export default function LiveCountdown() {
-  const [timeLeft, setTimeLeft] = useState<TimeLeft>(computeTimeLeft);
+  const { content } = useContent();
+  const target = content.meta.countdownTarget;
+  const [timeLeft, setTimeLeft] = useState<TimeLeft>(() => computeTimeLeft(target));
 
 
   useEffect(() => {
     const interval = setInterval(() => {
-      setTimeLeft(computeTimeLeft());
+      setTimeLeft(computeTimeLeft(target));
     }, 1000);
 
 

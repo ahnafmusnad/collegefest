@@ -1,6 +1,6 @@
-import { useCallback, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
+import { useCallback, useMemo, useRef, useState, type MouseEvent as ReactMouseEvent } from 'react';
 import { ChevronDown, Gem, MapPin, X } from 'lucide-react';
-import { CAMPUS_LOCATIONS } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import type { CampusLocation } from '../types';
 import { Reveal } from './Reveal';
 import {
@@ -22,11 +22,12 @@ const RUNES = ['ᚠ', 'ᚦ', 'ᚱ', 'ᚲ', 'ᛗ', 'ᚨ', 'ᚹ', 'ᛉ', 'ᛋ', '�
 type ArenaLocation = CampusLocation & { numeral: string; rune: string };
 
 
-const ARENAS: ArenaLocation[] = CAMPUS_LOCATIONS.map((l, i) => ({
-  ...l,
-  numeral: NUMERALS[i] ?? String(i + 1),
-  rune: RUNES[i] ?? 'ᛟ',
-}));
+const buildArenas = (locations: CampusLocation[]): ArenaLocation[] =>
+  locations.map((l, i) => ({
+    ...l,
+    numeral: NUMERALS[i] ?? String(i + 1),
+    rune: RUNES[i] ?? 'ᛟ',
+  }));
 
 
 /* TILT — the tablet leans toward the hand */
@@ -61,7 +62,7 @@ function useTilt<T extends HTMLElement>(max = 5, scale = 1.02) {
 
 
 /* THE REALM MINI-MAP — carved survey of the grounds */
-function RealmMap({ active }: { active: ArenaLocation }) {
+function RealmMap({ active, arenas }: { active: ArenaLocation; arenas: ArenaLocation[] }) {
   return (
     <svg viewBox="0 0 100 72" className="h-full w-full" aria-hidden>
       <rect x="1.5" y="1.5" width="97" height="69" fill="rgba(2,10,11,0.55)" stroke="#2f5557" strokeWidth="1" />
@@ -73,14 +74,14 @@ function RealmMap({ active }: { active: ArenaLocation }) {
         <line key={`h${y}`} x1="5" y1={y} x2="95" y2={y} stroke="#2f5557" strokeWidth="0.35" opacity="0.5" />
       ))}
       <polyline
-        points={ARENAS.map((l) => `${l.coordinates.x},${6 + (l.coordinates.y / 100) * 60}`).join(' ')}
+        points={arenas.map((l) => `${l.coordinates.x},${6 + (l.coordinates.y / 100) * 60}`).join(' ')}
         fill="none"
         stroke="#1f8f96"
         strokeWidth="0.7"
         strokeDasharray="2 2"
         opacity="0.55"
       />
-      {ARENAS.map((l) => {
+      {arenas.map((l) => {
         const cx = l.coordinates.x;
         const cy = 6 + (l.coordinates.y / 100) * 60;
         const isActive = l.id === active.id;
@@ -202,9 +203,11 @@ function VenueTablet({
 function DetailPlaque({
   loc,
   onClose,
+  arenas,
 }: {
   loc: ArenaLocation;
   onClose?: () => void;
+  arenas: ArenaLocation[];
 }) {
   return (
     <div className="relative">
@@ -260,7 +263,7 @@ function DetailPlaque({
 
 
             <div className="relative h-[120px] w-full shrink-0 md:w-[190px]">
-              <RealmMap active={loc} />
+              <RealmMap active={loc} arenas={arenas} />
             </div>
           </div>
 
@@ -331,10 +334,13 @@ function DetailPlaque({
 
 /* THE SECTION */
 export default function CitadelArenas() {
+  const { content } = useContent();
+  const ARENAS = useMemo(() => buildArenas(content.campusLocations), [content.campusLocations]);
+
   /* null = every arena record folded away (the mobile / tablet default) */
   const [openId, setOpenId] = useState<string | null>(() =>
     typeof window !== 'undefined' && window.matchMedia('(min-width: 1024px)').matches
-      ? ARENAS[0].id
+      ? ARENAS[0]?.id ?? null
       : null
   );
 
@@ -347,8 +353,12 @@ export default function CitadelArenas() {
 
 
   /* on desktop the great plaque always shows a record */
-  const active = ARENAS.find((l) => l.id === openId) ?? ARENAS[0];
+  const active = ARENAS.find((l) => l.id === openId) ?? ARENAS[0] ?? null;
 
+
+  if (ARENAS.length === 0 || !active) {
+    return null;
+  }
 
   return (
     <section id="arenas" className="relative py-6 sm:py-10">
@@ -408,7 +418,7 @@ export default function CitadelArenas() {
                     }`}
                   >
                     <div className={`overflow-hidden ${isOpen ? '' : 'pointer-events-none'}`}>
-                      <DetailPlaque loc={loc} onClose={() => setOpenId(null)} />
+                      <DetailPlaque loc={loc} arenas={ARENAS} onClose={() => setOpenId(null)} />
                     </div>
                   </div>
                 </div>
@@ -424,7 +434,7 @@ export default function CitadelArenas() {
         {/* desktop: the record always rests in the great plaque */}
         <Reveal delay={220} className="hidden lg:block">
           <div className="lg:min-h-[420px]">
-            <DetailPlaque loc={active} />
+            <DetailPlaque loc={active} arenas={ARENAS} />
           </div>
         </Reveal>
       </div>

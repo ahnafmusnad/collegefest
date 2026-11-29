@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { PageType, ClubHouse, Segment } from './types';
-import { FOUR_HOUSES } from './data/festData';
+import { useContent } from './content/ContentContext';
+import { Megaphone, X as CloseIcon } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ThemeLamp } from './components/ThemeLamp';
@@ -17,6 +18,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { applyPageSeo } from './utils/seo';
 // Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle
 import { Home } from './pages/Home';
+const AdminApp = lazy(() => import('./admin/AdminApp'));
 const FestDescription = lazy(() => import('./pages/FestDescription'));
 const Clubs = lazy(() => import('./pages/Clubs'));
 const Segments = lazy(() => import('./pages/Segments'));
@@ -34,6 +36,12 @@ const PAGE_TYPES: PageType[] = [
 
 const pageToPath = (page: PageType): string => (page === 'home' ? '/' : `/${page}`);
 
+const ADMIN_PATH = '/admin';
+const isAdminRoute = (): boolean => {
+  const p = window.location.pathname.replace(/\/+$/, '').toLowerCase();
+  return p === ADMIN_PATH || p.startsWith(`${ADMIN_PATH}/`);
+};
+
 const pageFromLocation = (): PageType => {
   const path = window.location.pathname.replace(/^\/+|\/+$/g, '').toLowerCase() ?? '';
   return PAGE_TYPES.includes(path as PageType) ? (path as PageType) : 'home';
@@ -42,10 +50,17 @@ const pageFromLocation = (): PageType => {
 const initialPage = pageFromLocation();
 
 export function App() {
+  const { content } = useContent();
+  const FOUR_HOUSES = content.houses;
+  const [announcementDismissed, setAnnouncementDismissed] = useState(false);
+  const announcementText = content.announcement.text.trim();
+  const showAnnouncement =
+    content.announcement.show && announcementText.length > 0 && !announcementDismissed;
+
   const [currentPage, setCurrentPage] = useState<PageType>(initialPage);
   const [targetPage, setTargetPage] = useState<PageType>(initialPage);
   const [isLoading, setIsLoading] = useState<boolean>(true); // Initial winter loading
-  const [snowMode, setSnowMode] = useState<'gentle' | 'blizzard' | 'off'>('gentle');
+  const [snowMode, setSnowMode] = useState<'gentle' | 'blizzard' | 'off'>(() => content.theme.defaultSnow);
   // Golden Lamp theme — false = winter (teal/silver), true = gold
   const [goldTheme, setGoldTheme] = useState<boolean>(false);
   
@@ -112,8 +127,9 @@ export function App() {
       activeHouse: focusedHouse,
       activeSegment,
       goldTheme,
+      seo: content.seo,
     });
-  }, [currentPage, loreHouse, focusHouseId, rulesModalOpen, selectedSegmentForRules, goldTheme]);
+  }, [currentPage, loreHouse, focusHouseId, rulesModalOpen, selectedSegmentForRules, goldTheme, content.seo]);
 
   const handlePledgeHouse = (house: ClubHouse) => {
     setUserPledgedHouse(house);
@@ -203,6 +219,14 @@ export function App() {
     }
   };
 
+  if (isAdminRoute()) {
+    return (
+      <Suspense fallback={<div className="min-h-screen bg-ink text-bone flex items-center justify-center font-cinzel text-lg tracking-widest">Opening the Admin Console…</div>}>
+        <AdminApp />
+      </Suspense>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-ink text-bone selection:bg-crimson selection:text-ink flex flex-col relative font-sans">
 
@@ -222,12 +246,33 @@ export function App() {
         onFinish={handleLoadingFinish}
       />
 
+      {/* Announcement Ribbon — editable from the Admin Console (Festival Basics) */}
+      {showAnnouncement && (
+        <div
+          role="status"
+          className="fixed top-0 left-0 right-0 z-50 h-8 bg-crimson text-[#f4f1e6] flex items-center justify-center gap-2 px-10 text-center font-sans text-[11px] sm:text-xs font-semibold tracking-wide border-b border-gold-2/50"
+        >
+          <Megaphone className="w-3.5 h-3.5 shrink-0 text-gold-2" aria-hidden="true" />
+          <span className="truncate">{announcementText}</span>
+          <button
+            type="button"
+            onClick={() => setAnnouncementDismissed(true)}
+            aria-label="Dismiss announcement"
+            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-1 text-[#f4f1e6]/80 hover:text-white transition-colors"
+          >
+            <CloseIcon className="w-4 h-4" />
+          </button>
+        </div>
+      )}
+      {showAnnouncement && <div className="h-8 shrink-0" aria-hidden="true" />}
+
       {/* Main Navigation Bar */}
       <Navbar
         currentPage={currentPage}
         onNavigate={handleNavigate}
         snowMode={snowMode}
         onToggleSnow={handleToggleSnow}
+        announcementOffset={showAnnouncement}
       />
 
       {/* Page Content Body — `overflow-x-clip` keeps the scroll-reveal

@@ -1,6 +1,6 @@
 import React from 'react';
 import { PageType, ClubHouse } from '../types';
-import { FEST_METADATA, FOUR_HOUSES, FEST_SEGMENTS, FAQS } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import { Reveal } from '../components/Reveal';
 import { TiltCard } from '../components/TiltCard';
 import ResponsiveImg from '../components/ui/ResponsiveImg';
@@ -22,17 +22,6 @@ import {
   ChevronDown,
 } from 'lucide-react';
 
-/* The four headlining contests shown on the throne-room floor,
-   in herald order matching the great banner. */
-const FEATURED_SEGMENTS = [
-  'seg-debate-fest',
-  'seg-physics-auction',
-  'seg-physics-olympiad',
-  'seg-macro-photography'
-]
-  .map((id) => FEST_SEGMENTS.find((s) => s.id === id))
-  .filter((s): s is NonNullable<typeof s> => Boolean(s));
-
 interface HomeProps {
   onNavigate: (page: PageType) => void;
   onOpenSortingQuiz: () => void;
@@ -47,6 +36,21 @@ export const Home: React.FC<HomeProps> = ({
   onOpenLore,
   userPledgedHouse
 }) => {
+  const { content } = useContent();
+  const FEST_METADATA = content.meta;
+  const FOUR_HOUSES = content.houses;
+  const FEST_SEGMENTS = content.segments;
+  const FAQS = content.faqs;
+  /* The four headlining contests shown on the throne-room floor,
+     in herald order matching the great banner. */
+  const FEATURED_SEGMENTS = [
+    'seg-debate-fest',
+    'seg-physics-auction',
+    'seg-physics-olympiad',
+    'seg-macro-photography'
+  ]
+    .map((id) => FEST_SEGMENTS.find((s) => s.id === id))
+    .filter((s): s is NonNullable<typeof s> => Boolean(s));
   /* PERF FIX: the countdown timer and its 1-second setInterval used to live
      right here, inside this 469-line component. Every tick re-rendered the
      whole homepage. It now lives in <LiveCountdown />, a tiny leaf component

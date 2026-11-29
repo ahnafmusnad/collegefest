@@ -1,4 +1,5 @@
 import { PageType, ClubHouse, Segment } from '../types';
+import type { SeoContent } from '../content/defaultContent';
 
 export interface PageSeoMeta {
   path: string;
@@ -123,10 +124,10 @@ function setCanonicalLink(url: string): void {
   link.setAttribute('href', url);
 }
 
-function toAbsoluteUrl(pathOrUrl: string): string {
+function toAbsoluteUrl(pathOrUrl: string, siteUrl: string): string {
   if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
   const normalizedPath = pathOrUrl.startsWith('/') ? pathOrUrl : `/${pathOrUrl}`;
-  return `${SITE_SEO_DEFAULTS.siteUrl}${normalizedPath}`;
+  return `${siteUrl}${normalizedPath}`;
 }
 
 export interface ApplySeoOptions {
@@ -134,6 +135,8 @@ export interface ApplySeoOptions {
   activeHouse?: ClubHouse | null;
   activeSegment?: Segment | null;
   goldTheme?: boolean;
+  /** Editable SEO config from the content document. */
+  seo: SeoContent;
 }
 
 export function applyPageSeo({
@@ -141,10 +144,13 @@ export function applyPageSeo({
   activeHouse,
   activeSegment,
   goldTheme = false,
+  seo,
 }: ApplySeoOptions): void {
   if (typeof document === 'undefined') return;
 
-  const baseMeta = PAGE_SEO_CONFIG[page] ?? PAGE_SEO_CONFIG.home;
+  const pages = seo?.pages ?? PAGE_SEO_CONFIG;
+  const defaults = seo?.defaults ?? SITE_SEO_DEFAULTS;
+  const baseMeta = pages[page] ?? pages.home;
   let title = baseMeta.title;
   let description = baseMeta.description;
   let keywords = baseMeta.keywords;
@@ -163,11 +169,11 @@ export function applyPageSeo({
     imageAlt = `${activeHouse.name} (${activeHouse.houseName}) official crest`;
   }
 
-  const canonicalUrl = toAbsoluteUrl(baseMeta.path);
-  const absoluteImageUrl = toAbsoluteUrl(image);
+  const canonicalUrl = toAbsoluteUrl(baseMeta.path, defaults.siteUrl);
+  const absoluteImageUrl = toAbsoluteUrl(image, defaults.siteUrl);
   const themeColor = goldTheme
-    ? SITE_SEO_DEFAULTS.goldThemeColor
-    : SITE_SEO_DEFAULTS.winterThemeColor;
+    ? defaults.goldThemeColor
+    : defaults.winterThemeColor;
 
   // Document title
   document.title = title;
@@ -183,9 +189,9 @@ export function applyPageSeo({
 
   // Open Graph meta tags
   setMetaByProperty('og:type', baseMeta.ogType ?? 'website');
-  setMetaByProperty('og:site_name', SITE_SEO_DEFAULTS.siteName);
-  setMetaByProperty('og:locale', SITE_SEO_DEFAULTS.locale);
-  setMetaByProperty('og:locale:alternate', SITE_SEO_DEFAULTS.alternateLocale);
+  setMetaByProperty('og:site_name', defaults.siteName);
+  setMetaByProperty('og:locale', defaults.locale);
+  setMetaByProperty('og:locale:alternate', defaults.alternateLocale);
   setMetaByProperty('og:url', canonicalUrl);
   setMetaByProperty('og:title', title);
   setMetaByProperty('og:description', description);
@@ -207,7 +213,7 @@ export function applyPageSeo({
       '@type': 'ListItem',
       position: 1,
       name: 'Home',
-      item: toAbsoluteUrl('/'),
+      item: toAbsoluteUrl('/', defaults.siteUrl),
     },
   ];
 
@@ -231,10 +237,10 @@ export function applyPageSeo({
         description,
         inLanguage: 'en',
         isPartOf: {
-          '@id': `${toAbsoluteUrl('/')}#website`,
+          '@id': `${toAbsoluteUrl('/', defaults.siteUrl)}#website`,
         },
         about: {
-          '@id': `${toAbsoluteUrl('/')}#event`,
+          '@id': `${toAbsoluteUrl('/', defaults.siteUrl)}#event`,
         },
         primaryImageOfPage: {
           '@type': 'ImageObject',

@@ -2,21 +2,24 @@ import React from 'react';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
 import SmallCouncilReel from '../components/SmallCouncilReel';
+import { useContent } from '../content/ContentContext';
 import ProtectorSoloCard from '../components/ProtectorSoloCard';
 import { Shield } from 'lucide-react';
 
 
 const Organizers: React.FC = () => {
+  const { content } = useContent();
+  const hero = content.pageHeroes.organizers;
   return (
     <div className="pt-24 pb-20 px-4 text-bone max-w-7xl mx-auto space-y-36">
 
 
       {/* Page Hero */}
       <PageHero
-        image="/images/small-council-chamber.webp"
-        eyebrow="The Citadel High Chamber"
-        title="The Small Council & Organizers"
-        description="Meet the architects, marshals, and visionaries steering Carnaval da Chittagong College. Bound by honor and tireless dedication, they ensure the Citadel stands proud."
+        image={hero?.image ?? '/images/small-council-chamber.webp'}
+        eyebrow={hero?.eyebrow ?? 'The Citadel High Chamber'}
+        title={hero?.title ?? 'The Small Council & Organizers'}
+        description={hero?.description ?? 'Meet the architects, marshals, and visionaries steering Carnaval da Chittagong College. Bound by honor and tireless dedication, they ensure the Citadel stands proud.'}
       />
 
 

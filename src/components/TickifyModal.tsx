@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Ticket, Check, Shield, Copy } from 'lucide-react';
-import { FEST_METADATA } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 interface TickifyModalProps {
   isOpen: boolean;
@@ -13,6 +13,8 @@ export const TickifyModal: React.FC<TickifyModalProps> = ({
   onClose,
   preselectedSegment,
 }) => {
+  const { content } = useContent();
+  const FEST_METADATA = content.meta;
   const [copied, setCopied] = useState(false);
   const [selectedPass, setSelectedPass] = useState<'standard' | 'tournament' | 'vip'>('tournament');
 

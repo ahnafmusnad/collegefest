@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { SMALL_COUNCIL } from "../data/festData";
+import { useContent } from '../content/ContentContext';
 import ResponsiveImg from "./ui/ResponsiveImg";
 
 
@@ -23,7 +23,8 @@ const getInitials = (name: string) =>
  * Photos: set `image` on a member in festData.ts (e.g. "/images/council/name.webp").
  */
 export default function SmallCouncilReel() {
-  const members = SMALL_COUNCIL;
+  const { content } = useContent();
+  const members = content.smallCouncil;
   const N = members.length;
   const items = [0, 1, 2].flatMap((copy) => members.map((m) => ({ m, copy })));
 

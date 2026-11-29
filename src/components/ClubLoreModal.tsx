@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { X, Crown, Trophy, CalendarDays, Users, ScrollText, Globe, Landmark } from 'lucide-react';
 import { ClubHouse } from '../types';
-import { HOUSE_DETAILS } from '../data/houseDetails';
+import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 import ResponsiveImg from './ui/ResponsiveImg';
 import { SocialGlyph } from './ui/Glyphs';
@@ -25,6 +25,9 @@ export const ClubLoreModal: React.FC<ClubLoreModalProps> = ({
   onEnterChronicle,
   onPledgeHouse,
 }) => {
+  const { content } = useContent();
+  const HOUSE_DETAILS = content.houseDetails;
+
   /* esc-to-close + body scroll lock */
   useEffect(() => {
     if (!house) return;

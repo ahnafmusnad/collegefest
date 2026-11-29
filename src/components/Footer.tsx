@@ -2,7 +2,7 @@ import React from 'react';
 import { PageType } from '../types';
 import { MapPin, Mail, Globe, CalendarDays, MapPinned, Ticket, Crown } from 'lucide-react';
 import { SocialGlyph } from './ui/Glyphs';
-import { SOCIAL_LINKS, FOUR_HOUSES, FEST_METADATA } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 
 
 /* Small round social chip — hover rides the theme tokens (gold-2 /
@@ -64,6 +64,10 @@ const FooterHeading: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+  const { content } = useContent();
+  const FEST_METADATA = content.meta;
+  const SOCIAL_LINKS = content.socials;
+  const FOUR_HOUSES = content.houses;
   return (
     <footer className="relative z-10 overflow-hidden border-t border-crimson/20 bg-gradient-to-b from-ink via-ink to-ink pt-16 pb-10 text-bone-dim">
 

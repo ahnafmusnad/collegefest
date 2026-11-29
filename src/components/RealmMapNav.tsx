@@ -14,14 +14,13 @@ import {
 import ResponsiveImg from './ui/ResponsiveImg';
 import { PageType } from '../types';
 import {
-  REALM_NODES,
   REALM_ROADS,
   FOUR_KEEP_MARKERS,
   MAP_ASPECT,
   nodeByPage,
   roadPath,
 } from '../data/realmMap';
-import { FEST_METADATA, SOCIAL_LINKS } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 import { NavIcon, SocialGlyph } from './ui/Glyphs';
 
@@ -60,8 +59,6 @@ const LIST_ORDER: PageType[] = [
   'organizers',
   'sponsorships',
 ];
-/** Menu socials — YouTube removed from the list view. */
-const MENU_SOCIALS = SOCIAL_LINKS.filter((soc) => soc.icon !== 'Youtube');
 
 interface RealmMapNavProps {
   open: boolean;
@@ -81,6 +78,12 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
   currentPage,
   onNavigate,
 }) => {
+  const { content } = useContent();
+  const REALM_NODES = content.realmNodes;
+  const FEST_METADATA = content.meta;
+  /** Menu socials — YouTube removed from the list view. */
+  const MENU_SOCIALS = content.socials.filter((soc) => soc.icon !== 'Youtube');
+
   const [view, setView] = useState<'map' | 'list'>('list');
   const [selected, setSelected] = useState<PageType>(currentPage);
   const [t, setT] = useState({ x: 0, y: 0, s: 1 });
