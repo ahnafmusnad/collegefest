@@ -4,3 +4,8 @@ dist/
 prompt.txt
 imageaddition.txt
 club logos/
+
+# Local env files — never commit Supabase keys. (.env.example stays tracked.)
+.env
+.env.local
+.env.*.local

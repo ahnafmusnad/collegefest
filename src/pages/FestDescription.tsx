@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { FEST_SCHEDULE, FEST_METADATA } from '../data/festData';
+import { useContent } from '../content/ContentContext';
+import type { FestDaySchedule } from '../types';
 import { Reveal } from '../components/Reveal';
 import CitadelArenas from '../components/CitadelArenas';
 import Button from '../components/ui/Button';
@@ -92,11 +93,15 @@ interface FestDescriptionProps {
 
 
 const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
+  const { content } = useContent();
+  const FEST_SCHEDULE = content.schedule;
+  const FEST_METADATA = content.meta;
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
 
-  const activeDaySchedule = FEST_SCHEDULE.find(d => d.day === selectedDay) || FEST_SCHEDULE[0];
+  const EMPTY_DAY: FestDaySchedule = { day: selectedDay, date: '', title: '', gotTitle: '', description: '', events: [] };
+  const activeDaySchedule = FEST_SCHEDULE.find(d => d.day === selectedDay) ?? FEST_SCHEDULE[0] ?? EMPTY_DAY;
 
 
   const toggleFaq = (index: number) => {

@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { PageType } from '../types';
-import { FEST_METADATA } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 import { RealmMapNav } from './RealmMapNav';
 import { CloudSnow, Swords } from 'lucide-react';
@@ -10,6 +10,8 @@ interface NavbarProps {
   onNavigate: (page: PageType) => void;
   snowMode: 'gentle' | 'blizzard' | 'off';
   onToggleSnow: () => void;
+  /** True when the announcement ribbon is showing — pushes the bar down under it. */
+  announcementOffset?: boolean;
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
@@ -17,7 +19,10 @@ export const Navbar: React.FC<NavbarProps> = ({
   onNavigate,
   snowMode,
   onToggleSnow,
+  announcementOffset = false,
 }) => {
+  const { content } = useContent();
+  const FEST_METADATA = content.meta;
   const [isScrolled, setIsScrolled] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
 
@@ -42,7 +47,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header
-        className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
+        className={`fixed ${announcementOffset ? 'top-8' : 'top-0'} left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled
             ? 'bg-ink/90 backdrop-blur-md border-b border-crimson/20 shadow-[0_4px_30px_rgba(0,0,0,0.8)] py-3'
             : 'bg-gradient-to-b from-ink/90 to-transparent py-4 md:py-5'

@@ -1,5 +1,5 @@
 import { Reveal } from './Reveal';
-import { PROTECTOR_OF_THE_REALM } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 
 /**
  * PROTECTOR OF THE REALM — solo high-seat card.
@@ -9,7 +9,8 @@ import { PROTECTOR_OF_THE_REALM } from '../data/festData';
  * pulsing corner gems) so it reads like a shrine, not a section.
  */
 export default function ProtectorSoloCard() {
-  const p = PROTECTOR_OF_THE_REALM;
+  const { content } = useContent();
+  const p = content.protector;
 
   return (
     <section className="relative py-4 md:py-6 overflow-hidden">

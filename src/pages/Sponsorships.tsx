@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { SPONSOR_TIERS } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
 import { TiltCard } from '../components/TiltCard';
@@ -25,6 +25,9 @@ const WEB3FORMS_ACCESS_KEY = 'ad017366-f8f5-4a49-b26e-fc07579b76d9';
 
 
 const Sponsorships: React.FC = () => {
+  const { content } = useContent();
+  const SPONSOR_TIERS = content.sponsorTiers;
+  const hero = content.pageHeroes.sponsorships;
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState<{
     orgName: string;
@@ -151,10 +154,10 @@ const Sponsorships: React.FC = () => {
       
       {/* Page Hero */}
       <PageHero
-        image="/images/college-winter-citadel.webp"
-        eyebrow="The Treasuries of the Iron Bank"
-        title="Royal Sponsorships & Partners"
-        description="Align your house and enterprise with a national academic festival at one of Bengal’s most venerable citadels. Command unprecedented brand visibility among 1,000+ bright young minds from 25+ institutions, with a digital reach over 1,000,000+."
+        image={hero?.image ?? '/images/college-winter-citadel.webp'}
+        eyebrow={hero?.eyebrow ?? 'The Treasuries of the Iron Bank'}
+        title={hero?.title ?? 'Royal Sponsorships & Partners'}
+        description={hero?.description ?? 'Align your house and enterprise with a national academic festival at one of Bengal’s most venerable citadels. Command unprecedented brand visibility among 1,000+ bright young minds from 25+ institutions, with a digital reach over 1,000,000+.'}
       />
 
 

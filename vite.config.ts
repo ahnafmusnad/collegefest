@@ -162,6 +162,12 @@ function generateRouteStaticHtmlPlugin(): Plugin {
         fs.mkdirSync(routeDir, { recursive: true });
         fs.writeFileSync(path.join(routeDir, "index.html"), routeHtml, "utf8");
       }
+
+      // The Admin Console lives at /admin — pre-render the base shell there
+      // so the route works on any static host (Vercel serves dist/admin/).
+      const adminDir = path.join(distDir, "admin");
+      fs.mkdirSync(adminDir, { recursive: true });
+      fs.writeFileSync(path.join(adminDir, "index.html"), baseHtml, "utf8");
     },
   };
 }

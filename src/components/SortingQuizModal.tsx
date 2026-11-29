@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { X, Shield, Sparkles, Crown } from 'lucide-react';
-import { SORTING_QUESTIONS, FOUR_HOUSES } from '../data/festData';
+import { useContent } from '../content/ContentContext';
 import { ClubHouse } from '../types';
 import ResponsiveImg from './ui/ResponsiveImg';
 import Button from './ui/Button';
@@ -22,6 +22,9 @@ export const SortingQuizModal: React.FC<SortingQuizModalProps> = ({
   onClose,
   onPledgeHouse
 }) => {
+  const { content } = useContent();
+  const SORTING_QUESTIONS = content.sortingQuestions;
+  const FOUR_HOUSES = content.houses;
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [houseTallies, setHouseTallies] = useState<Record<string, number>>({
     'house-veritas': 0,
@@ -47,6 +50,18 @@ export const SortingQuizModal: React.FC<SortingQuizModalProps> = ({
   }, [isOpen, onClose]);
 
   if (!isOpen) return null;
+  const currentQUnsafe = SORTING_QUESTIONS[Math.min(currentQuestionIndex, SORTING_QUESTIONS.length - 1)];
+  if (SORTING_QUESTIONS.length === 0 || !currentQUnsafe) {
+    return (
+      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-6 text-bone">
+        <div className="max-w-sm rounded-xl border border-iron bg-ink-2 p-6 text-center">
+          <p className="font-cinzel text-lg text-gold-2">The trial is not ready yet.</p>
+          <p className="mt-2 text-sm text-bone-dim">No sorting questions have been set up. Ask the committee to add them in the Admin Console.</p>
+          <button type="button" onClick={onClose} className="mt-4 rounded-lg border border-gold px-4 py-2 font-cinzel text-xs uppercase tracking-widest text-gold-2">Close</button>
+        </div>
+      </div>
+    );
+  }
 
   const handleSelectOption = async (houseId: string) => {
     const updated = { ...houseTallies, [houseId]: houseTallies[houseId] + 1 };
