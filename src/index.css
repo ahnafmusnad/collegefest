@@ -2124,6 +2124,361 @@
 
 
 /* ============================================================
+   ROYAL CRIMSON & BURNISHED GOLD PRE-REGISTER SEAL BUTTONS
+   Distinct chamfered octagonal plaque design — stands apart
+   from the Valyrian-steel hex-cut `.btn` on the Home hero and
+   harmonizes natively with the crimson Group Segments banner.
+   ============================================================ */
+.royal-prereg-btn {
+  --oct: 10px;
+  --oct-in: 9.2px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: inline-flex;
+  padding: 1.5px;
+  border: 0;
+  background: transparent;
+  isolation: isolate;
+  cursor: pointer;
+  text-decoration: none;
+  filter:
+    drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65))
+    drop-shadow(0 0 18px rgba(158, 42, 43, 0.42));
+  transition: transform 0.35s var(--ease), filter 0.45s var(--ease);
+}
+
+/* Continuous 8-sided burnished antique-gold bezel rim */
+.royal-prereg-btn::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--oct) 0, calc(100% - var(--oct)) 0,
+    100% var(--oct), 100% calc(100% - var(--oct)),
+    calc(100% - var(--oct)) 100%, var(--oct) 100%,
+    0 calc(100% - var(--oct)), 0 var(--oct)
+  );
+  background: linear-gradient(
+    135deg,
+    #f4da9c 0%,
+    #9f732c 28%,
+    #ecc87a 56%,
+    #7b531b 82%,
+    #e9c77d 100%
+  );
+}
+
+.royal-prereg-btn__inner {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.9rem 1.85rem;
+  clip-path: polygon(
+    var(--oct-in) 0, calc(100% - var(--oct-in)) 0,
+    100% var(--oct-in), 100% calc(100% - var(--oct-in)),
+    calc(100% - var(--oct-in)) 100%, var(--oct-in) 100%,
+    0 calc(100% - var(--oct-in)), 0 var(--oct-in)
+  );
+  font-family: "Cinzel", serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.25;
+  text-align: center;
+  color: #f8ebd0;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  background:
+    radial-gradient(115% 85% at 50% 0%, rgba(204, 68, 68, 0.36), transparent 62%),
+    linear-gradient(180deg, #55161a 0%, #310b0e 54%, #180406 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 229, 173, 0.25);
+  transition: background 0.4s var(--ease), color 0.35s var(--ease);
+}
+
+/* Engraved top & bottom filigree hairlines — sits cleanly inside the chamfers */
+.royal-prereg-btn__inner::before {
+  content: "";
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 14px;
+  right: 14px;
+  pointer-events: none;
+  border-top: 1px solid rgba(244, 218, 156, 0.26);
+  border-bottom: 1px solid rgba(244, 218, 156, 0.16);
+}
+
+/* Diagonal burnished-gold sheen sweeping across the seal on hover */
+.royal-prereg-btn__inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -85%;
+  width: 52%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 232, 178, 0.3) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 0.8s var(--ease);
+}
+
+.royal-prereg-btn__gem {
+  position: relative;
+  z-index: 1;
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: linear-gradient(135deg, #fff0c4, #c99742);
+  box-shadow: 0 0 8px rgba(244, 218, 156, 0.75);
+  animation: royal-gem-pulse 3.2s ease-in-out infinite;
+}
+
+.royal-prereg-btn__text {
+  position: relative;
+  z-index: 1;
+}
+
+.royal-prereg-btn__icon {
+  position: relative;
+  z-index: 1;
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: #f3d796;
+  transition: transform 0.4s var(--ease), color 0.35s var(--ease);
+}
+
+@media (hover: hover) {
+  .royal-prereg-btn:hover {
+    transform: translateY(-2px);
+    filter:
+      drop-shadow(0 0 16px rgba(236, 200, 122, 0.48))
+      drop-shadow(0 0 28px rgba(158, 42, 43, 0.58))
+      drop-shadow(0 14px 26px rgba(0, 0, 0, 0.72));
+  }
+  .royal-prereg-btn:hover .royal-prereg-btn__inner {
+    color: #fff8ea;
+    background:
+      radial-gradient(115% 85% at 50% 0%, rgba(224, 82, 82, 0.44), transparent 64%),
+      linear-gradient(180deg, #651b20 0%, #3c0e12 54%, #1e0608 100%);
+  }
+  .royal-prereg-btn:hover .royal-prereg-btn__inner::after {
+    left: 140%;
+  }
+  .royal-prereg-btn:hover .royal-prereg-btn__icon {
+    transform: translateX(3px);
+    color: #fff2cf;
+  }
+}
+
+.royal-prereg-btn:active {
+  transform: translateY(0);
+}
+.royal-prereg-btn:focus-visible {
+  outline: 2px solid #f4da9c;
+  outline-offset: 4px;
+}
+
+@keyframes royal-gem-pulse {
+  0%, 100% {
+    box-shadow: 0 0 6px rgba(244, 218, 156, 0.55);
+    opacity: 0.9;
+  }
+  50% {
+    box-shadow: 0 0 12px rgba(255, 232, 178, 0.95);
+    opacity: 1;
+  }
+}
+
+/* ---------- Compact forged seal for Group Segment rows ---------- */
+.seg-prereg-seal {
+  --oct: 6px;
+  --oct-in: 5.5px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 1px;
+  border: 0;
+  background: transparent;
+  isolation: isolate;
+  cursor: pointer;
+  text-decoration: none;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.55));
+  transition: transform 0.3s var(--ease), filter 0.35s var(--ease);
+}
+
+.seg-prereg-seal::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  clip-path: polygon(
+    var(--oct) 0, calc(100% - var(--oct)) 0,
+    100% var(--oct), 100% calc(100% - var(--oct)),
+    calc(100% - var(--oct)) 100%, var(--oct) 100%,
+    0 calc(100% - var(--oct)), 0 var(--oct)
+  );
+  background: linear-gradient(
+    135deg,
+    rgba(244, 218, 156, 0.92) 0%,
+    rgba(164, 118, 45, 0.58) 48%,
+    rgba(236, 200, 122, 0.88) 100%
+  );
+}
+
+.seg-prereg-seal--pending::before {
+  background: linear-gradient(
+    135deg,
+    rgba(224, 188, 120, 0.68) 0%,
+    rgba(148, 92, 58, 0.44) 50%,
+    rgba(214, 174, 108, 0.64) 100%
+  );
+}
+
+.seg-prereg-seal__inner {
+  position: relative;
+  z-index: 1;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.38rem 0.7rem;
+  clip-path: polygon(
+    var(--oct-in) 0, calc(100% - var(--oct-in)) 0,
+    100% var(--oct-in), 100% calc(100% - var(--oct-in)),
+    calc(100% - var(--oct-in)) 100%, var(--oct-in) 100%,
+    0 calc(100% - var(--oct-in)), 0 var(--oct-in)
+  );
+  font-family: "Cinzel", serif;
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  line-height: 1.1;
+  white-space: nowrap;
+  color: #f6e7c6;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.8);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(196, 62, 62, 0.32), transparent 65%),
+    linear-gradient(180deg, #521519 0%, #2f0a0d 58%, #190406 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 226, 166, 0.2);
+  transition: background 0.35s var(--ease), color 0.3s var(--ease);
+}
+
+@media (min-width: 640px) {
+  .seg-prereg-seal__inner {
+    padding: 0.44rem 0.85rem;
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+  }
+}
+
+.seg-prereg-seal--pending .seg-prereg-seal__inner {
+  color: #e8d5b3;
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(158, 42, 43, 0.24), transparent 65%),
+    linear-gradient(180deg, #3f1215 0%, #24090b 58%, #140406 100%);
+}
+
+.seg-prereg-seal__inner::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -95%;
+  width: 60%;
+  height: 100%;
+  background: linear-gradient(
+    110deg,
+    transparent 0%,
+    rgba(255, 232, 178, 0.28) 50%,
+    transparent 100%
+  );
+  transform: skewX(-22deg);
+  pointer-events: none;
+  transition: left 0.65s var(--ease);
+}
+
+.seg-prereg-seal__gem {
+  position: relative;
+  z-index: 1;
+  width: 4px;
+  height: 4px;
+  flex-shrink: 0;
+  transform: rotate(45deg);
+  background: #e9c77d;
+  box-shadow: 0 0 6px rgba(244, 218, 156, 0.6);
+}
+
+.seg-prereg-seal__text {
+  position: relative;
+  z-index: 1;
+}
+
+.seg-prereg-seal__icon {
+  position: relative;
+  z-index: 1;
+  width: 0.72rem;
+  height: 0.72rem;
+  flex-shrink: 0;
+  color: #f3d796;
+  transition: transform 0.35s var(--ease);
+}
+
+@media (hover: hover) {
+  .seg-prereg-seal:hover {
+    transform: translateY(-1px);
+    filter:
+      drop-shadow(0 0 10px rgba(236, 200, 122, 0.42))
+      drop-shadow(0 0 16px rgba(158, 42, 43, 0.45));
+  }
+  .seg-prereg-seal:hover .seg-prereg-seal__inner {
+    color: #fff7e6;
+    background:
+      radial-gradient(120% 90% at 50% 0%, rgba(224, 82, 82, 0.42), transparent 65%),
+      linear-gradient(180deg, #641a1f 0%, #3a0d11 58%, #200608 100%);
+  }
+  .seg-prereg-seal:hover .seg-prereg-seal__inner::after {
+    left: 145%;
+  }
+  .seg-prereg-seal:hover .seg-prereg-seal__icon {
+    transform: translate(1.5px, -1.5px);
+  }
+}
+
+.seg-prereg-seal:active {
+  transform: translateY(0);
+}
+.seg-prereg-seal:focus-visible {
+  outline: 1.5px solid #f4da9c;
+  outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .royal-prereg-btn__gem { animation: none; }
+  .royal-prereg-btn__inner::after,
+  .seg-prereg-seal__inner::after { display: none; }
+}
+
+
+/* ============================================================
    LOADING SCREEN: "Carnaval" emblem
    Whole emblem fades in evenly -> blooms with a cyan glow ->
    a light sheen glides across the metal -> glow breathes -> exit.

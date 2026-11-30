@@ -11,6 +11,7 @@ import {
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
 import Button from '../components/ui/Button';
+import PreRegisterButton from '../components/ui/PreRegisterButton';
 import {
   Trophy,
   Users,
@@ -22,7 +23,6 @@ import {
   ShieldHalf,
   ScrollText,
   Gem,
-  ArrowUpRight,
 } from 'lucide-react';
 
 /** The real club hosting a trial — its familiar abbreviation when it has one. */
@@ -204,20 +204,20 @@ const GroupFrameCard: React.FC<{
             return (
               <div
                 key={seg.id}
-                className="group/row flex min-w-0 items-center gap-2 rounded-lg border border-[#5bc9d6]/20 bg-ink/50 px-2.5 py-2 sm:px-3 hover:bg-ink-2/85 hover:border-[#8ce8f2]/60 transition-all duration-300"
+                className="group/row flex min-w-0 items-center gap-2 sm:gap-2.5 rounded-lg border border-[#d4a459]/22 bg-[#0a0708]/60 px-2.5 py-2 sm:px-3.5 sm:py-2.5 hover:bg-[#170b0d]/80 hover:border-[#e6c37a]/45 transition-all duration-300"
               >
                 <button
                   type="button"
                   onClick={() => onOpenRulesModal(seg)}
-                  className="flex min-w-0 flex-1 items-center gap-2 text-left rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-[#8ce8f2]"
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f4da9c]"
                 >
-                  <Gem className="h-2.5 w-2.5 shrink-0 text-[#5bc9d6]/80 group-hover/row:text-[#8ce8f2] group-hover/row:drop-shadow-[0_0_6px_rgba(140,232,242,0.8)] transition-all" />
+                  <Gem className="h-2.5 w-2.5 shrink-0 text-[#d9a85b]/80 group-hover/row:text-[#f4da9c] group-hover/row:drop-shadow-[0_0_6px_rgba(244,218,156,0.75)] transition-all" />
 
                   <span className="min-w-0 flex-1">
-                    <span className="block font-cinzel text-xs sm:text-[13px] font-bold leading-snug text-bone group-hover/row:text-gold-2 transition-colors sm:truncate">
+                    <span className="block font-cinzel text-xs sm:text-[13px] font-bold leading-snug text-bone group-hover/row:text-[#f8ebd0] transition-colors sm:truncate">
                       {seg.title}
                     </span>
-                    <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
+                    <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#e7b3b3]/85 truncate">
                       Hosted by {hostLabel(seg.houseId, FOUR_HOUSES)}
                     </span>
                   </span>
@@ -227,33 +227,36 @@ const GroupFrameCard: React.FC<{
                       className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
                       title={TIME_TBA_TITLE}
                     >
-                      <Clock className="h-3 w-3 text-[#5bc9d6]" />
+                      <Clock className="h-3 w-3 text-[#d9a85b]" />
                       {timeLabel(seg.time)}
                     </span>
                   </span>
                 </button>
 
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-px shrink-0 bg-gradient-to-b from-transparent via-[#d4a459]/35 to-transparent"
+                />
+
                 {preRegUrl ? (
-                  <a
+                  <PreRegisterButton
+                    size="sm"
                     href={preRegUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label={`Pre-Register for ${seg.title}`}
-                    className="seg-prereg-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[#5bc9d6]/70 bg-gradient-to-b from-[#17686e]/90 to-[#0a363a]/95 px-2.5 py-1.5 font-cinzel text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] text-[#eaf6f5] shadow-[0_0_14px_-4px_rgba(91,201,214,0.6)] transition-all duration-300 hover:border-[#8ce8f2] hover:from-[#1d7d84] hover:to-[#115258] hover:text-white hover:shadow-[0_0_18px_-2px_rgba(140,232,242,0.8)] active:translate-y-px whitespace-nowrap"
+                    external
+                    ariaLabel={`Pre-Register for ${seg.title}`}
                   >
-                    <span>Pre-Register</span>
-                    <ArrowUpRight className="h-3 w-3 shrink-0 text-[#8ce8f2]" aria-hidden="true" />
-                  </a>
+                    Pre-Register
+                  </PreRegisterButton>
                 ) : (
-                  <button
-                    type="button"
-                    aria-disabled="true"
+                  <PreRegisterButton
+                    size="sm"
+                    pending
                     title="Pre-registration link coming soon"
+                    ariaLabel={`Pre-Register for ${seg.title} (link coming soon)`}
                     onClick={() => showPendingNotice(seg.title)}
-                    className="seg-prereg-btn seg-prereg-btn--pending shrink-0 inline-flex items-center gap-1 rounded-md border border-[#5bc9d6]/35 bg-ink-2/80 px-2.5 py-1.5 font-cinzel text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] text-bone-dim/90 transition-colors duration-200 hover:border-[#5bc9d6]/55 hover:text-bone whitespace-nowrap"
                   >
-                    <span>Pre-Register</span>
-                  </button>
+                    Pre-Register
+                  </PreRegisterButton>
                 )}
               </div>
             );
@@ -263,9 +266,9 @@ const GroupFrameCard: React.FC<{
         {isGroupBanner && pendingNotice && (
           <p
             role="status"
-            className="mt-3 rounded-lg border border-[#5bc9d6]/30 bg-ink/75 px-3 py-2 text-center font-cinzel text-[10px] tracking-[0.08em] text-[#9fd8d2] animate-fadeIn"
+            className="mt-3 rounded-lg border border-[#d4a459]/35 bg-[#160a0c]/85 px-3 py-2 text-center font-cinzel text-[10px] tracking-[0.08em] text-[#ebd4b0] animate-fadeIn"
           >
-            Pre-registration link for <strong className="text-gold-2">{pendingNotice}</strong> will open soon.
+            Pre-registration link for <strong className="text-[#f8ebd0]">{pendingNotice}</strong> will open soon.
           </p>
         )}
 
