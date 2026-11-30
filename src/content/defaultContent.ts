@@ -229,6 +229,35 @@ const RETIRED_SEGMENT_IDS = new Set(['seg-story-writing', 'seg-beyond-the-matric
 
 /** Factory order of segment IDs — the canonical running order. */
 const FACTORY_SEGMENT_ORDER = FEST_SEGMENTS.map((s) => s.id);
+const FACTORY_SEGMENTS_BY_ID = new Map(FEST_SEGMENTS.map((s) => [s.id, s]));
+const FACTORY_PRE_REGISTER_LINKS = new Map(
+  FEST_SEGMENTS.filter((s) => Boolean(s.preRegisterLink?.trim())).map((s) => [
+    s.id,
+    s.preRegisterLink!.trim(),
+  ])
+);
+
+/**
+ * Fingerprints of the old placeholder copy for the 6 flagship segments before
+ * their official rules/syllabi/fees were announced. If a previously published
+ * Supabase snapshot still holds that old placeholder text, normalizeContent
+ * upgrades that segment cleanly while preserving any admin-set preRegisterLink.
+ */
+const LEGACY_SEGMENT_CHECKS: Record<string, (s: Segment) => boolean> = {
+  'seg-debate-fest': (s) =>
+    !s.format && s.date === 'December 25, 2026' && s.entryFee === 'Tickify Pass',
+  'seg-physics-auction': (s) =>
+    s.gotTitle === 'The Auction of Wonders' || s.title === 'Team Physics Auction',
+  'seg-team-quiz': (s) =>
+    s.title === 'Team Quiz' || s.gotTitle === 'The Council of Quick Minds',
+  'seg-physics-olympiad': (s) =>
+    s.gotTitle === 'The Trial of Cosmic Reason' || s.teamSize === 'Solo / Duo',
+  'seg-english-olympiad': (s) =>
+    s.gotTitle === 'The Muses’ Written Trial' || s.entryFee === 'Tickify Pass',
+  'seg-macro-photography': (s) =>
+    s.gotTitle === 'The Art of the Lens' || s.title === 'Macro Photography Contest',
+};
+
 const segmentOrderIndex = (id: string): number => {
   const index = FACTORY_SEGMENT_ORDER.indexOf(id);
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
@@ -240,6 +269,10 @@ const segmentOrderIndex = (id: string): number => {
  *
  *   • every segment carries a valid, editable segment group (older snapshots
  *     predate that field);
+ *   • any segment still holding old placeholder copy is upgraded to the
+ *     official rules/syllabus while preserving custom preRegisterLink edits;
+ *   • any segment with an official built-in pre-registration link gets it
+ *     filled in if the stored snapshot left it blank;
  *   • a snapshot published before the online-segment rewrite has the retired
  *     trials swapped for the new ones, and its invented schedule times reset
  *     to "TBA" until the committee announces the real order;
@@ -253,7 +286,22 @@ export function normalizeContent(doc: SiteContent): SiteContent {
 
   out.segments = out.segments
     .filter((s) => !RETIRED_SEGMENT_IDS.has(s.id))
-    .map((s) => ({ ...s, segmentGroup: resolveSegmentGroup(s) }));
+    .map((s) => {
+      const existingLink =
+        typeof s.preRegisterLink === 'string' && s.preRegisterLink.trim().length > 0
+          ? s.preRegisterLink
+          : '';
+      const defaultLink = FACTORY_PRE_REGISTER_LINKS.get(s.id) ?? '';
+      const isLegacy = LEGACY_SEGMENT_CHECKS[s.id]?.(s) ?? false;
+      const factorySeg = isLegacy ? FACTORY_SEGMENTS_BY_ID.get(s.id) : undefined;
+      const base = factorySeg ? structuredClone(factorySeg) : s;
+
+      return {
+        ...base,
+        segmentGroup: resolveSegmentGroup(base),
+        preRegisterLink: existingLink || defaultLink,
+      };
+    });
 
   if (needsSegmentRewrite) {
     const existing = new Set(out.segments.map((s) => s.id));

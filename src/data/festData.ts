@@ -159,72 +159,123 @@ export const FEST_SEGMENTS: Segment[] = [
     houseId: 'house-veritas',
     category: 'Debate',
     segmentGroup: 'group',
-    preRegisterLink: '',
+    preRegisterLink: 'https://forms.gle/R6gd8VFMWZoty9wh7',
+    format: 'Bangla Asian Parliamentary',
     prizePool: 'Valyrian Steel Crest & Gold Medal',
     goldDragons: 5000,
     teamSize: '3 Members',
-    entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
-    date: 'December 25, 2026',
+    entryFee: 'Will be announced soon',
+    venue: 'Chittagong College, Chattogram',
+    date: 'December 25–26, 2026',
     time: 'TBA',
-    description: 'The flagship oratory trial of the Carnaval. Teams from institutions across the nation clash in parliamentary battle, where the sharpest arguments and coldest nerves carry the crest.',
-    rules: [
-      'Parliamentary debate format with multiple preliminary rounds leading to the Grand Final.',
-      'Motions announced on the day; preparation time as per standard national rules.',
-      'Judged by an acclaimed panel of national adjudicators.'
+    description: '“A Lannister always pays his debts.” In this arena, every argument comes with a price. Chittagong College Debating Society (CCDS), representing House Lannister, proudly unveils its flagship group segment — where teams from institutions across the nation clash in parliamentary battle.',
+    categories: [
+      'Separate breaks for Inter-School (IS) and Inter-College (IC)',
+      'HSC ’26 batch students are eligible to participate'
     ],
-    judgingCriteria: ['Matter & Argumentation (40%)', 'Manner & Delivery (40%)', 'Method & Strategy (20%)'],
-    tags: ['Debate', 'National', 'Flagship', 'Crest'],
+    rules: [
+      'Tournament Format: Bangla Asian Parliamentary (3-member teams).',
+      'Institutional teams only — cross-institutional teams are not allowed.',
+      'Separate breaks for Inter-School (IS) and Inter-College (IC) divisions.',
+      'HSC ’26 batch students are eligible to participate.',
+      'Out-of-station teams: special facilities for teams traveling from outside Chattogram will be announced soon.'
+    ],
+    judgingCriteria: [],
+    tags: ['Debate', 'National', 'Bangla AP', 'Flagship'],
     isFeatured: true
   },
   {
     id: 'seg-physics-auction',
-    title: 'Team Physics Auction',
-    gotTitle: 'The Auction of Wonders',
+    title: 'Physics Auction',
+    gotTitle: 'The Throne of Forces: Bid Fast or Fall',
     houseId: 'house-arcanum',
     category: 'Science & Tech',
     segmentGroup: 'group',
-    preRegisterLink: '',
+    preRegisterLink: 'https://forms.gle/CAVYgcj75Sz7zhF37',
+    format: '4 Sealed-Bid Rounds',
     prizePool: 'Valyrian Steel Crest',
     goldDragons: 3500,
     teamSize: '3 Members',
-    entryFee: 'Tickify Pass',
+    entryFee: '',
     venue: 'Chittagong College',
-    date: 'December 25, 2026',
+    date: 'December 25–26, 2026',
     time: 'TBA',
-    description: 'Teams bid gold-dragons for physics problem lots, then solve what they win. Strategy, nerve and equations collide in the Citadel’s most thrilling open-ground spectacle.',
-    rules: [
-      'Teams receive a starting purse of gold-dragons to auction problem lots.',
-      'Higher bids claim harder, higher-mark problems.',
-      'Final score combines bidding strategy and solution accuracy.'
+    description: 'Where bids are blades and every second is a battlefield. Teams from across the nation sit on the Iron Throne of Physics, wagering their wisdom and outsmarting rivals in a fierce contest of strategy and knowledge. Only the sharpest minds will claim the crown.',
+    categories: [
+      'Junior: Class 8–10 & O Levels',
+      'Senior: HSC 26, 27, 28 & A Levels'
     ],
-    judgingCriteria: ['Solution Accuracy (60%)', 'Auction Strategy (40%)'],
-    tags: ['Physics', 'Auction', 'Strategy', 'Open Ground'],
+    detailSections: [
+      {
+        title: 'The Basics & Syllabus',
+        items: [
+          'Teams of 3 members.',
+          'Every team starts with 1,000 credits.',
+          'Win exactly 4 questions: Easy, Medium, Hard, and a Wildcard (any difficulty).'
+        ]
+      },
+      {
+        title: 'Budget Rules',
+        items: [
+          'Winning bids are deducted from your 1,000 credits.',
+          'Every 2 unspent credits earn 1 point.',
+          'After the auction, solve your 4 questions in the time given.'
+        ]
+      },
+      {
+        title: 'How the Auction Works',
+        items: [
+          '4 Rounds: Easy, Medium, Hard, Wildcard.',
+          'Review all questions, then place a sealed bid.',
+          'Highest bid wins — one question per round.',
+          'Starting Bids: Easy 50, Medium 100, Hard 200.',
+          'Bids go up in multiples of 25.'
+        ]
+      }
+    ],
+    rules: [],
+    judgingCriteria: [
+      'Easy: 100 pts',
+      'Medium: 250 pts',
+      'Hard: 500 pts',
+      'Wrong or Unanswered: 0',
+      '2 Unspent Credits = 1 pt',
+      'Final Score = Answer Points + (Leftover Credits ÷ 2) − Overspending Penalty'
+    ],
+    tags: ['Physics', 'Auction', 'Strategy', 'House Stark'],
     isFeatured: true
   },
   {
     id: 'seg-team-quiz',
-    title: 'Team Quiz',
-    gotTitle: 'The Council of Quick Minds',
+    title: 'English Team Quiz',
+    gotTitle: 'Dracarys — Words Will Be Your Swords',
     houseId: 'house-melodia',
     category: 'Language & Literature',
     segmentGroup: 'group',
-    preRegisterLink: '',
+    preRegisterLink: 'https://forms.gle/z2Vn68ScancjaRSY6',
+    format: 'Buzzer Rounds',
     prizePool: 'Gold Dragon Crest',
     goldDragons: 3000,
     teamSize: '3 Members',
-    entryFee: 'Tickify Pass',
+    entryFee: 'Will be announced soon',
     venue: 'Chittagong College',
     date: 'December 25, 2026',
     time: 'TBA',
-    description: 'Rapid-fire general knowledge and literature rounds where three minds must think as one. Only the swiftest council claims the crest.',
-    rules: [
-      'Preliminary buzzer rounds followed by a grand final.',
-      'Questions spanning literature, language, science and current affairs.',
-      'Team of three members from the same institution.'
+    description: 'In this arena, only the quickest minds claim the throne. The Muses (CCELLC), representing House Targaryen, unveils its flagship group segment: English Team Quiz. Words will be your swords and literature your battlefield — only the sharpest readers will outlast the buzzer.',
+    categories: [
+      'Class 8, 9, 10 & O Levels',
+      'HSC 26, HSC 27, HSC 28 & A Levels'
     ],
-    judgingCriteria: ['Correctness (70%)', 'Speed (30%)'],
-    tags: ['Quiz', 'Team', 'General Knowledge', 'Literature'],
+    rules: [
+      'Format: Buzzer Rounds — first team to buzz gets to answer.',
+      'Teams can be formed with any 3 members from any schools or colleges (cross-institutional teams allowed).',
+      'Multiple teams allowed, with no repeated members.'
+    ],
+    judgingCriteria: [
+      'Points for correct answers',
+      'No negative marking'
+    ],
+    tags: ['English', 'Quiz', 'Buzzer', 'House Targaryen'],
     isFeatured: false
   },
   {
@@ -255,73 +306,97 @@ export const FEST_SEGMENTS: Segment[] = [
   {
     id: 'seg-physics-olympiad',
     title: 'Physics Olympiad',
-    gotTitle: 'The Trial of Cosmic Reason',
+    gotTitle: 'Winter Is Coming. And So Is The Challenge.',
     houseId: 'house-arcanum',
     category: 'Science & Tech',
     segmentGroup: 'solo',
+    duration: '1.5 Hours',
     prizePool: 'Gold Dragon Crest & Medals',
     goldDragons: 4000,
-    teamSize: 'Solo / Duo',
-    entryFee: 'Tickify Pass',
+    teamSize: 'Solo',
+    entryFee: '300৳',
     venue: 'Chittagong College',
     date: 'December 26, 2026',
     time: 'TBA',
-    description: 'The written crucible of House Stark. SSC and HSC-level scholars battle through conceptual and problem-solving rounds modeled on international Olympiad standards.',
-    rules: [
-      'Written examination rounds covering core SSC/HSC physics syllabi.',
-      'International Olympiad-style problem sets for the final round.',
-      'OMR / structured answer scripts evaluated by faculty jurors.'
-    ],
-    judgingCriteria: ['Conceptual Accuracy (50%)', 'Problem Solving (30%)', 'Final Round Performance (20%)'],
-    tags: ['Physics', 'Olympiad', 'Science', 'Written Round'],
+    description: 'Step beyond the boundaries of imagination and dive into the mysteries of the universe. From the fundamental laws of nature to the wonders of the cosmos, challenge your intellect and prove your mastery of physics. From the North, where knowledge is as sharp as Valyrian steel, House Stark presents its flagship segment — Physics Olympiad, brought to you by Chittagong College Physics & Astronomy Club (CCPAC).',
+    rules: [],
+    judgingCriteria: [],
+    tags: ['Physics', 'Olympiad', 'Science', 'House Stark'],
     isFeatured: true
   },
   {
     id: 'seg-english-olympiad',
     title: 'English Olympiad',
-    gotTitle: 'The Muses’ Written Trial',
+    gotTitle: 'A Clash of Words: The Battle for the Crown of English',
     houseId: 'house-melodia',
     category: 'Language & Literature',
     segmentGroup: 'solo',
+    duration: '1.5 Hours',
     prizePool: 'Valyrian Steel Crest & Medals',
     goldDragons: 4000,
     teamSize: 'Solo',
-    entryFee: 'Tickify Pass',
+    entryFee: '300৳',
     venue: 'Chittagong College',
     date: 'December 26, 2026',
     time: 'TBA',
-    description: 'Hosted by The Muses, this written championship tests grammar, comprehension, vocabulary and literary intuition — a true trial for the wordsmiths of the realm.',
-    rules: [
-      'Written rounds: grammar, comprehension, vocabulary and literature.',
-      'Progressive elimination leading to a grand final.',
-      'Answer scripts evaluated by language faculty.'
+    description: 'Representing House Targaryen, The Muses brings you the English Olympiad, a segment built to test the depth of your command over the language. From vocabulary and etymology to literary analysis and creative writing, it challenges participants across every dimension of English.',
+    categories: [
+      'Junior: Class 8–10 & O Levels',
+      'Senior: HSC 26, 27, 28 & A Levels'
     ],
-    judgingCriteria: ['Language Accuracy (40%)', 'Comprehension (30%)', 'Literary Insight (30%)'],
-    tags: ['English', 'Olympiad', 'Literature', 'Writing'],
+    detailSections: [
+      {
+        title: 'Syllabus — Segment A',
+        items: ['Vocabulary', 'Etymology (Popular Greek and Latin words)', 'Mechanics (Mistake Identification)']
+      },
+      {
+        title: 'Syllabus — Segment B',
+        items: ['Verbal Logic', 'Rhetorics', 'Re-arrangements']
+      },
+      {
+        title: 'Syllabus — Segment C',
+        items: ['Critical Reading', 'Literary Analysis (19th and 20th Century)']
+      },
+      {
+        title: 'Syllabus — Segment D',
+        items: ['Analytical / Creative Essay']
+      }
+    ],
+    rules: [],
+    judgingCriteria: [],
+    tags: ['English', 'Olympiad', 'Literature', 'House Targaryen'],
     isFeatured: true
   },
   {
     id: 'seg-macro-photography',
-    title: 'Macro Photography Contest',
-    gotTitle: 'The Art of the Lens',
+    title: 'Macro Photography',
+    gotTitle: 'The Fury of Baratheon Favors the Bold',
     houseId: 'house-valorous',
     category: 'Culture & Arts',
     segmentGroup: 'solo',
+    duration: '5 min / participant',
+    format: 'Mobile Phones Only',
     prizePool: 'Valyrian Steel Crest & Medals',
     goldDragons: 3000,
     teamSize: 'Solo',
-    entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
+    entryFee: '',
+    venue: 'Chittagong College, Chattogram',
     date: 'December 26, 2026',
     time: 'TBA',
-    description: 'Presented by the Photographic Society, this on-spot contest challenges shooters to capture the smallest empires — dew, brick, light and shadow — hiding in plain sight across the Citadel.',
-    rules: [
-      'On-spot macro photography within the announced campus zone.',
-      'One submission per participant, shot during the event window.',
-      'Minimal editing allowed; EXIF may be verified.'
+    description: 'The storm breaks upon the Carnaval, and with it comes a contest of patience, precision, and perspective. Chittagong College Photographic Society, representing House Baratheon, proudly presents Macro Photography — a solo trial where you stand alone behind the lens and the smallest details become your battlefield. Like the stag and the warhammer, it demands raw strength of vision and a steady hand that never wavers.',
+    categories: [
+      'Junior: Class 8–10 / O-Levels',
+      'Senior: HSC 2026, HSC 2027, HSC 2028 / A-Levels'
     ],
-    judgingCriteria: ['Composition (40%)', 'Technical Skill (30%)', 'Creativity (30%)'],
-    tags: ['Photography', 'Macro', 'On-Spot', 'Culture'],
+    rules: [
+      'Around 20 compact-size objects will be spaced and displayed under controlled lighting.',
+      'Participants can submit up to 5 pictures (maximum 5 objects chosen per person).',
+      'Time limit: 5 minutes per participant.',
+      'Participants must use their own devices — only mobile phones are allowed for this segment.',
+      'Submissions will be collected on spot through a Google Form.'
+    ],
+    judgingCriteria: ['Creative vision will be judged highly'],
+    tags: ['Photography', 'Macro', 'Mobile', 'House Baratheon'],
     isFeatured: false
   },
   {
@@ -891,14 +966,13 @@ export const FEST_SCHEDULE: FestDaySchedule[] = [
     date: 'Friday, December 25, 2026',
     title: 'The Gathering of Banners',
     gotTitle: 'Prologue: When the Raven Sings',
-    description: 'The royal opening ceremony, the written olympiads, the National Debate Fest preliminaries, and the first frames of the photography contest. Exact timings are yet to be announced.',
+    description: 'The royal opening ceremony, National Debate Fest preliminaries, Physics Auction opening rounds, English Team Quiz, and the campus Treasure Hunt. Exact timings are yet to be announced.',
     events: [
       { time: 'TBA', title: 'Grand Opening Ceremony & Principal’s Proclamation', venue: 'Parade Ground', type: 'ceremony' },
       { time: 'TBA', title: 'National Debate Fest — Preliminary Rounds', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
-      { time: 'TBA', title: 'Physics Olympiad — Written Round', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'English Olympiad — Written Round', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Team Quiz — Preliminary Rounds', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Macro Photography Contest — On-Spot Window', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
+      { time: 'TBA', title: 'Physics Auction — Day 1', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
+      { time: 'TBA', title: 'English Team Quiz — Buzzer Rounds', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
+      { time: 'TBA', title: 'Treasure Hunt — The Citadel Quest', venue: 'Main Gate → Parade Ground', type: 'competition' },
       { time: 'TBA', title: 'Day 1 Prize Distribution', venue: 'Parade Ground', type: 'ceremony' }
     ]
   },
@@ -907,11 +981,13 @@ export const FEST_SCHEDULE: FestDaySchedule[] = [
     date: 'Saturday, December 26, 2026',
     title: 'The Grand Finals & Coronation',
     gotTitle: 'Act II: The Clash of Champions',
-    description: 'The Grand Final of debates, the Team Physics Auction spectacle, the Treasure Hunt and Colour Hunt across campus, and the closing coronation. Exact timings are yet to be announced.',
+    description: 'The Physics and English Olympiads, Macro Photography, Colour Hunt, the Grand Finals of National Debate Fest and Physics Auction, and the closing coronation. Exact timings are yet to be announced.',
     events: [
       { time: 'TBA', title: 'National Debate Fest — Grand Final', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
-      { time: 'TBA', title: 'Team Physics Auction', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'Treasure Hunt — The Citadel Quest', venue: 'Main Gate → Parade Ground', type: 'competition' },
+      { time: 'TBA', title: 'Physics Auction — Final Rounds', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
+      { time: 'TBA', title: 'Physics Olympiad (1.5 Hours)', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
+      { time: 'TBA', title: 'English Olympiad (1.5 Hours)', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
+      { time: 'TBA', title: 'Macro Photography — On-Spot Session', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
       { time: 'TBA', title: 'Colour Hunt — Hues of the Citadel', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
       { time: 'TBA', title: 'Closing Ceremony & Coronation of Champions', venue: 'Parade Ground', type: 'ceremony' }
     ]
@@ -939,25 +1015,25 @@ export const CAMPUS_LOCATIONS: CampusLocation[] = [
     id: 'loc-academic-building',
     name: 'Academic Building',
     gotAlias: 'The Hall of Scrolls & Science',
-    description: 'The venerable academic block where the Debate Fest, both Olympiads and the Team Quiz unfold in halls of rigorous intellect.',
+    description: 'The venerable academic block where the Debate Fest, both Olympiads and the English Team Quiz unfold in halls of rigorous intellect.',
     coordinates: { x: 35, y: 55 },
-    eventsHosted: ['National Debate Fest', 'Physics Olympiad', 'English Olympiad', 'Team Quiz']
+    eventsHosted: ['National Debate Fest', 'Physics Olympiad', 'English Olympiad', 'English Team Quiz']
   },
   {
     id: 'loc-parade-ground',
     name: 'Parade Ground',
     gotAlias: 'The Tourney Grounds',
-    description: 'The open grounds where the Citadel gathers — opening and closing ceremonies, the Team Physics Auction, and the coronation of champions.',
+    description: 'The open grounds where the Citadel gathers — opening and closing ceremonies, the Physics Auction, and the coronation of champions.',
     coordinates: { x: 65, y: 60 },
-    eventsHosted: ['Opening Ceremony', 'Team Physics Auction', 'Closing Ceremony', 'Prize Distribution']
+    eventsHosted: ['Opening Ceremony', 'Physics Auction', 'Closing Ceremony', 'Prize Distribution']
   },
   {
     id: 'loc-parade-lane',
     name: 'Parade by Lane',
     gotAlias: 'The Photographer’s Alley',
-    description: 'A scenic lane along the parade grounds, alive with colour and light — home to the Macro Photography Contest and Colour Hunt.',
+    description: 'A scenic lane along the parade grounds, alive with colour and light — home to Macro Photography and Colour Hunt.',
     coordinates: { x: 75, y: 40 },
-    eventsHosted: ['Macro Photography Contest', 'Colour Hunt', 'Campus Photo Walks']
+    eventsHosted: ['Macro Photography', 'Colour Hunt', 'Campus Photo Walks']
   }
 ];
 
@@ -998,7 +1074,7 @@ export const FAQS = [
   },
   {
     q: "What segments can I compete in?",
-    a: "The Carnaval hosts nineteen segments across group, solo and online formats: National Debate Fest, Team Physics Auction, Team Quiz and Treasure Hunt (group); Physics Olympiad, English Olympiad, Macro Photography Contest and Colour Hunt (solo, on-ground); and Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme (online)."
+    a: "The Carnaval hosts nineteen segments across group, solo and online formats: National Debate Fest, Physics Auction, English Team Quiz and Treasure Hunt (group); Physics Olympiad, English Olympiad, Macro Photography and Colour Hunt (solo, on-ground); and Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme (online)."
   },
   {
     q: "How do I register for the festival?",

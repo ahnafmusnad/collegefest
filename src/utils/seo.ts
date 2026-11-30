@@ -63,9 +63,9 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     path: '/segments',
     title: '19 Competition Segments & Rulebooks | Carnaval da Chittagong College 2026',
     description:
-      'Browse all 19 competition segments at Carnaval da Chittagong College: National Debate Fest, Team Physics Auction, Physics Olympiad, English Olympiad, Team Quiz, Treasure Hunt, Macro Photography, Colour Hunt, Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme.',
+      'Browse all 19 competition segments at Carnaval da Chittagong College: National Debate Fest, Physics Auction, English Team Quiz, Treasure Hunt, Physics Olympiad, English Olympiad, Macro Photography, Colour Hunt, Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme.',
     keywords:
-      'CDCC Segments, National Debate Fest Chittagong College, Team Physics Auction, Physics Olympiad 2026, English Olympiad 2026, Macro Photography Contest, Treasure Hunt, Colour Hunt, Scientific Article Writing, Academic Meme Contest',
+      'CDCC Segments, National Debate Fest Chittagong College, Physics Auction, English Team Quiz, Physics Olympiad 2026, English Olympiad 2026, Macro Photography, Treasure Hunt, Colour Hunt, Scientific Article Writing, Academic Meme Contest',
     image: '/images/tour.webp',
     imageAlt: 'The Tournament Arenas of Carnaval da Chittagong College',
     breadcrumbName: 'The Tournament Arenas',
