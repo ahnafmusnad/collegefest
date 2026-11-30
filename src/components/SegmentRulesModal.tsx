@@ -10,6 +10,7 @@ import {
   TIME_TBA_TITLE,
 } from '../utils/segments';
 import Button from './ui/Button';
+import PreRegisterButton from './ui/PreRegisterButton';
 
 interface SegmentRulesModalProps {
   segment: Segment | null;
@@ -199,13 +200,13 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
           {/* ── Actions ───────────────────────────────────── */}
           <div className="mt-7 flex flex-col gap-3 border-t border-[#5bc9d6]/25 pt-5 sm:flex-row sm:flex-wrap sm:items-center">
             {preRegUrl && (
-              <Button
+              <PreRegisterButton
                 className="w-full sm:flex-1"
                 href={preRegUrl}
                 external
               >
                 PRE-REGISTER TEAM
-              </Button>
+              </PreRegisterButton>
             )}
 
             <Button
