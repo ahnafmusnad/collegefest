@@ -1,7 +1,13 @@
 import React from 'react';
 import { useContent } from '../content/ContentContext';
 import { ClubHouse, Segment, SegmentGroupKey } from '../types';
-import { resolveSegmentGroup, SEGMENT_GROUP_META, timeLabel, TIME_TBA_TITLE } from '../utils/segments';
+import {
+  resolvePreRegisterUrl,
+  resolveSegmentGroup,
+  SEGMENT_GROUP_META,
+  timeLabel,
+  TIME_TBA_TITLE,
+} from '../utils/segments';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
 import Button from '../components/ui/Button';
@@ -16,6 +22,7 @@ import {
   ShieldHalf,
   ScrollText,
   Gem,
+  ArrowUpRight,
 } from 'lucide-react';
 
 /** The real club hosting a trial — its familiar abbreviation when it has one. */
@@ -29,6 +36,8 @@ const hostLabel = (houseId: string, houses: ClubHouse[]): string => {
 interface SegmentsProps {
   onOpenRulesModal: (segment: Segment) => void;
   onRegisterTickify: (segmentName: string) => void;
+  /** Scroll smoothly to a specific trial banner (e.g. from the Home pre-register CTA). */
+  focusGroup?: { key: SegmentGroupKey; token: number } | null;
 }
 
 interface SegmentGroup {
@@ -88,12 +97,31 @@ const GroupFrameCard: React.FC<{
   group: SegmentGroupWithSegments;
   /** A full-width banner lays its roster out in two columns on desktop. */
   wide?: boolean;
+  /** Subtle focus glow when navigated directly to this banner. */
+  highlighted?: boolean;
   onOpenRulesModal: (segment: Segment) => void;
-}> = ({ group, wide = false, onOpenRulesModal }) => {
+}> = ({ group, wide = false, highlighted = false, onOpenRulesModal }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
   const FOUR_HOUSES = content.houses;
   const segments = group.segments;
+  const isGroupBanner = group.key === 'group';
+  const [pendingNotice, setPendingNotice] = React.useState<string | null>(null);
+  const pendingTimerRef = React.useRef<number | null>(null);
+
+  React.useEffect(() => {
+    return () => {
+      if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current);
+    };
+  }, []);
+
+  const showPendingNotice = (title: string) => {
+    setPendingNotice(title);
+    if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current);
+    pendingTimerRef.current = window.setTimeout(() => {
+      setPendingNotice(null);
+    }, 3500);
+  };
 
   const venueSummary =
     group.key === 'online'
@@ -101,8 +129,16 @@ const GroupFrameCard: React.FC<{
       : group.venueSummary;
   const dateSummary = FEST_METADATA.dates;
 
+  const rosterGridClass = wide
+    ? 'md:grid-cols-2'
+    : isGroupBanner
+      ? 'grid-cols-1'
+      : 'md:grid-cols-2 lg:grid-cols-1';
+
   return (
-    <article className={`seg-frame seg-frame--${group.key}`}>
+    <article
+      className={`seg-frame seg-frame--${group.key}${highlighted ? ' seg-frame--focus' : ''}`}
+    >
       <div className="seg-frame-body">
         {/* ── Header ─────────────────────────────────────────── */}
         <header className="text-center space-y-2">
@@ -127,43 +163,111 @@ const GroupFrameCard: React.FC<{
         </header>
 
         {/* ── Roster ─────────────────────────────────────────── */}
-        <div
-          className={`mt-5 grid gap-3.5 md:grid-cols-2 xl:mt-4 ${
-            wide ? 'xl:grid-cols-2' : 'xl:grid-cols-1'
-          }`}
-        >
-          {segments.map((seg) => (
-            <button
-              key={seg.id}
-              type="button"
-              onClick={() => onOpenRulesModal(seg)}
-              className="group/row flex min-w-0 items-center gap-2 text-left px-3 py-2 rounded-lg border border-[#5bc9d6]/20 bg-ink/50 hover:bg-ink-2/85 hover:border-[#8ce8f2]/60 transition-all duration-300"
-            >
-              <Gem className="h-2.5 w-2.5 shrink-0 text-[#5bc9d6]/80 group-hover/row:text-[#8ce8f2] group-hover/row:drop-shadow-[0_0_6px_rgba(140,232,242,0.8)] transition-all" />
-
-              <span className="min-w-0 flex-1">
-                <span className="block font-cinzel text-xs sm:text-[13px] font-bold text-bone group-hover/row:text-gold-2 transition-colors truncate">
-                  {seg.title}
-                </span>
-                <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
-                  Hosted by {hostLabel(seg.houseId, FOUR_HOUSES)}
-                </span>
-              </span>
-
-              <span className="shrink-0 text-right">
-                <span
-                  className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
-                  title={TIME_TBA_TITLE}
+        <div className={`mt-5 grid gap-3.5 xl:mt-4 ${rosterGridClass}`}>
+          {segments.map((seg) => {
+            if (!isGroupBanner) {
+              return (
+                <button
+                  key={seg.id}
+                  type="button"
+                  onClick={() => onOpenRulesModal(seg)}
+                  className="group/row flex min-w-0 items-center gap-2 text-left px-3 py-2 rounded-lg border border-[#5bc9d6]/20 bg-ink/50 hover:bg-ink-2/85 hover:border-[#8ce8f2]/60 transition-all duration-300"
                 >
-                  <Clock className="h-3 w-3 text-[#5bc9d6]" />
-                  {timeLabel(seg.time)}
-                </span>
-              </span>
+                  <Gem className="h-2.5 w-2.5 shrink-0 text-[#5bc9d6]/80 group-hover/row:text-[#8ce8f2] group-hover/row:drop-shadow-[0_0_6px_rgba(140,232,242,0.8)] transition-all" />
 
-              <ScrollText className="h-3.5 w-3.5 shrink-0 text-ash opacity-0 -translate-x-1 group-hover/row:opacity-100 group-hover/row:translate-x-0 group-hover/row:text-[#8ce8f2] transition-all duration-300" />
-            </button>
-          ))}
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-cinzel text-xs sm:text-[13px] font-bold text-bone group-hover/row:text-gold-2 transition-colors truncate">
+                      {seg.title}
+                    </span>
+                    <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
+                      Hosted by {hostLabel(seg.houseId, FOUR_HOUSES)}
+                    </span>
+                  </span>
+
+                  <span className="shrink-0 text-right">
+                    <span
+                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
+                      title={TIME_TBA_TITLE}
+                    >
+                      <Clock className="h-3 w-3 text-[#5bc9d6]" />
+                      {timeLabel(seg.time)}
+                    </span>
+                  </span>
+
+                  <ScrollText className="h-3.5 w-3.5 shrink-0 text-ash opacity-0 -translate-x-1 group-hover/row:opacity-100 group-hover/row:translate-x-0 group-hover/row:text-[#8ce8f2] transition-all duration-300" />
+                </button>
+              );
+            }
+
+            const preRegUrl = resolvePreRegisterUrl(seg.preRegisterLink);
+
+            return (
+              <div
+                key={seg.id}
+                className="group/row flex min-w-0 items-center gap-2 rounded-lg border border-[#5bc9d6]/20 bg-ink/50 px-2.5 py-2 sm:px-3 hover:bg-ink-2/85 hover:border-[#8ce8f2]/60 transition-all duration-300"
+              >
+                <button
+                  type="button"
+                  onClick={() => onOpenRulesModal(seg)}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-[#8ce8f2]"
+                >
+                  <Gem className="h-2.5 w-2.5 shrink-0 text-[#5bc9d6]/80 group-hover/row:text-[#8ce8f2] group-hover/row:drop-shadow-[0_0_6px_rgba(140,232,242,0.8)] transition-all" />
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-cinzel text-xs sm:text-[13px] font-bold leading-snug text-bone group-hover/row:text-gold-2 transition-colors sm:truncate">
+                      {seg.title}
+                    </span>
+                    <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
+                      Hosted by {hostLabel(seg.houseId, FOUR_HOUSES)}
+                    </span>
+                  </span>
+
+                  <span className="shrink-0 text-right">
+                    <span
+                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
+                      title={TIME_TBA_TITLE}
+                    >
+                      <Clock className="h-3 w-3 text-[#5bc9d6]" />
+                      {timeLabel(seg.time)}
+                    </span>
+                  </span>
+                </button>
+
+                {preRegUrl ? (
+                  <a
+                    href={preRegUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`Pre-Register for ${seg.title}`}
+                    className="seg-prereg-btn shrink-0 inline-flex items-center gap-1 rounded-md border border-[#5bc9d6]/70 bg-gradient-to-b from-[#17686e]/90 to-[#0a363a]/95 px-2.5 py-1.5 font-cinzel text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] text-[#eaf6f5] shadow-[0_0_14px_-4px_rgba(91,201,214,0.6)] transition-all duration-300 hover:border-[#8ce8f2] hover:from-[#1d7d84] hover:to-[#115258] hover:text-white hover:shadow-[0_0_18px_-2px_rgba(140,232,242,0.8)] active:translate-y-px whitespace-nowrap"
+                  >
+                    <span>Pre-Register</span>
+                    <ArrowUpRight className="h-3 w-3 shrink-0 text-[#8ce8f2]" aria-hidden="true" />
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    aria-disabled="true"
+                    title="Pre-registration link coming soon"
+                    onClick={() => showPendingNotice(seg.title)}
+                    className="seg-prereg-btn seg-prereg-btn--pending shrink-0 inline-flex items-center gap-1 rounded-md border border-[#5bc9d6]/35 bg-ink-2/80 px-2.5 py-1.5 font-cinzel text-[9px] sm:text-[10px] font-bold uppercase tracking-[0.11em] text-bone-dim/90 transition-colors duration-200 hover:border-[#5bc9d6]/55 hover:text-bone whitespace-nowrap"
+                  >
+                    <span>Pre-Register</span>
+                  </button>
+                )}
+              </div>
+            );
+          })}
         </div>
+
+        {isGroupBanner && pendingNotice && (
+          <p
+            role="status"
+            className="mt-3 rounded-lg border border-[#5bc9d6]/30 bg-ink/75 px-3 py-2 text-center font-cinzel text-[10px] tracking-[0.08em] text-[#9fd8d2] animate-fadeIn"
+          >
+            Pre-registration link for <strong className="text-gold-2">{pendingNotice}</strong> will open soon.
+          </p>
+        )}
 
         {/* ── Condensed decree: prize / venue / dates / format ─ */}
         <div className="mt-5 grid grid-cols-2 gap-3 sm:gap-4 border-t border-[#5bc9d6]/20 pt-4">
@@ -201,7 +305,8 @@ const GroupFrameCard: React.FC<{
                 {group.formatLabel}
               </span>
               <span className="block text-[9px] text-bone-dim">
-                {segments.length} trials &middot; entry via Tickify
+                {segments.length} trials &middot;{' '}
+                {isGroupBanner ? 'pre-registration & Tickify' : 'entry via Tickify'}
               </span>
             </div>
           </div>
@@ -211,7 +316,7 @@ const GroupFrameCard: React.FC<{
   );
 };
 
-const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal }) => {
+const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal, focusGroup }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
   const hero = content.pageHeroes.segments;
@@ -222,6 +327,37 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal }) => {
   const groundGroups = segmentGroups.filter((g) => g.key !== 'online');
   const onlineGroup = segmentGroups.find((g) => g.key === 'online');
   const groundColumns = groundGroups.length === 1 ? 'lg:grid-cols-1' : 'lg:grid-cols-2';
+  const [highlightedGroup, setHighlightedGroup] = React.useState<SegmentGroupKey | null>(null);
+
+  React.useEffect(() => {
+    if (!focusGroup) return;
+    let cancelled = false;
+    let raf2 = 0;
+    let clearTimer = 0;
+
+    const scrollToTarget = () => {
+      if (cancelled) return;
+      const target = document.getElementById(`${focusGroup.key}-segments`);
+      if (!target) return;
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setHighlightedGroup(focusGroup.key);
+      clearTimer = window.setTimeout(() => {
+        if (!cancelled) setHighlightedGroup(null);
+      }, 2200);
+    };
+
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(scrollToTarget);
+    });
+
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      if (clearTimer) window.clearTimeout(clearTimer);
+    };
+  }, [focusGroup]);
+
   return (
     <div className="pt-24 pb-20 px-4 text-bone max-w-6xl mx-auto space-y-24">
       {/* Page Hero */}
@@ -252,17 +388,30 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal }) => {
       {groundGroups.length > 0 && (
         <div className={`grid grid-cols-1 gap-16 ${groundColumns} lg:items-start lg:gap-6`}>
           {groundGroups.map((group, idx) => (
-            <Reveal key={group.key} delay={idx * 80}>
-              <GroupFrameCard group={group} onOpenRulesModal={onOpenRulesModal} />
-            </Reveal>
+            <div key={group.key} id={`${group.key}-segments`} className="scroll-mt-28">
+              <Reveal delay={idx * 80}>
+                <GroupFrameCard
+                  group={group}
+                  highlighted={highlightedGroup === group.key}
+                  onOpenRulesModal={onOpenRulesModal}
+                />
+              </Reveal>
+            </div>
           ))}
         </div>
       )}
 
       {onlineGroup && (
-        <Reveal delay={80}>
-          <GroupFrameCard group={onlineGroup} wide onOpenRulesModal={onOpenRulesModal} />
-        </Reveal>
+        <div id="online-segments" className="scroll-mt-28">
+          <Reveal delay={80}>
+            <GroupFrameCard
+              group={onlineGroup}
+              wide
+              highlighted={highlightedGroup === 'online'}
+              onOpenRulesModal={onOpenRulesModal}
+            />
+          </Reveal>
+        </div>
       )}
 
       {/* Global Registration Banner */}

@@ -2106,6 +2106,22 @@
 .seg-frame--group .seg-frame-body { padding-top: 5.25rem; }
 .seg-frame--online .seg-frame-body { padding-top: 6.75rem; }
 
+/* Brief arrival halo when navigating directly to a trial group banner
+   (e.g. from the Home page "Pre-Register for Group Segments" CTA). */
+.seg-frame--focus {
+  box-shadow:
+    0 30px 70px -30px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(140, 232, 242, 0.55),
+    0 0 68px rgba(91, 201, 214, 0.42);
+}
+.seg-frame--group.seg-frame--focus {
+  box-shadow:
+    0 30px 70px -30px rgba(0, 0, 0, 0.95),
+    0 0 0 1px rgba(231, 179, 179, 0.55),
+    0 0 68px rgba(158, 42, 43, 0.45),
+    0 0 36px rgba(91, 201, 214, 0.28);
+}
+
 
 /* ============================================================
    LOADING SCREEN: "Carnaval" emblem

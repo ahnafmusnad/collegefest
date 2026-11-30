@@ -1,4 +1,4 @@
-import { Globe, Plus, User, Users } from 'lucide-react';
+import { ExternalLink, Globe, Link2, Plus, User, Users } from 'lucide-react';
 import {
   Card,
   Field,
@@ -13,7 +13,12 @@ import {
 } from '../fields';
 import type { SectionProps } from '../types';
 import type { Segment, SegmentGroupKey } from '../../types';
-import { resolveSegmentGroup, SEGMENT_GROUP_OPTIONS, SEGMENT_GROUP_META } from '../../utils/segments';
+import {
+  resolvePreRegisterUrl,
+  resolveSegmentGroup,
+  SEGMENT_GROUP_OPTIONS,
+  SEGMENT_GROUP_META,
+} from '../../utils/segments';
 
 const CATEGORY_OPTIONS = [
   { value: 'Debate', label: 'Debate' },
@@ -58,6 +63,7 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
         houseId: d.houses[0]?.id ?? '',
         category: 'Culture & Arts',
         segmentGroup: 'online',
+        preRegisterLink: '',
         prizePool: '',
         goldDragons: 1000,
         teamSize: 'Solo',
@@ -77,18 +83,30 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
     <div>
       <SectionHeader
         title="Segments & Trials"
-        blurb="Every competition on the Segments page — name, host house, trial group, prize, schedule, rules and judging criteria. “Trial group” decides which banner (Group, Solo or Online) the segment appears under; “Category” is its subject. Segment IDs stay fixed in the background, so re-ordering here is safe."
+        blurb="Every competition on the Segments page — name, host house, trial group, pre-registration link (for Group Segments), prize, schedule, rules and judging criteria. “Trial group” decides which banner (Group, Solo or Online) the segment appears under; “Category” is its subject. Segment IDs stay fixed in the background, so re-ordering here is safe."
       />
 
       {/* Which segments sit in which banner, at a glance */}
       <div className="mb-5 grid gap-3 sm:grid-cols-3">
         {(['group', 'solo', 'online'] as SegmentGroupKey[]).map((key) => {
           const inGroup = segments.filter((s) => resolveSegmentGroup(s) === key);
+          const preRegReadyCount =
+            key === 'group'
+              ? inGroup.filter((s) => Boolean(resolvePreRegisterUrl(s.preRegisterLink))).length
+              : 0;
           return (
             <div key={key} className="rounded-xl border border-iron bg-ink-2/70 p-3">
-              <div className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] border-iron text-bone-dim">
-                {GROUP_BADGE[key].icon}
-                {SEGMENT_GROUP_META[key].label}
+              <div className="flex flex-wrap items-center justify-between gap-1.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.14em] border-iron text-bone-dim">
+                  {GROUP_BADGE[key].icon}
+                  {SEGMENT_GROUP_META[key].label}
+                </div>
+                {key === 'group' && (
+                  <span className="inline-flex items-center gap-1 rounded-full border border-[#5bc9d6]/40 bg-[#5bc9d6]/10 px-2 py-0.5 text-[10px] font-semibold text-[#8ce8f2]">
+                    <Link2 className="h-2.5 w-2.5" />
+                    {preRegReadyCount}/{inGroup.length} pre-reg links
+                  </span>
+                )}
               </div>
               <p className="mt-2 text-2xl font-semibold text-gold-2 leading-none">{inGroup.length}</p>
               <p className="mt-1 text-[11px] leading-snug text-bone-dim">
@@ -103,86 +121,131 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
       </div>
 
       <div className="space-y-4">
-        {segments.map((seg, i) => (
-          <Card
-            key={seg.id}
-            title={seg.title || 'Untitled segment'}
-            subtitle={`${SEGMENT_GROUP_META[resolveSegmentGroup(seg)].label} · ${seg.category}`}
-            onMoveUp={i > 0 ? () => move(i, -1) : undefined}
-            onMoveDown={i < segments.length - 1 ? () => move(i, 1) : undefined}
-            onRemove={() => {
-              if (window.confirm(`Remove “${seg.title}” from the Segments page?`)) remove(i);
-            }}
-          >
-            <div className="grid gap-4 md:grid-cols-2">
-              <Field label="Segment name">
-                <Text value={seg.title} onChange={(v) => update(i, (s) => { s.title = v; })} />
-              </Field>
-              <Field label="In-world subtitle" hint='Shown under the name, e.g. "The Grand Tourney of Silver Tongues".'>
-                <Text value={seg.gotTitle} onChange={(v) => update(i, (s) => { s.gotTitle = v; })} />
-              </Field>
-              <Field label="Hosted by (house)">
-                <Select value={seg.houseId} onChange={(v) => update(i, (s) => { s.houseId = v; })} options={houseOptions} />
-              </Field>
-              <Field label="Category" hint="The subject the trial belongs to — shown as a chip on the rules card.">
-                <Select value={seg.category} onChange={(v) => update(i, (s) => { s.category = v as Segment['category']; })} options={CATEGORY_OPTIONS} />
-              </Field>
-              <Field label="Trial group" hint="Which banner it appears under on the Segments page: group (team, on-ground), solo (individual, on-ground) or online.">
-                <div className="flex items-center gap-2">
-                  <Select
-                    value={resolveSegmentGroup(seg)}
-                    onChange={(v) => update(i, (s) => { s.segmentGroup = v as SegmentGroupKey; })}
-                    options={GROUP_OPTIONS}
-                  />
-                  <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${GROUP_BADGE[resolveSegmentGroup(seg)].className}`}>
-                    {GROUP_BADGE[resolveSegmentGroup(seg)].icon}
-                    {SEGMENT_GROUP_META[resolveSegmentGroup(seg)].label.split(' ')[0]}
-                  </span>
+        {segments.map((seg, i) => {
+          const groupKey = resolveSegmentGroup(seg);
+          const isGroup = groupKey === 'group';
+          const preRegHref = isGroup ? resolvePreRegisterUrl(seg.preRegisterLink) : null;
+          const subtitle = isGroup
+            ? `${SEGMENT_GROUP_META[groupKey].label} · ${seg.category} · ${
+                preRegHref ? 'Pre-reg link set' : 'No pre-reg link yet'
+              }`
+            : `${SEGMENT_GROUP_META[groupKey].label} · ${seg.category}`;
+
+          return (
+            <Card
+              key={seg.id}
+              title={seg.title || 'Untitled segment'}
+              subtitle={subtitle}
+              onMoveUp={i > 0 ? () => move(i, -1) : undefined}
+              onMoveDown={i < segments.length - 1 ? () => move(i, 1) : undefined}
+              onRemove={() => {
+                if (window.confirm(`Remove “${seg.title}” from the Segments page?`)) remove(i);
+              }}
+            >
+              <div className="grid gap-4 md:grid-cols-2">
+                <Field label="Segment name">
+                  <Text value={seg.title} onChange={(v) => update(i, (s) => { s.title = v; })} />
+                </Field>
+                <Field label="In-world subtitle" hint='Shown under the name, e.g. "The Grand Tourney of Silver Tongues".'>
+                  <Text value={seg.gotTitle} onChange={(v) => update(i, (s) => { s.gotTitle = v; })} />
+                </Field>
+                <Field label="Hosted by (house)">
+                  <Select value={seg.houseId} onChange={(v) => update(i, (s) => { s.houseId = v; })} options={houseOptions} />
+                </Field>
+                <Field label="Category" hint="The subject the trial belongs to — shown as a chip on the rules card.">
+                  <Select value={seg.category} onChange={(v) => update(i, (s) => { s.category = v as Segment['category']; })} options={CATEGORY_OPTIONS} />
+                </Field>
+                <Field label="Trial group" hint="Which banner it appears under on the Segments page: group (team, on-ground), solo (individual, on-ground) or online.">
+                  <div className="flex items-center gap-2">
+                    <Select
+                      value={groupKey}
+                      onChange={(v) => update(i, (s) => { s.segmentGroup = v as SegmentGroupKey; })}
+                      options={GROUP_OPTIONS}
+                    />
+                    <span className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-1 text-[10px] font-bold uppercase tracking-[0.1em] ${GROUP_BADGE[groupKey].className}`}>
+                      {GROUP_BADGE[groupKey].icon}
+                      {SEGMENT_GROUP_META[groupKey].label.split(' ')[0]}
+                    </span>
+                  </div>
+                </Field>
+                <Field label="Prize pool" hint='e.g. "Valyrian Steel Crest & Gold Medal"'>
+                  <Text value={seg.prizePool} onChange={(v) => update(i, (s) => { s.prizePool = v; })} />
+                </Field>
+                <Field label="Gold dragons" hint="The in-world point value shown on the card.">
+                  <Num min={0} step={50} value={seg.goldDragons} onChange={(v) => update(i, (s) => { s.goldDragons = v; })} />
+                </Field>
+                <Field label="Team size">
+                  <Text value={seg.teamSize} onChange={(v) => update(i, (s) => { s.teamSize = v; })} />
+                </Field>
+                <Field label="Entry fee">
+                  <Text value={seg.entryFee} onChange={(v) => update(i, (s) => { s.entryFee = v; })} />
+                </Field>
+                <Field label="Venue">
+                  <Text value={seg.venue} onChange={(v) => update(i, (s) => { s.venue = v; })} />
+                </Field>
+                <Field label="Date">
+                  <Text value={seg.date} onChange={(v) => update(i, (s) => { s.date = v; })} />
+                </Field>
+                <Field label="Time" hint="Leave as “TBA” until the hour is announced — visitors then see “TBA”, never a guessed time.">
+                  <Text value={seg.time} onChange={(v) => update(i, (s) => { s.time = v; })} placeholder="TBA" />
+                </Field>
+              </div>
+
+              {isGroup && (
+                <div className="rounded-lg border border-[#5bc9d6]/40 bg-[#145e62]/15 p-3.5">
+                  <Field
+                    label="Pre-registration link (Group Segment)"
+                    hint="Used by the “Pre-Register” button to the right of “TBA” on this Group Segment (and in its rules modal). Paste the full form/registration URL; leave blank until it is ready."
+                  >
+                    <div className="flex items-center gap-2">
+                      <Text
+                        value={seg.preRegisterLink ?? ''}
+                        onChange={(v) => update(i, (s) => { s.preRegisterLink = v; })}
+                        placeholder="https://forms.gle/…"
+                      />
+                      {preRegHref && (
+                        <a
+                          href={preRegHref}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          title="Open link in a new tab to test it"
+                          className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-iron bg-ink px-3 py-2 text-xs font-semibold text-gold-2 hover:border-[#5bc9d6] transition-colors"
+                        >
+                          Test
+                          <ExternalLink className="h-3.5 w-3.5" />
+                        </a>
+                      )}
+                    </div>
+                    {(seg.preRegisterLink ?? '').trim().length > 0 && !preRegHref && (
+                      <span className="mt-1 block text-[11px] text-[#f0c987]">
+                        That doesn’t look like a valid web link yet — paste a full URL like https://forms.gle/…
+                      </span>
+                    )}
+                  </Field>
                 </div>
-              </Field>
-              <Field label="Prize pool" hint='e.g. "Valyrian Steel Crest & Gold Medal"'>
-                <Text value={seg.prizePool} onChange={(v) => update(i, (s) => { s.prizePool = v; })} />
-              </Field>
-              <Field label="Gold dragons" hint="The in-world point value shown on the card.">
-                <Num min={0} step={50} value={seg.goldDragons} onChange={(v) => update(i, (s) => { s.goldDragons = v; })} />
-              </Field>
-              <Field label="Team size">
-                <Text value={seg.teamSize} onChange={(v) => update(i, (s) => { s.teamSize = v; })} />
-              </Field>
-              <Field label="Entry fee">
-                <Text value={seg.entryFee} onChange={(v) => update(i, (s) => { s.entryFee = v; })} />
-              </Field>
-              <Field label="Venue">
-                <Text value={seg.venue} onChange={(v) => update(i, (s) => { s.venue = v; })} />
-              </Field>
-              <Field label="Date">
-                <Text value={seg.date} onChange={(v) => update(i, (s) => { s.date = v; })} />
-              </Field>
-              <Field label="Time" hint="Leave as “TBA” until the hour is announced — visitors then see “TBA”, never a guessed time.">
-                <Text value={seg.time} onChange={(v) => update(i, (s) => { s.time = v; })} placeholder="TBA" />
-              </Field>
-            </div>
+              )}
 
-            <Field label="Description" hint="Two sentences shown on the segment card and in the rules modal.">
-              <Area rows={2} value={seg.description} onChange={(v) => update(i, (s) => { s.description = v; })} />
-            </Field>
+              <Field label="Description" hint="Two sentences shown on the segment card and in the rules modal.">
+                <Area rows={2} value={seg.description} onChange={(v) => update(i, (s) => { s.description = v; })} />
+              </Field>
 
-            <Field label="Rules (one per line)">
-              <StringList values={seg.rules} onChange={(v) => update(i, (s) => { s.rules = v; })} placeholder="Parliamentary debate format…" addLabel="Add rule" />
-            </Field>
+              <Field label="Rules (one per line)">
+                <StringList values={seg.rules} onChange={(v) => update(i, (s) => { s.rules = v; })} placeholder="Parliamentary debate format…" addLabel="Add rule" />
+              </Field>
 
-            <Field label="Judging criteria (one per line)">
-              <StringList values={seg.judgingCriteria} onChange={(v) => update(i, (s) => { s.judgingCriteria = v; })} placeholder="Matter & Argumentation (40%)" addLabel="Add criterion" />
-            </Field>
+              <Field label="Judging criteria (one per line)">
+                <StringList values={seg.judgingCriteria} onChange={(v) => update(i, (s) => { s.judgingCriteria = v; })} placeholder="Matter & Argumentation (40%)" addLabel="Add criterion" />
+              </Field>
 
-            <Field label="Tags" hint="Small chips used for filtering and share text.">
-              <StringList values={seg.tags} onChange={(v) => update(i, (s) => { s.tags = v; })} placeholder="Debate" addLabel="Add tag" />
-            </Field>
+              <Field label="Tags" hint="Small chips used for filtering and share text.">
+                <StringList values={seg.tags} onChange={(v) => update(i, (s) => { s.tags = v; })} placeholder="Debate" addLabel="Add tag" />
+              </Field>
 
-            <Check checked={Boolean(seg.isFeatured)} onChange={(v) => update(i, (s) => { s.isFeatured = v; })}
-              label="Feature on the home page / throne-room plaques" />
-          </Card>
-        ))}
+              <Check checked={Boolean(seg.isFeatured)} onChange={(v) => update(i, (s) => { s.isFeatured = v; })}
+                label="Feature on the home page / throne-room plaques" />
+            </Card>
+          );
+        })}
         <button type="button" onClick={add} className={addItemButtonClass}>
           <Plus className="h-4 w-4" /> Add a new segment
         </button>
