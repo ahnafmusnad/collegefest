@@ -114,6 +114,7 @@ const GroupFrameCard: React.FC<{
 }> = ({ group, wide = false, highlighted = false, onOpenRulesModal }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
+  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const FOUR_HOUSES = content.houses;
   const segments = group.segments;
   const isGroupBanner = group.key === 'group';
@@ -325,7 +326,13 @@ const GroupFrameCard: React.FC<{
               </span>
               <span className="block text-[9px] text-bone-dim">
                 {segments.length} trials &middot;{' '}
-                {isGroupBanner ? 'pre-registration & Tickify' : 'entry via Tickify'}
+                {registrationOpen
+                  ? isGroupBanner
+                    ? 'pre-registration & Tickify'
+                    : 'entry via Tickify'
+                  : isGroupBanner
+                    ? 'pre-registration active · portal opens soon'
+                    : 'registration opening soon'}
               </span>
             </div>
           </div>
@@ -338,7 +345,17 @@ const GroupFrameCard: React.FC<{
 const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal, focusGroup }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
+  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const hero = content.pageHeroes.segments;
+  const rawHeroDescription =
+    hero?.description ??
+    `${content.segments.length} trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.`;
+  const heroDescription = registrationOpen
+    ? rawHeroDescription
+    : rawHeroDescription.replace(
+        /,?\s*and register your name on Tickify\.?/i,
+        ' — registration portal opening soon.'
+      );
   const segmentGroups = buildSegmentGroups(content.segments);
   /* The on-ground banners sit side by side; the online banner — which carries
      the most trials — runs full width beneath them with a two-column roster.
@@ -384,7 +401,7 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal, focusGroup }) => 
         image={hero?.image ?? '/images/tour.webp'}
         eyebrow={hero?.eyebrow ?? 'The Citadel Trials of Skill'}
         title={hero?.title ?? 'Tourneys & Competitions'}
-        description={hero?.description ?? `${content.segments.length} trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.`}
+        description={heroDescription}
       >
         <div className="inline-flex items-center gap-3 rounded-2xl border border-gold/40 bg-ink-3/40 px-5 py-2.5 font-cinzel text-xs font-bold text-gold-2 backdrop-blur-md sm:text-sm">
           <Trophy className="h-4 w-4 text-gold" />
@@ -433,24 +450,26 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal, focusGroup }) => 
         </div>
       )}
 
-      {/* Global Registration Banner */}
-      <Reveal
-        direction="zoom"
-        className="tickify-frame relative overflow-hidden p-7 md:p-9 text-center max-w-3xl mx-auto space-y-3"
-      >
-        <h3 className="font-cinzel text-lg md:text-xl font-bold text-white">
-          READY TO ENTER THE ARENA?
-        </h3>
-        <p className="font-sans text-[11px] md:text-xs text-bone-dim max-w-md mx-auto">
-          Every participant receives an official tournament badge, certificate of royal
-          participation, and access to the Citadel grounds on Tickify.
-        </p>
-        <div className="pt-2">
-          <Button href={FEST_METADATA.tickifyLink} external>
-            REGISTER CONTINGENT ON TICKIFY
-          </Button>
-        </div>
-      </Reveal>
+      {/* Global Registration Banner (hidden until registration portal opens) */}
+      {registrationOpen && (
+        <Reveal
+          direction="zoom"
+          className="tickify-frame relative overflow-hidden p-7 md:p-9 text-center max-w-3xl mx-auto space-y-3"
+        >
+          <h3 className="font-cinzel text-lg md:text-xl font-bold text-white">
+            READY TO ENTER THE ARENA?
+          </h3>
+          <p className="font-sans text-[11px] md:text-xs text-bone-dim max-w-md mx-auto">
+            Every participant receives an official tournament badge, certificate of royal
+            participation, and access to the Citadel grounds on Tickify.
+          </p>
+          <div className="pt-2">
+            <Button href={FEST_METADATA.tickifyLink} external>
+              REGISTER CONTINGENT ON TICKIFY
+            </Button>
+          </div>
+        </Reveal>
+      )}
     </div>
   );
 };

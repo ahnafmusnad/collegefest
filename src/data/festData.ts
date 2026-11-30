@@ -6,6 +6,7 @@ export const FEST_METADATA = {
   edition: "Inaugural Edition",
   dates: "December 25–26, 2026",
   venue: "Chittagong College Heritage Campus, Chawkbazar, Chittagong",
+  registrationOpen: false,
   tickifyLink: "https://tickify.live",
   totalPrizePool: "150,000+ BDT",
   expectedFootfall: "1,000+ Students, Teachers & Guardians",

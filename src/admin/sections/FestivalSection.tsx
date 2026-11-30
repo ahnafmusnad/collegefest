@@ -1,20 +1,118 @@
+import { CheckCircle2, Clock } from 'lucide-react';
 import { Field, SectionHeader, Text, Area, DateTime, Check } from '../fields';
 import type { SectionProps } from '../types';
 
-/** Festival Basics — the facts every page quotes: name, dates, venue, countdown, tickify, announcement ribbon. */
+/** Festival Basics — the facts every page quotes: name, dates, venue, countdown, registration status, tickify, announcement ribbon. */
 export default function FestivalSection({ draft, patch }: SectionProps) {
   const meta = draft.meta;
-  const set = (key: keyof typeof meta) => (v: string) =>
+  const registrationOpen = Boolean(meta.registrationOpen);
+
+  const set = (key: Exclude<keyof typeof meta, 'registrationOpen'>) => (v: string) =>
     patch((d) => {
-      (d.meta[key] as string) = v;
+      d.meta[key] = v;
+    });
+
+  const setRegistrationOpen = (open: boolean) =>
+    patch((d) => {
+      d.meta.registrationOpen = open;
     });
 
   return (
     <div>
       <SectionHeader
         title="Festival Basics"
-        blurb="The core facts shown across the whole site — the name in the navbar, the dates under the hero, the countdown clock, and the registration link. Change these once, they update everywhere."
+        blurb="The core facts shown across the whole site — registration portal status, the name in the navbar, the dates under the hero, the countdown clock, and the Tickify link. Change these once, they update everywhere."
       />
+
+      {/* ── Registration & Tickify Portal Toggle ─────────────────── */}
+      <div className="mb-7 rounded-xl border border-gold/30 bg-gradient-to-br from-ink-2 via-ink-2 to-crimson/15 p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h3 className="font-cinzel text-[15px] font-bold text-gold-2">
+              Registration &amp; Tickify Portal Status
+            </h3>
+            <p className="mt-0.5 text-[12px] leading-snug text-bone-dim">
+              Control whether the official Tickify portal is live on the website. Group Segment Pre-Registration stays active either way.
+            </p>
+          </div>
+          <span
+            className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] ${
+              registrationOpen
+                ? 'border-[#5bc9d6]/55 bg-[#17686e]/25 text-[#8ce8f2]'
+                : 'border-[#d4a459]/55 bg-[#4a2b10]/45 text-[#f4da9c]'
+            }`}
+          >
+            {registrationOpen ? (
+              <>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+                Registration Open
+              </>
+            ) : (
+              <>
+                <Clock className="h-3.5 w-3.5" />
+                Not Opened Yet
+              </>
+            )}
+          </span>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2" role="radiogroup" aria-label="Registration status">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!registrationOpen}
+            onClick={() => setRegistrationOpen(false)}
+            className={`rounded-xl border p-3.5 text-left transition-all ${
+              !registrationOpen
+                ? 'border-[#e6c37a] bg-[#2a170c]/80 ring-1 ring-[#e6c37a]/45'
+                : 'border-iron bg-ink/60 opacity-75 hover:opacity-100 hover:border-gold/40'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-cinzel text-[13px] font-bold text-[#f8ebd0]">
+                <Clock className="h-4 w-4 text-[#e6c37a]" />
+                Not Opened Yet
+              </span>
+              {!registrationOpen && (
+                <span className="rounded bg-[#e6c37a]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#f4da9c]">
+                  Active
+                </span>
+              )}
+            </div>
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-bone-dim">
+              Hides all Tickify sections, links, and Register buttons everywhere. Home, Navbar, Menu, Footer, and Segments display “Registration &amp; Portal Opening Soon”. Only Group Segment Pre-Register remains visible.
+            </p>
+          </button>
+
+          <button
+            type="button"
+            role="radio"
+            aria-checked={registrationOpen}
+            onClick={() => setRegistrationOpen(true)}
+            className={`rounded-xl border p-3.5 text-left transition-all ${
+              registrationOpen
+                ? 'border-[#5bc9d6] bg-[#0e2d31]/80 ring-1 ring-[#5bc9d6]/45'
+                : 'border-iron bg-ink/60 opacity-75 hover:opacity-100 hover:border-[#5bc9d6]/45'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-2 font-cinzel text-[13px] font-bold text-white">
+                <CheckCircle2 className="h-4 w-4 text-[#5bc9d6]" />
+                Registration Open
+              </span>
+              {registrationOpen && (
+                <span className="rounded bg-[#5bc9d6]/20 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#8ce8f2]">
+                  Active
+                </span>
+              )}
+            </div>
+            <p className="mt-1.5 text-[11.5px] leading-relaxed text-bone-dim">
+              Shows all Tickify registration buttons, banners, and portal links across Home, Navbar, Menu, Segments, Rules modals, Festival Overview, Sponsorships, and Footer.
+            </p>
+          </button>
+        </div>
+      </div>
+
       <div className="grid gap-4 md:grid-cols-2">
         <Field label="Festival name">
           <Text value={meta.name} onChange={set('name')} />
@@ -36,7 +134,14 @@ export default function FestivalSection({ draft, patch }: SectionProps) {
         <Field label="Countdown target" hint="The moment the big countdown clock reaches zero — the opening ceremony.">
           <DateTime value={meta.countdownTarget} onChange={set('countdownTarget')} />
         </Field>
-        <Field label="Ticketing link (Tickify)" hint="Every “Register” / “Get Pass” button on the site points here.">
+        <Field
+          label="Ticketing link (Tickify)"
+          hint={
+            registrationOpen
+              ? 'Every “Register” / “Get Pass” button on the site points here.'
+              : 'Saved for launch day — hidden from visitors while status above is “Not Opened Yet”.'
+          }
+        >
           <Text value={meta.tickifyLink} onChange={set('tickifyLink')} />
         </Field>
         <Field label="Total prize pool" hint='Shown as “Prize Vault” — e.g. “150,000+ BDT”.'>

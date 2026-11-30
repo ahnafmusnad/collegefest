@@ -43,7 +43,7 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
 
 | Section | What you can change |
 | --- | --- |
-| Festival Basics | Festival name, edition, tagline, dates & venue text, the **countdown target**, the **Tickify registration link**, prize pool, footfall, institutions — plus the top **Announcement Ribbon** |
+| Festival Basics | **Registration & Tickify Portal Status** (Not Opened Yet vs. Registration Open — hides all Tickify sections/buttons site-wide while keeping Group Segment Pre-Registration live, or turns everything on with one click), festival name, edition, tagline, dates & venue text, the **countdown target**, the **Tickify registration link**, prize pool, footfall, institutions — plus the top **Announcement Ribbon** |
 | Social Links | Facebook / Instagram / YouTube / … URLs in the footer & menu |
 | The Four Houses | Club names, short names, house names, mottos, sigils, logos, lore, achievements, points, members, links — and each house's **Chronicle** (leaders, portraits, pillars, photo moments) |
 | Segments & Trials | Every competition: name, host house, **trial group** (Group / Solo / Online — this decides which banner it appears under on the Segments page), **pre-registration link** (Group Segments only — powers the “Pre-Register” button beside “TBA” on the Segments page), subject category, prize, team size, venue, date/time, description, rules, judging criteria, tags, featured flag. Three counters at the top show exactly which segments are in each banner |

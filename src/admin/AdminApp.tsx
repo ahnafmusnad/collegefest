@@ -282,6 +282,24 @@ const AdminConsole: React.FC = () => {
           <img src="/images/college-crest.webp" alt="" className="h-12 w-auto" />
           <p className="mt-1 text-[9px] font-cinzel uppercase tracking-[0.4em] text-[#5bc9d6]">Carnaval</p>
           <p className="font-cinzel text-sm font-black text-gold-2 leading-tight">Admin Console</p>
+          <button
+            type="button"
+            onClick={() => setSection('basics')}
+            title="Click to switch registration portal status"
+            className={`mt-2 inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[10px] font-semibold tracking-wide transition-colors ${
+              draft.meta.registrationOpen
+                ? 'border-[#5bc9d6]/50 bg-[#17686e]/25 text-[#8ce8f2] hover:bg-[#17686e]/40'
+                : 'border-[#d4a459]/50 bg-[#4a2b10]/40 text-[#f4da9c] hover:bg-[#4a2b10]/65'
+            }`}
+          >
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${
+                draft.meta.registrationOpen ? 'bg-[#5bc9d6]' : 'bg-[#f4da9c]'
+              }`}
+              aria-hidden="true"
+            />
+            {draft.meta.registrationOpen ? 'Registration: Open' : 'Portal: Not Opened'}
+          </button>
         </div>
 
         <nav className="flex md:flex-col overflow-x-auto md:overflow-y-auto md:overflow-x-hidden flex-1 py-2 md:py-3 px-2 gap-1" aria-label="Admin sections">

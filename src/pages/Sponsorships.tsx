@@ -27,6 +27,7 @@ const WEB3FORMS_ACCESS_KEY = 'ad017366-f8f5-4a49-b26e-fc07579b76d9';
 const Sponsorships: React.FC = () => {
   const { content } = useContent();
   const SPONSOR_TIERS = content.sponsorTiers;
+  const registrationOpen = Boolean(content.meta.registrationOpen);
   const hero = content.pageHeroes.sponsorships;
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submittedRecord, setSubmittedRecord] = useState<{
@@ -352,31 +353,41 @@ const Sponsorships: React.FC = () => {
 
 
         {/* Guild entries — content sits open on the frame, no card chrome */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-0 max-w-2xl mx-auto pt-1">
-          {/* Tickify */}
-          <div className="space-y-2.5 md:pr-10">
-            <div className="flex justify-center">
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-ember/15 border border-ember/50 text-ember text-[10px] font-cinzel uppercase tracking-wider">
-                <Sparkles className="w-3 h-3" />
-                Official Ticketing Guild
-              </span>
+        <div
+          className={`grid grid-cols-1 gap-8 max-w-2xl mx-auto pt-1 ${
+            registrationOpen ? 'md:grid-cols-2 md:gap-0' : ''
+          }`}
+        >
+          {/* Tickify (only shown when registration portal is open) */}
+          {registrationOpen && (
+            <div className="space-y-2.5 md:pr-10">
+              <div className="flex justify-center">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-ember/15 border border-ember/50 text-ember text-[10px] font-cinzel uppercase tracking-wider">
+                  <Sparkles className="w-3 h-3" />
+                  Official Ticketing Guild
+                </span>
+              </div>
+              <h4 className="font-cinzel-dec text-lg font-bold text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.8)]">
+                Tickify <span className="font-cinzel text-xs font-semibold text-bone-dim">(tickify.live)</span>
+              </h4>
+              <p className="text-[11px] text-bone-dim leading-relaxed max-w-xs mx-auto">
+                Powering the entire festival admission ecosystem with instant passes, student identity verification, and live gate scanning.
+              </p>
+              <div className="pt-1">
+                <Button href={content.meta.tickifyLink} external size="sm">
+                  Visit Official Tickify Portal
+                </Button>
+              </div>
             </div>
-            <h4 className="font-cinzel-dec text-lg font-bold text-white [text-shadow:0_2px_8px_rgba(0,0,0,0.8)]">
-              Tickify <span className="font-cinzel text-xs font-semibold text-bone-dim">(tickify.live)</span>
-            </h4>
-            <p className="text-[11px] text-bone-dim leading-relaxed max-w-xs mx-auto">
-              Powering the entire festival admission ecosystem with instant passes, student identity verification, and live gate scanning.
-            </p>
-            <div className="pt-1">
-              <Button href="https://tickify.live" external size="sm">
-                Visit Official Tickify Portal
-              </Button>
-            </div>
-          </div>
+          )}
 
 
           {/* Media Guild */}
-          <div className="space-y-2.5 md:pl-10 md:border-l border-iron/40">
+          <div
+            className={`space-y-2.5 ${
+              registrationOpen ? 'md:pl-10 md:border-l border-iron/40' : ''
+            }`}
+          >
             <div className="flex justify-center">
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded bg-crimson/15 border border-crimson/50 text-crimson-2 text-[10px] font-cinzel uppercase tracking-wider">
                 <Crown className="w-3 h-3" />

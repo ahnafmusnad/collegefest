@@ -97,6 +97,7 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
   const { content } = useContent();
   const FEST_SCHEDULE = content.schedule;
   const FEST_METADATA = content.meta;
+  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const [selectedDay, setSelectedDay] = useState<number>(1);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
@@ -421,7 +422,9 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
                     numeral: 'I',
                     icon: <ScrollText className="h-4 w-4" />,
                     title: 'Valid Identification',
-                    body: 'All students and warriors must carry their institution ID card along with their digital or printed Tickify QR Pass for access.'
+                    body: registrationOpen
+                      ? 'All students and warriors must carry their institution ID card along with their digital or printed Tickify QR Pass for access.'
+                      : 'All students and warriors must carry their institution ID card along with their official digital or printed festival pass for access.'
                   },
                   {
                     numeral: 'II',
@@ -471,34 +474,36 @@ const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
 
 
         {/* ========================================================
-            TICKIFY PORTAL BANNER
+            TICKIFY PORTAL BANNER (only shown when registration is open)
         ======================================================== */}
-        <section className="relative py-24 md:py-28 px-4 max-w-7xl mx-auto">
-          <Reveal direction="zoom">
-          <div className="tickify-frame relative overflow-hidden text-center max-w-4xl mx-auto px-6 py-8 md:px-10 md:py-9">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ink-2 border border-[#5bc9d6]/45 text-[11px] font-cinzel uppercase tracking-widest mb-3">
-              <Ticket className="w-3.5 h-3.5 text-[#5bc9d6]" />
-              Official Ticketing Partner: Tickify
-            </div>
-            <h2 className="font-cinzel text-lg sm:text-2xl md:text-[1.7rem] font-extrabold text-white tracking-wide mb-2">
-              SECURE YOUR WRIT OF ADMISSION ON TICKIFY
-            </h2>
-            <p className="font-sans text-xs md:text-sm text-bone-dim max-w-lg mx-auto mb-5">
-              From the General Citadel Pass to the Knight's Tournament Writ, get your tickets verified with Valyrian QR codes directly on Tickify.
-            </p>
+        {registrationOpen && (
+          <section className="relative py-24 md:py-28 px-4 max-w-7xl mx-auto">
+            <Reveal direction="zoom">
+            <div className="tickify-frame relative overflow-hidden text-center max-w-4xl mx-auto px-6 py-8 md:px-10 md:py-9">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-ink-2 border border-[#5bc9d6]/45 text-[11px] font-cinzel uppercase tracking-widest mb-3">
+                <Ticket className="w-3.5 h-3.5 text-[#5bc9d6]" />
+                Official Ticketing Partner: Tickify
+              </div>
+              <h2 className="font-cinzel text-lg sm:text-2xl md:text-[1.7rem] font-extrabold text-white tracking-wide mb-2">
+                SECURE YOUR WRIT OF ADMISSION ON TICKIFY
+              </h2>
+              <p className="font-sans text-xs md:text-sm text-bone-dim max-w-lg mx-auto mb-5">
+                From the General Citadel Pass to the Knight's Tournament Writ, get your tickets verified with Valyrian QR codes directly on Tickify.
+              </p>
 
-            <div className="flex flex-wrap items-center justify-center gap-4">
-              <Button
-                href={FEST_METADATA.tickifyLink}
-                external
-                className="w-full sm:w-auto"
-              >
-                BOOK TICKETS ON TICKIFY
-              </Button>
+              <div className="flex flex-wrap items-center justify-center gap-4">
+                <Button
+                  href={FEST_METADATA.tickifyLink}
+                  external
+                  className="w-full sm:w-auto"
+                >
+                  BOOK TICKETS ON TICKIFY
+                </Button>
+              </div>
             </div>
-          </div>
-          </Reveal>
-        </section>
+            </Reveal>
+          </section>
+        )}
 
 
       </div>
