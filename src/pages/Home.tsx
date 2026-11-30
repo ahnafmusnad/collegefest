@@ -425,7 +425,7 @@ export const Home: React.FC<HomeProps> = ({
 
 
                     {/* description */}
-                    <p className="relative z-10 mt-2.5 font-sans text-[11px] leading-snug text-bone-dim/90">
+                    <p className="relative z-10 mt-2.5 font-sans text-[11px] leading-snug text-bone-dim/90 line-clamp-4">
                       {segment.description}
                     </p>
 

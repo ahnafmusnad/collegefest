@@ -177,7 +177,13 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
                 <Field label="Team size">
                   <Text value={seg.teamSize} onChange={(v) => update(i, (s) => { s.teamSize = v; })} />
                 </Field>
-                <Field label="Entry fee">
+                <Field label="Duration" hint='Optional, e.g. "1.5 Hours" or "5 min / participant".'>
+                  <Text value={seg.duration ?? ''} onChange={(v) => update(i, (s) => { s.duration = v; })} placeholder="1.5 Hours" />
+                </Field>
+                <Field label="Format" hint='Optional, e.g. "Bangla Asian Parliamentary" or "Buzzer Rounds".'>
+                  <Text value={seg.format ?? ''} onChange={(v) => update(i, (s) => { s.format = v; })} placeholder="Buzzer Rounds" />
+                </Field>
+                <Field label="Registration fee" hint='e.g. "300৳" or "Will be announced soon". Leave blank to hide.'>
                   <Text value={seg.entryFee} onChange={(v) => update(i, (s) => { s.entryFee = v; })} />
                 </Field>
                 <Field label="Venue">
@@ -225,16 +231,84 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
                 </div>
               )}
 
-              <Field label="Description" hint="Two sentences shown on the segment card and in the rules modal.">
-                <Area rows={2} value={seg.description} onChange={(v) => update(i, (s) => { s.description = v; })} />
+              <Field label="Description" hint="Shown on the segment card and inside the segment details modal.">
+                <Area rows={3} value={seg.description} onChange={(v) => update(i, (s) => { s.description = v; })} />
               </Field>
 
-              <Field label="Rules (one per line)">
+              <Field label="Categories & eligibility (one per line)" hint='e.g. "Junior: Class 8–10 & O Levels", "Senior: HSC 26, 27, 28 & A Levels".'>
+                <StringList
+                  values={seg.categories ?? []}
+                  onChange={(v) => update(i, (s) => { s.categories = v; })}
+                  placeholder="Junior: Class 8–10 & O Levels"
+                  addLabel="Add category"
+                />
+              </Field>
+
+              <Field label="Rules & key details (one per line)" hint="Leave empty if everything is covered in structured sections below.">
                 <StringList values={seg.rules} onChange={(v) => update(i, (s) => { s.rules = v; })} placeholder="Parliamentary debate format…" addLabel="Add rule" />
               </Field>
 
-              <Field label="Judging criteria (one per line)">
-                <StringList values={seg.judgingCriteria} onChange={(v) => update(i, (s) => { s.judgingCriteria = v; })} placeholder="Matter & Argumentation (40%)" addLabel="Add criterion" />
+              <Field
+                label="Structured sections (Syllabus / Format blocks)"
+                hint="Optional titled blocks shown in a grid inside the modal (e.g. English Olympiad Segment A–D, Physics Auction Budget Rules)."
+              >
+                <div className="space-y-2.5">
+                  {(seg.detailSections ?? []).map((sec, sIdx) => (
+                    <div key={sIdx} className="space-y-2 rounded-lg border border-iron/70 bg-ink/50 p-3">
+                      <div className="flex items-center gap-2">
+                        <Text
+                          value={sec.title}
+                          onChange={(v) =>
+                            update(i, (s) => {
+                              const list = [...(s.detailSections ?? [])];
+                              list[sIdx] = { ...list[sIdx], title: v };
+                              s.detailSections = list;
+                            })
+                          }
+                          placeholder="Section heading (e.g. Syllabus — Segment A)"
+                        />
+                        <button
+                          type="button"
+                          onClick={() =>
+                            update(i, (s) => {
+                              s.detailSections = (s.detailSections ?? []).filter((_, idx) => idx !== sIdx);
+                            })
+                          }
+                          className="shrink-0 rounded-lg border border-iron px-2.5 py-2 text-[11px] font-semibold text-bone-dim hover:border-crimson hover:text-[#f0b9b9] transition-colors"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <StringList
+                        values={sec.items}
+                        onChange={(items) =>
+                          update(i, (s) => {
+                            const list = [...(s.detailSections ?? [])];
+                            list[sIdx] = { ...list[sIdx], items };
+                            s.detailSections = list;
+                          })
+                        }
+                        placeholder="Add item…"
+                        addLabel="Add item"
+                      />
+                    </div>
+                  ))}
+                  <button
+                    type="button"
+                    onClick={() =>
+                      update(i, (s) => {
+                        s.detailSections = [...(s.detailSections ?? []), { title: '', items: [] }];
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-iron px-3 py-1.5 text-[11px] font-semibold text-bone-dim hover:border-gold/60 hover:text-gold-2 transition-colors"
+                  >
+                    <Plus className="h-3.5 w-3.5" /> Add structured section
+                  </button>
+                </div>
+              </Field>
+
+              <Field label="Scoring & judging (one per line)" hint="Leave empty to hide the Scoring section.">
+                <StringList values={seg.judgingCriteria} onChange={(v) => update(i, (s) => { s.judgingCriteria = v; })} placeholder="Points for correct answers" addLabel="Add scoring rule" />
               </Field>
 
               <Field label="Tags" hint="Small chips used for filtering and share text.">

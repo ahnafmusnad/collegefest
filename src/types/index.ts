@@ -59,6 +59,17 @@ export interface Segment {
    * Shown as a "Pre-Register" button beside TBA on each Group Segment row.
    */
   preRegisterLink?: string;
+  /** Optional duration or time limit, e.g. "1.5 Hours" or "5 min / participant". */
+  duration?: string;
+  /** Optional competition format, e.g. "Bangla Asian Parliamentary" or "Buzzer Rounds". */
+  format?: string;
+  /** Optional eligibility / age categories (e.g. Junior / Senior). */
+  categories?: string[];
+  /** Optional structured syllabus / breakdown blocks (e.g. Segments A–D, Budget Rules). */
+  detailSections?: {
+    title: string;
+    items: string[];
+  }[];
   prizePool: string;
   goldDragons: number; // GoT currency flair
   teamSize: string;
