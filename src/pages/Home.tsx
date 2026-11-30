@@ -142,7 +142,7 @@ export const Home: React.FC<HomeProps> = ({
           )}
 
           {/* Hero CTAs */}
-          <div className="flex flex-col items-stretch gap-3 w-full max-w-xs mx-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5">
+          <div className="flex flex-col items-stretch gap-3 w-full max-w-[340px] mx-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5">
             {/* Direct Tickify Registration */}
             <Button
               href={FEST_METADATA.tickifyLink}
