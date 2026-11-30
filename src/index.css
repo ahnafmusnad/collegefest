@@ -2260,7 +2260,7 @@
   border-radius: 9999px;
   border: 1.5px solid rgba(245, 220, 158, 0.85);
   pointer-events: none;
-  animation: prereg-tiktik-ring 0.92s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: prereg-tiktik-ring var(--pulse-duration, 0.92s) cubic-bezier(0.22, 1, 0.36, 1) var(--pulse-delay, 0s) infinite;
 }
 
 .royal-prereg-btn__dot {
@@ -2270,7 +2270,7 @@
   border-radius: 9999px;
   background: radial-gradient(circle at 35% 35%, #fff9e3 0%, #f4d382 55%, #c58a2d 100%);
   box-shadow: 0 0 8px rgba(244, 218, 156, 0.85);
-  animation: prereg-tiktik 0.92s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: prereg-tiktik var(--pulse-duration, 0.92s) cubic-bezier(0.45, 0, 0.55, 1) var(--pulse-delay, 0s) infinite;
 }
 
 .royal-prereg-btn__text {
@@ -2481,7 +2481,7 @@
   border-radius: 9999px;
   border: 1px solid rgba(245, 220, 158, 0.8);
   pointer-events: none;
-  animation: prereg-tiktik-ring 0.92s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  animation: prereg-tiktik-ring var(--pulse-duration, 0.92s) cubic-bezier(0.22, 1, 0.36, 1) var(--pulse-delay, 0s) infinite;
 }
 
 .seg-prereg-seal__dot {
@@ -2491,7 +2491,7 @@
   border-radius: 9999px;
   background: radial-gradient(circle at 35% 35%, #fff8de 0%, #f0ca75 58%, #c0862b 100%);
   box-shadow: 0 0 6px rgba(244, 218, 156, 0.7);
-  animation: prereg-tiktik 0.92s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: prereg-tiktik var(--pulse-duration, 0.92s) cubic-bezier(0.45, 0, 0.55, 1) var(--pulse-delay, 0s) infinite;
 }
 
 .seg-prereg-seal__text {

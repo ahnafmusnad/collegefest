@@ -86,6 +86,17 @@ const GROUP_FRAMES: Omit<SegmentGroup, 'title'>[] = [
 
 type SegmentGroupWithSegments = SegmentGroup & { segments: Segment[] };
 
+/** Distinct negative delays & prime-ish cycle lengths so every Group Segment
+ *  Pre-Register beacon ticks independently instead of blinking in unison. */
+const GROUP_PULSE_CADENCES = [
+  { delay: '-0.11s', duration: '0.94s' },
+  { delay: '-0.67s', duration: '1.19s' },
+  { delay: '-0.38s', duration: '1.05s' },
+  { delay: '-0.95s', duration: '1.31s' },
+  { delay: '-0.23s', duration: '1.13s' },
+  { delay: '-0.79s', duration: '1.27s' },
+] as const;
+
 const buildSegmentGroups = (all: Segment[]): SegmentGroupWithSegments[] =>
   GROUP_FRAMES.map((frame) => ({
     ...frame,
@@ -164,7 +175,7 @@ const GroupFrameCard: React.FC<{
 
         {/* ── Roster ─────────────────────────────────────────── */}
         <div className={`mt-5 grid gap-3.5 xl:mt-4 ${rosterGridClass}`}>
-          {segments.map((seg) => {
+          {segments.map((seg, segIdx) => {
             if (!isGroupBanner) {
               return (
                 <button
@@ -200,6 +211,7 @@ const GroupFrameCard: React.FC<{
             }
 
             const preRegUrl = resolvePreRegisterUrl(seg.preRegisterLink);
+            const pulse = GROUP_PULSE_CADENCES[segIdx % GROUP_PULSE_CADENCES.length];
 
             return (
               <div
@@ -243,6 +255,8 @@ const GroupFrameCard: React.FC<{
                     size="sm"
                     href={preRegUrl}
                     external
+                    pulseDelay={pulse.delay}
+                    pulseDuration={pulse.duration}
                     ariaLabel={`Pre-Register for ${seg.title}`}
                   >
                     Pre-Register
@@ -251,6 +265,8 @@ const GroupFrameCard: React.FC<{
                   <PreRegisterButton
                     size="sm"
                     pending
+                    pulseDelay={pulse.delay}
+                    pulseDuration={pulse.duration}
                     title="Pre-registration link coming soon"
                     ariaLabel={`Pre-Register for ${seg.title} (link coming soon)`}
                     onClick={() => showPendingNotice(seg.title)}
