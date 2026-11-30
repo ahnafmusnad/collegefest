@@ -425,7 +425,7 @@ const FestDescription: React.FC = () => {
                     numeral: 'II',
                     icon: <Swords className="h-4 w-4" />,
                     title: 'Sanctity of the Arena',
-                    body: 'No weapons with sharpened steel, fire hazards, or prohibited items. Prop weapons for cosplay must pass inspection at the North Gate.'
+                    body: 'No sharp objects, fire hazards, or prohibited items are permitted inside campus grounds. All equipment brought for segments must clear gate inspection.'
                   },
                   {
                     numeral: 'III',
@@ -483,7 +483,7 @@ const FestDescription: React.FC = () => {
                 SECURE YOUR WRIT OF ADMISSION ON TICKIFY
               </h2>
               <p className="font-sans text-xs md:text-sm text-bone-dim max-w-lg mx-auto mb-5">
-                From the General Citadel Pass to the Knight's Tournament Writ, get your tickets verified with Valyrian QR codes directly on Tickify.
+                Secure your official festival passes and segment registrations directly through Tickify.
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-4">

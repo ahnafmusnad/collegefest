@@ -29,7 +29,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     path: '/',
     title: 'Carnaval da Chittagong College 2026 | National Winter Fest | CDCC',
     description:
-      'Carnaval da Chittagong College (CDCC) — the grand national winter festival on December 25–26, 2026 at Chittagong College Heritage Campus. Compete across 19 segments in Debate, Physics, English, Photography & Culture hosted by the Four Great Houses (CCPAC, CCELLC, CCDS, CCPS) for a 150,000+ BDT prize pool.',
+      'Carnaval da Chittagong College (CDCC) — the grand national winter festival on December 25–26, 2026 at Chittagong College Heritage Campus. Compete across 18 segments in Debate, Physics, English, Photography & Culture hosted by the Four Great Houses (CCPAC, CCELLC, CCDS, CCPS) for a 150,000+ BDT prize pool.',
     keywords:
       'Carnaval da Chittagong College, CDCC, CDCC Fest 2026, Chittagong College Fest, Chittagong College Winter Fest, Chittagong College, CCPAC, CCELLC, The Muses, CCDS, CCPS, National Debate Fest, Physics Olympiad Bangladesh, English Olympiad, Photography Contest Chattogram, College Festival Bangladesh',
     image: '/images/iron-throne-hero.webp',
@@ -40,9 +40,9 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     path: '/description',
     title: 'Fest Chronicle, Schedule & Campus Map | Carnaval da Chittagong College 2026',
     description:
-      'Explore the official two-day event schedule (December 25–26, 2026), heritage campus venue map, festival lore, and FAQs for Carnaval da Chittagong College at Chawkbazar, Chattogram.',
+      'Explore the official two-day event schedule (December 25–26, 2026), heritage campus venue map, and festival lore for Carnaval da Chittagong College at Chawkbazar, Chattogram.',
     keywords:
-      'CDCC Schedule, Carnaval da Chittagong College Dates, Chittagong College Campus Map, December 25 26 2026 Fest, Chawkbazar Chittagong College Event, Parade Ground Chittagong College, CDCC FAQ',
+      'CDCC Schedule, Carnaval da Chittagong College Dates, Chittagong College Campus Map, December 25 26 2026 Fest, Chawkbazar Chittagong College Event, Parade Ground Chittagong College',
     image: '/images/hero-castle.webp',
     imageAlt: 'The Red Citadel of Chittagong College under a winter storm',
     breadcrumbName: 'The Citadel Chronicle',
@@ -61,9 +61,9 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
   },
   segments: {
     path: '/segments',
-    title: '19 Competition Segments & Rulebooks | Carnaval da Chittagong College 2026',
+    title: '18 Competition Segments & Rulebooks | Carnaval da Chittagong College 2026',
     description:
-      'Browse all 19 competition segments at Carnaval da Chittagong College: National Debate Fest, Physics Auction, English Team Quiz, Treasure Hunt, Physics Olympiad, English Olympiad, Macro Photography, Colour Hunt, Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme.',
+      'Browse all 18 competition segments at Carnaval da Chittagong College: National Debate Fest, Physics Auction, English Team Quiz, Treasure Hunt, Physics Olympiad, English Olympiad, Macro Photography, Colour Hunt, Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme.',
     keywords:
       'CDCC Segments, National Debate Fest Chittagong College, Physics Auction, English Team Quiz, Physics Olympiad 2026, English Olympiad 2026, Macro Photography, Treasure Hunt, Colour Hunt, Scientific Article Writing, Academic Meme Contest',
     image: '/images/tour.webp',
@@ -74,7 +74,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     path: '/sponsorships',
     title: 'Sponsorship Tiers & Brand Partnerships | Carnaval da Chittagong College 2026',
     description:
-      'Partner with Carnaval da Chittagong College 2026. Explore Title, Platinum, and Gold sponsorship tiers reaching 1,000+ on-campus participants from 25+ institutions and 1,000,000+ digital impressions.',
+      'Partner with Carnaval da Chittagong College 2026. Explore Title, Power, Platinum, Gold, and Co-Sponsor tiers reaching 1,000+ on-campus participants from 25+ institutions and 1,000,000+ digital impressions.',
     keywords:
       'CDCC Sponsorship, Sponsor Chittagong College Fest, Event Sponsorship Bangladesh, College Festival Brand Partnership Chattogram, Iron Bank CDCC',
     image: '/images/college-winter-citadel.webp',
@@ -135,6 +135,8 @@ export interface ApplySeoOptions {
   activeHouse?: ClubHouse | null;
   activeSegment?: Segment | null;
   goldTheme?: boolean;
+  /** Live segment count so page titles/meta never show stale numbers. */
+  segmentCount?: number;
   /** Editable SEO config from the content document. */
   seo: SeoContent;
 }
@@ -144,6 +146,7 @@ export function applyPageSeo({
   activeHouse,
   activeSegment,
   goldTheme = false,
+  segmentCount,
   seo,
 }: ApplySeoOptions): void {
   if (typeof document === 'undefined') return;
@@ -157,10 +160,20 @@ export function applyPageSeo({
   let image = baseMeta.image;
   let imageAlt = baseMeta.imageAlt;
 
+  if (typeof segmentCount === 'number' && segmentCount > 0) {
+    const syncCount = (s: string) =>
+      s.replace(/\b\d+(\s+(?:competition\s+|competitive\s+)?segments?)\b/gi, `${segmentCount}$1`);
+    title = syncCount(title);
+    description = syncCount(description);
+  }
+
   if (activeSegment) {
-    title = `${activeSegment.title} (${activeSegment.gotTitle}) — Rules & Registration | CDCC 2026`;
+    const segLabel = activeSegment.gotTitle
+      ? `${activeSegment.title} (${activeSegment.gotTitle})`
+      : activeSegment.title;
+    title = `${segLabel} — Rules & Details | CDCC 2026`;
     description = `${activeSegment.description} Category: ${activeSegment.category}. Format: ${activeSegment.teamSize}. Prize Pool: ${activeSegment.prizePool}. Date: ${activeSegment.date} at ${activeSegment.venue}.`;
-    keywords = `${activeSegment.title}, ${activeSegment.gotTitle}, ${activeSegment.category}, ${activeSegment.tags.join(', ')}, ${baseMeta.keywords}`;
+    keywords = `${activeSegment.title}${activeSegment.gotTitle ? `, ${activeSegment.gotTitle}` : ''}, ${activeSegment.category}, ${activeSegment.tags.join(', ')}, ${baseMeta.keywords}`;
   } else if (activeHouse) {
     title = `${activeHouse.name} | CCPAC, CCELLC, CCDS & CCPS | Carnaval da Chittagong College`;
     description = `${activeHouse.name} (${activeHouse.houseName} — "${activeHouse.motto}"): ${activeHouse.lore} Explore all four Chittagong College clubs: Physics & Astronomy Club (CCPAC), English Language & Literature Club — The Muses (CCELLC), Debating Society (CCDS), and Photographic Society (CCPS).`;

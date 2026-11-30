@@ -193,7 +193,7 @@ const Sponsorships: React.FC = () => {
 
 
       {/* ========================================================
-          THE 3 CORE TIERS: TITLE, PLATINUM, GOLD
+          SPONSORSHIP TIERS: TITLE, POWER, PLATINUM, GOLD, CO-SPONSOR
           ======================================================== */}
       <section className="space-y-8">
         <Reveal className="text-center max-w-2xl mx-auto space-y-2">
@@ -205,7 +205,7 @@ const Sponsorships: React.FC = () => {
             THE HIERARCHY OF BENEFACTORS
           </h2>
           <p className="font-sans text-xs sm:text-sm text-bone-dim">
-            Hover over each royal scroll to view exclusive marketing perks, stage privileges, and brand integration.
+            Explore each royal tier to see availability, partner brands, and select the sponsorship level that fits your organization.
           </p>
         </Reveal>
 

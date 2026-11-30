@@ -76,7 +76,7 @@ export const REALM_NODES: RealmNode[] = [
     name: 'Ashford Meadow',
     alias: 'Tourneys',
     blurb:
-      'The list-field of pavilions and banners where eight tourneys are contested — debate, science, letters and lens.',
+      'The list-field of pavilions and banners where eighteen trials are contested — debate, science, letters and lens.',
     icon: 'Swords',
     x: 34,
     y: 47.5,

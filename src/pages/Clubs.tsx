@@ -493,7 +493,7 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
                      {activeHouse.name}
                    </h2>
                   <p className="mt-2 font-cinzel text-xs font-semibold uppercase tracking-[0.24em] text-[#9fd8d2] sm:text-sm">
-                    {activeHouse.houseName} &middot; The {activeHouse.sigil}
+                    {activeHouse.houseName} &middot; {activeHouse.sigil}
                   </p>
                   <p className="mt-4 font-garamond text-xl italic text-[#8ce8f2] sm:text-2xl">
                     &ldquo;{activeHouse.motto}&rdquo;

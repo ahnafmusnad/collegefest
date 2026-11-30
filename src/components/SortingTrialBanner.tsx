@@ -1,5 +1,6 @@
 import React from 'react';
 import Button from './ui/Button';
+import { useContent } from '../content/ContentContext';
 
 
 interface SortingTrialBannerProps {
@@ -44,6 +45,8 @@ const CornerFlourish: React.FC<{ className?: string; style?: React.CSSProperties
 
 /* Sorting Trial Banner: "The Iron Raven's Sorting Ceremony" */
 export const SortingTrialBanner: React.FC<SortingTrialBannerProps> = ({ onBegin }) => {
+  const { content } = useContent();
+  const questionCount = content.sortingQuestions.length;
   return (
     <section className="relative py-10 md:py-12 px-4 overflow-hidden">
       {/* ambient teal aura breathing behind the plaque */}
@@ -100,13 +103,15 @@ export const SortingTrialBanner: React.FC<SortingTrialBannerProps> = ({ onBegin 
 
             {/* the call */}
             <p className="font-garamond text-xs sm:text-[13px] leading-relaxed text-bone-dim max-w-md mx-auto">
-              Are your words sharp enough for{' '}
+              Are your arguments sharp enough for{' '}
               <em className="text-bone not-italic font-medium">House Lannister</em>? Does your mind
-              master the gears of <em className="text-bone not-italic font-medium">House Stark</em>?
-              Does your soul sing with{' '}
-              <em className="text-bone not-italic font-medium">House Targaryen</em>, or do you command
-              armies with <em className="text-bone not-italic font-medium">House Baratheon</em>? Take
-              the 3-question trial now.
+              probe the cosmos with{' '}
+              <em className="text-bone not-italic font-medium">House Stark</em>? Does your pen
+              weave stories with{' '}
+              <em className="text-bone not-italic font-medium">House Targaryen</em>, or does your
+              lens frame the moment with{' '}
+              <em className="text-bone not-italic font-medium">House Baratheon</em>? Take the{' '}
+              {questionCount}-question trial now.
             </p>
 
 
