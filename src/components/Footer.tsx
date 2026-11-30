@@ -1,8 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { PageType } from '../types';
-import { MapPin, Mail, Globe, CalendarDays, MapPinned, Ticket, Crown, Clock } from 'lucide-react';
+import { MapPin, Mail, Globe, CalendarDays, MapPinned, Ticket, Crown, Clock, Code2 } from 'lucide-react';
 import { SocialGlyph } from './ui/Glyphs';
 import { useContent } from '../content/ContentContext';
+import DeveloperModal, { DEVELOPER_LINKS } from './DeveloperModal';
 
 
 /* Small round social chip — hover rides the theme tokens (gold-2 /
@@ -65,6 +66,7 @@ const FooterHeading: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 
 export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
   const { content } = useContent();
+  const [devModalOpen, setDevModalOpen] = useState(false);
   const FEST_METADATA = content.meta;
   const SOCIAL_LINKS = content.socials;
   const FOUR_HOUSES = content.houses;
@@ -289,26 +291,46 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
           <p className="font-cinzel text-[11px] tracking-[0.18em] text-ash uppercase">
             &copy; 2026 Ahnaf Abrar Musnad. All rights reserved.
           </p>
-          {/* ---- Forged-by credit: the smith behind the realm ---- */}
-          <div className="mt-4 flex flex-col items-center justify-center gap-2.5 sm:flex-row sm:gap-4">
-            <span className="font-cinzel text-[9px] uppercase tracking-[0.3em] text-ash/80">
-              Realm forged by <span className="text-bone-dim">Musnad</span>
-            </span>
+          {/* ---- Interactive Forged-by credit: opens the Architect modal ---- */}
+          <div className="mt-4 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-4">
+            <button
+              type="button"
+              onClick={() => setDevModalOpen(true)}
+              aria-haspopup="dialog"
+              className="architect-trigger group/dev inline-flex cursor-pointer items-center gap-2.5 px-3.5 py-1.5 text-left"
+            >
+              <span
+                className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#5bc9d6] shadow-[0_0_8px_rgba(91,201,214,0.85)] transition-transform duration-300 group-hover/dev:scale-125"
+                aria-hidden="true"
+              />
+              <span className="font-cinzel text-[9.5px] uppercase tracking-[0.26em] text-ash transition-colors duration-300 group-hover/dev:text-bone-dim">
+                Realm forged by{' '}
+                <span className="font-bold tracking-[0.2em] text-gold-2 transition-colors duration-300 group-hover/dev:text-white">
+                  Ahnaf Abrar Musnad
+                </span>
+              </span>
+              <Code2
+                className="h-3.5 w-3.5 shrink-0 text-[#5bc9d6]/75 transition-all duration-300 group-hover/dev:translate-x-0.5 group-hover/dev:text-[#8ce8f2]"
+                aria-hidden="true"
+              />
+            </button>
             <span className="hidden h-3 w-px bg-iron/60 sm:block" aria-hidden="true" />
             <div className="flex items-center gap-2">
-              <FooterSocial href="https://muzie-dev.vercel.app" label="Musnad — portfolio">
+              <FooterSocial href={DEVELOPER_LINKS.portfolio} label="Ahnaf Abrar Musnad — Portfolio">
                 <Globe className="h-3.5 w-3.5" />
               </FooterSocial>
-              <FooterSocial href="https://www.instagram.com/_.ahnaf_abrar._/" label="Ahnaf on Instagram">
+              <FooterSocial href={DEVELOPER_LINKS.instagram} label="Ahnaf on Instagram">
                 <SocialGlyph icon="Instagram" className="h-3.5 w-3.5" />
               </FooterSocial>
-              <FooterSocial href="https://www.facebook.com/profile.php?id=61595154770049" label="Ahnaf on Facebook">
+              <FooterSocial href={DEVELOPER_LINKS.facebook} label="Ahnaf on Facebook">
                 <SocialGlyph icon="Facebook" className="h-3.5 w-3.5" />
               </FooterSocial>
             </div>
           </div>
         </div>
       </div>
+
+      <DeveloperModal isOpen={devModalOpen} onClose={() => setDevModalOpen(false)} />
     </footer>
   );
 };

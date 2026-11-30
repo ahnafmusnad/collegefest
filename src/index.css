@@ -1747,6 +1747,48 @@
   background: radial-gradient(ellipse at center, rgba(23, 104, 110, 0.25), transparent 70%);
 }
 
+/* Interactive developer credit watchmaker's-mark button */
+.architect-trigger {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(91, 201, 214, 0.28);
+  background: linear-gradient(180deg, rgba(11, 40, 42, 0.55) 0%, rgba(2, 10, 11, 0.85) 100%);
+  box-shadow: inset 0 1px 0 rgba(216, 222, 217, 0.08);
+  transition:
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease;
+}
+.architect-trigger::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    transparent 20%,
+    rgba(140, 232, 242, 0.14) 50%,
+    transparent 80%
+  );
+  transform: translateX(-130%);
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+.architect-trigger:hover {
+  transform: translateY(-1px);
+  border-color: rgba(140, 232, 242, 0.7);
+  box-shadow:
+    inset 0 1px 0 rgba(231, 227, 216, 0.18),
+    0 0 22px -6px rgba(91, 201, 214, 0.55);
+}
+.architect-trigger:hover::after {
+  transform: translateX(130%);
+}
+.architect-trigger:focus-visible {
+  outline: 2px solid rgba(140, 232, 242, 0.85);
+  outline-offset: 2px;
+}
+
 
 /* ============================================================
    THE GOLDEN LAMP — pull-rope theme switcher (ThemeLamp.tsx)
