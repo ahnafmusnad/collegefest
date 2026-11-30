@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, Suspense, lazy } from 'react';
-import { PageType, ClubHouse, Segment } from './types';
+import { PageType, ClubHouse, Segment, SegmentGroupKey } from './types';
 import { useContent } from './content/ContentContext';
 import { Megaphone, X as CloseIcon } from 'lucide-react';
 import { Navbar } from './components/Navbar';
@@ -47,6 +47,14 @@ const pageFromLocation = (): PageType => {
   return PAGE_TYPES.includes(path as PageType) ? (path as PageType) : 'home';
 };
 
+const segmentGroupFromHash = (): SegmentGroupKey | null => {
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase();
+  if (hash === 'group-segments') return 'group';
+  if (hash === 'solo-segments') return 'solo';
+  if (hash === 'online-segments') return 'online';
+  return null;
+};
+
 const initialPage = pageFromLocation();
 
 export function App() {
@@ -77,6 +85,17 @@ export function App() {
   // House the Clubs page should open its chronicle on (set from the
   // home page's "View Lore" archive → "Enter the House Chronicle").
   const [focusHouseId, setFocusHouseId] = useState<string | null>(null);
+
+  // Segment group banner to scroll to on the Segments page (set from the
+  // home page's "Pre-Register for Group Segments" button or a URL hash).
+  const [focusSegmentGroup, setFocusSegmentGroup] = useState<{
+    key: SegmentGroupKey;
+    token: number;
+  } | null>(() => {
+    if (initialPage !== 'segments') return null;
+    const hashGroup = segmentGroupFromHash();
+    return hashGroup ? { key: hashGroup, token: 1 } : null;
+  });
 
   const handleOpenClubChronicle = (houseId: string) => {
     setFocusHouseId(houseId);
@@ -141,10 +160,16 @@ export function App() {
   useEffect(() => {
     const handleLocationChange = () => {
       const page = pageFromLocation();
+      const hashGroup = page === 'segments' ? segmentGroupFromHash() : null;
       setTargetPage(page);
       setCurrentPage(page);
       setIsLoading(false);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (hashGroup) {
+        setFocusSegmentGroup({ key: hashGroup, token: Date.now() });
+      } else {
+        setFocusSegmentGroup(null);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
     };
 
     window.addEventListener('popstate', handleLocationChange);
@@ -155,6 +180,7 @@ export function App() {
 
   // Page Navigation — no loading screen between pages, only on initial load
   const handleNavigate = useCallback((page: PageType) => {
+    setFocusSegmentGroup(null);
     if (page === currentPage) {
       window.history.replaceState(null, '', pageToPath(page));
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -166,9 +192,27 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
+  // Navigate straight to the Segments page and scroll to the Group Segments section
+  const handleNavigateToGroupSegments = useCallback(() => {
+    const url = `${pageToPath('segments')}#group-segments`;
+    if (currentPage === 'segments') {
+      window.history.replaceState(null, '', url);
+    } else {
+      window.history.pushState(null, '', url);
+    }
+    setTargetPage('segments');
+    setCurrentPage('segments');
+    setFocusSegmentGroup({ key: 'group', token: Date.now() });
+  }, [currentPage]);
+
   const handleLoadingFinish = useCallback(() => {
     setCurrentPage(targetPage);
     setIsLoading(false);
+    const hashGroup = targetPage === 'segments' ? segmentGroupFromHash() : null;
+    if (hashGroup) {
+      setFocusSegmentGroup({ key: hashGroup, token: Date.now() });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [targetPage]);
 
@@ -293,6 +337,7 @@ export function App() {
           {currentPage === 'home' && (
             <Home
               onNavigate={handleNavigate}
+              onNavigateToGroupSegments={handleNavigateToGroupSegments}
               onOpenSortingQuiz={() => setSortingQuizOpen(true)}
               onOpenLore={setLoreHouse}
               userPledgedHouse={userPledgedHouse}
@@ -318,6 +363,7 @@ export function App() {
             <Segments
               onOpenRulesModal={handleOpenRules}
               onRegisterTickify={(name) => handleOpenTickify(name)}
+              focusGroup={focusSegmentGroup}
             />
           )}
 

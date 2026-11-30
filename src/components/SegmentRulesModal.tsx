@@ -2,7 +2,13 @@ import React, { useEffect } from 'react';
 import { X, MapPin, Clock, Users, ShieldAlert, ScrollText, Gem } from 'lucide-react';
 import { Segment } from '../types';
 import { useContent } from '../content/ContentContext';
-import { segmentGroupLabel, timeLabel, TIME_TBA_TITLE } from '../utils/segments';
+import {
+  resolvePreRegisterUrl,
+  resolveSegmentGroup,
+  segmentGroupLabel,
+  timeLabel,
+  TIME_TBA_TITLE,
+} from '../utils/segments';
 import Button from './ui/Button';
 
 interface SegmentRulesModalProps {
@@ -57,6 +63,10 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   if (!segment) return null;
 
   const house = FOUR_HOUSES.find(h => h.id === segment.houseId);
+  const preRegUrl =
+    resolveSegmentGroup(segment) === 'group'
+      ? resolvePreRegisterUrl(segment.preRegisterLink)
+      : null;
 
   return (
     <div
@@ -187,9 +197,20 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
           </div>
 
           {/* ── Actions ───────────────────────────────────── */}
-          <div className="mt-7 flex flex-col gap-3 border-t border-[#5bc9d6]/25 pt-5 sm:flex-row sm:items-center">
+          <div className="mt-7 flex flex-col gap-3 border-t border-[#5bc9d6]/25 pt-5 sm:flex-row sm:flex-wrap sm:items-center">
+            {preRegUrl && (
+              <Button
+                className="w-full sm:flex-1"
+                href={preRegUrl}
+                external
+              >
+                PRE-REGISTER TEAM
+              </Button>
+            )}
+
             <Button
-              className="w-full flex-1"
+              variant={preRegUrl ? 'glass' : 'primary'}
+              className="w-full sm:flex-1"
               onClick={() => {
                 onRegisterTickify(segment.title);
               }}
@@ -197,15 +218,17 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
               {`REGISTER VIA TICKIFY (${segment.entryFee})`}
             </Button>
 
-            <Button
-              variant="glass"
-              size="sm"
-              className="w-full sm:w-auto"
-              href={FEST_METADATA.tickifyLink}
-              external
-            >
-              Tickify Portal
-            </Button>
+            {!preRegUrl && (
+              <Button
+                variant="glass"
+                size="sm"
+                className="w-full sm:w-auto"
+                href={FEST_METADATA.tickifyLink}
+                external
+              >
+                Tickify Portal
+              </Button>
+            )}
           </div>
         </div>
       </div>

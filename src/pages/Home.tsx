@@ -24,6 +24,7 @@ import {
 
 interface HomeProps {
   onNavigate: (page: PageType) => void;
+  onNavigateToGroupSegments: () => void;
   onOpenSortingQuiz: () => void;
   /** Opens the house archive modal (rendered at the App root, above the navbar). */
   onOpenLore: (house: ClubHouse) => void;
@@ -32,6 +33,7 @@ interface HomeProps {
 
 export const Home: React.FC<HomeProps> = ({
   onNavigate,
+  onNavigateToGroupSegments,
   onOpenSortingQuiz,
   onOpenLore,
   userPledgedHouse
@@ -153,6 +155,7 @@ export const Home: React.FC<HomeProps> = ({
             <Button
               variant="glass"
               mobileLabel="Segments"
+              className="max-sm:!px-4"
               onClick={() => {
                 onNavigate('segments');
               }}
@@ -160,15 +163,16 @@ export const Home: React.FC<HomeProps> = ({
               Explore Segments
             </Button>
 
-            {/* Sorting Quiz */}
+            {/* Pre-Register for Group Segments */}
             <Button
               variant="glass"
-              mobileLabel="Your House"
+              mobileLabel="Pre-Register"
+              className="max-sm:!px-4"
               onClick={() => {
-                onOpenSortingQuiz();
+                onNavigateToGroupSegments();
               }}
             >
-              Which House Are You?
+              Pre-Register for Group Segments
             </Button>
           </div>
 

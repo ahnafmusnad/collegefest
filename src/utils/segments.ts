@@ -87,3 +87,25 @@ export const timeLabel = (time?: string | null): string =>
 
 /** Tooltip / aria text for a TBA time. */
 export const TIME_TBA_TITLE = 'To be announced';
+
+/* --------------------------------------------------- pre-registration link */
+
+/**
+ * Normalizes and validates an admin-provided pre-registration link.
+ * Returns a safe href (adding https:// if omitted) or null when blank/invalid.
+ */
+export const resolvePreRegisterUrl = (link?: string | null): string | null => {
+  const raw = (link ?? '').trim();
+  if (!raw) return null;
+  if (/^(javascript|data|vbscript):/i.test(raw)) return null;
+  if (raw.startsWith('/')) return raw;
+  const withScheme = /^https?:\/\//i.test(raw) ? raw : `https://${raw}`;
+  try {
+    const parsed = new URL(withScheme);
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return null;
+    if (!parsed.hostname.includes('.') && parsed.hostname !== 'localhost') return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+};

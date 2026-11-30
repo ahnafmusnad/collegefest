@@ -54,6 +54,11 @@ export interface Segment {
    * Editable from the admin console.
    */
   segmentGroup: SegmentGroupKey;
+  /**
+   * Optional pre-registration URL for Group Segments (added from the Admin Console).
+   * Shown as a "Pre-Register" button beside TBA on each Group Segment row.
+   */
+  preRegisterLink?: string;
   prizePool: string;
   goldDragons: number; // GoT currency flair
   teamSize: string;
