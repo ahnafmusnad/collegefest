@@ -136,7 +136,7 @@ const KeeperCard: React.FC<{ keeper: HouseKeeper; featured?: boolean }> = ({ kee
         {keeper.title}
       </span>
     </div>
-    <figcaption className="mt-4 max-w-[240px]">
+    <figcaption className={`mt-4 ${featured ? 'max-w-[240px]' : 'max-w-[160px] sm:max-w-[180px] md:max-w-[196px]'}`}>
       <p className={`font-cinzel font-semibold text-gold-2 ${featured ? 'text-lg md:text-xl' : 'text-[14px] sm:text-[15px]'}`}>
         {keeper.name}
       </p>
@@ -625,29 +625,36 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
 
 
           {/* ---- Keepers of the house ---- */}
-          {details && (
-            <section className="hh-panel relative overflow-hidden px-3 py-8 sm:px-8 sm:py-12 md:py-16">
-              <Corners size="h-5 w-5" />
-              <SectionHead
-                icon={Crown}
-                kicker="The Keepers of the House"
-                title="Those Who Hold the Banner"
-                sub={`The president and core council who lead ${activeHouse.houseName} through the winter.`}
-              />
-              <div className="mt-12 flex flex-col items-center gap-12 lg:flex-row lg:items-start lg:justify-center lg:gap-16">
-                <Reveal direction="zoom">
-                  <KeeperCard keeper={details.president} featured />
-                </Reveal>
-                <div className="grid grid-cols-2 gap-x-4 gap-y-10 sm:grid-cols-3 sm:gap-x-6 lg:pt-10">
-                  {details.coreMembers.map((k, i) => (
-                    <Reveal key={`${k.role}-${i}`} delay={i * 100}>
-                      <KeeperCard keeper={k} />
-                    </Reveal>
-                  ))}
+          {details && (() => {
+            const coreMembers = (details.coreMembers ?? []).filter(
+              (k) => Boolean(k?.name?.trim() || k?.role?.trim() || k?.image?.trim())
+            );
+            return (
+              <section className="hh-panel relative overflow-hidden px-3 py-8 sm:px-8 sm:py-12 md:py-16">
+                <Corners size="h-5 w-5" />
+                <SectionHead
+                  icon={Crown}
+                  kicker="The Keepers of the House"
+                  title="Those Who Hold the Banner"
+                  sub={`The president and core council who lead ${activeHouse.houseName} through the winter.`}
+                />
+                <div className="mt-12 flex flex-col items-center justify-center gap-12 lg:flex-row lg:items-start lg:justify-center lg:gap-10 xl:gap-14">
+                  <Reveal direction="zoom" className="shrink-0">
+                    <KeeperCard keeper={details.president} featured />
+                  </Reveal>
+                  {coreMembers.length > 0 && (
+                    <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-10 sm:gap-x-7 lg:gap-x-6 xl:gap-x-10 lg:pt-10">
+                      {coreMembers.map((k, i) => (
+                        <Reveal key={`${k.role}-${k.name}-${i}`} delay={i * 100} className="shrink-0">
+                          <KeeperCard keeper={k} />
+                        </Reveal>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </div>
-            </section>
-          )}
+              </section>
+            );
+          })()}
 
 
 
