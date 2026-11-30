@@ -339,8 +339,7 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
   const vitals = [
     { label: 'Founded', value: activeHouse.founded, icon: CalendarDays },
     { label: 'Sworn Members', value: membersOf(activeHouse), icon: Users },
-    { label: 'Sigil', value: activeHouse.sigil, icon: ShieldHalf },
-    { label: 'Trophies Won', value: activeHouse.trophiesWon, icon: Trophy }
+    { label: 'Sigil', value: activeHouse.sigil, icon: ShieldHalf }
   ];
 
 
@@ -523,7 +522,7 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
 
 
 
-              <div className="relative z-10 mt-8 grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-4">
+              <div className="relative z-10 mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
                 {vitals.map((v) => (
                   <div key={v.label} className="hh-stone">
                     <v.icon className="mx-auto h-4 w-4 text-[#5bc9d6]" />

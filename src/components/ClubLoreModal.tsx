@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { X, Crown, Trophy, CalendarDays, Users, ScrollText, Globe, Landmark } from 'lucide-react';
+import { X, Crown, CalendarDays, Users, ScrollText, Globe, Landmark } from 'lucide-react';
 import { ClubHouse } from '../types';
 import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
@@ -123,10 +123,9 @@ export const ClubLoreModal: React.FC<ClubLoreModalProps> = ({
             </div>
 
             {/* ── vital stones ─────────────────────────────── */}
-            <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+            <div className="mt-4 grid grid-cols-3 gap-2.5">
               {[
                 { icon: CalendarDays, label: 'Founded', value: house.founded !== '—' ? house.founded : 'Ancient' },
-                { icon: Trophy, label: 'Trophies Won', value: house.trophiesWon },
                 { icon: Users, label: 'Sworn Members', value: details?.membersLabel ?? (house.memberCount > 0 ? `${house.memberCount}+` : 'Many') },
                 { icon: Crown, label: 'House', value: house.houseName.replace('House ', '') },
               ].map((v) => (
