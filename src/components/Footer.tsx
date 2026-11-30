@@ -24,6 +24,7 @@ const FooterSocial: React.FC<{ href: string; label: string; children: React.Reac
 
 interface FooterProps {
   onNavigate: (page: PageType) => void;
+  onSelectClub?: (houseId: string) => void;
 }
 
 
@@ -64,7 +65,7 @@ const FooterHeading: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 );
 
 
-export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
+export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectClub }) => {
   const { content } = useContent();
   const [devModalOpen, setDevModalOpen] = useState(false);
   const FEST_METADATA = content.meta;
@@ -217,11 +218,15 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate }) => {
               {FOUR_HOUSES.map((h) => (
                 <li key={h.id}>
                   <a
-                    href="/clubs"
+                    href={`/clubs#${h.id}`}
                     onClick={(e) => {
                       if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
                         e.preventDefault();
-                        onNavigate('clubs');
+                        if (onSelectClub) {
+                          onSelectClub(h.id);
+                        } else {
+                          onNavigate('clubs');
+                        }
                       }
                     }}
                     className="group/house flex w-full items-center gap-3 border border-transparent px-2 py-1.5 text-left transition-all duration-300 hover:border-iron/60 hover:bg-ink-2/70"
