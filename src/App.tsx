@@ -7,7 +7,6 @@ import { Footer } from './components/Footer';
 import { ThemeLamp } from './components/ThemeLamp';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { LoadingScreen } from './components/LoadingScreen';
-import { TickifyModal } from './components/TickifyModal';
 import { SortingQuizModal } from './components/SortingQuizModal';
 import { SegmentRulesModal } from './components/SegmentRulesModal';
 import { ClubLoreModal } from './components/ClubLoreModal';
@@ -73,8 +72,6 @@ export function App() {
   const [goldTheme, setGoldTheme] = useState<boolean>(false);
   
   // Modals state
-  const [tickifyModalOpen, setTickifyModalOpen] = useState(false);
-  const [selectedSegmentForTickify, setSelectedSegmentForTickify] = useState<string | undefined>();
   const [sortingQuizOpen, setSortingQuizOpen] = useState(false);
   const [rulesModalOpen, setRulesModalOpen] = useState(false);
   const [selectedSegmentForRules, setSelectedSegmentForRules] = useState<Segment | null>(null);
@@ -245,13 +242,6 @@ export function App() {
     setRulesModalOpen(true);
   };
 
-  // Open Tickify modal for general or specific segment (blocked when registration is closed)
-  const handleOpenTickify = (segmentName?: string) => {
-    if (!content.meta.registrationOpen) return;
-    setSelectedSegmentForTickify(segmentName);
-    setTickifyModalOpen(true);
-  };
-
   const getPageTitleName = (page: PageType): string => {
     switch (page) {
       case 'home': return 'The Iron Throne Room';
@@ -346,9 +336,7 @@ export function App() {
           )}
 
           {currentPage === 'description' && (
-            <FestDescription
-              onOpenTickify={() => handleOpenTickify()}
-            />
+            <FestDescription />
           )}
 
           {currentPage === 'clubs' && (
@@ -363,7 +351,6 @@ export function App() {
           {currentPage === 'segments' && (
             <Segments
               onOpenRulesModal={handleOpenRules}
-              onRegisterTickify={(name) => handleOpenTickify(name)}
               focusGroup={focusSegmentGroup}
             />
           )}
@@ -388,13 +375,6 @@ export function App() {
       {/* ========================================================
           MODALS & DRAWERS
       ======================================================== */}
-      {/* Tickify Pass & Ticket Selection Modal */}
-      <TickifyModal
-        isOpen={tickifyModalOpen && Boolean(content.meta.registrationOpen)}
-        onClose={() => setTickifyModalOpen(false)}
-        preselectedSegment={selectedSegmentForTickify}
-      />
-
       {/* GoT House Sorting Quiz Modal */}
       <SortingQuizModal
         isOpen={sortingQuizOpen}
@@ -416,10 +396,6 @@ export function App() {
         onClose={() => {
           setRulesModalOpen(false);
           setSelectedSegmentForRules(null);
-        }}
-        onRegisterTickify={(name) => {
-          setRulesModalOpen(false);
-          handleOpenTickify(name);
         }}
       />
 

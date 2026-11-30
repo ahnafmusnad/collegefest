@@ -88,12 +88,7 @@ const LORE_STATS = [
 ];
 
 
-interface FestDescriptionProps {
-  onOpenTickify: () => void;
-}
-
-
-const FestDescription: React.FC<FestDescriptionProps> = ({ onOpenTickify }) => {
+const FestDescription: React.FC = () => {
   const { content } = useContent();
   const FEST_SCHEDULE = content.schedule;
   const FEST_METADATA = content.meta;

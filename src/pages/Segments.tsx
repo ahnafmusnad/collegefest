@@ -35,7 +35,6 @@ const hostLabel = (houseId: string, houses: ClubHouse[]): string => {
 
 interface SegmentsProps {
   onOpenRulesModal: (segment: Segment) => void;
-  onRegisterTickify: (segmentName: string) => void;
   /** Scroll smoothly to a specific trial banner (e.g. from the Home pre-register CTA). */
   focusGroup?: { key: SegmentGroupKey; token: number } | null;
 }

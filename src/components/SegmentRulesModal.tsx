@@ -28,7 +28,6 @@ import PreRegisterButton from './ui/PreRegisterButton';
 interface SegmentRulesModalProps {
   segment: Segment | null;
   onClose: () => void;
-  onRegisterTickify: (segmentName: string) => void;
 }
 
 /* One quick-fact cell of the decree header */
@@ -61,7 +60,6 @@ const FactCell: React.FC<{ icon: React.ReactNode; label: string; value: string; 
 export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   segment,
   onClose,
-  onRegisterTickify,
 }) => {
   const { content } = useContent();
   const FOUR_HOUSES = content.houses;
@@ -96,8 +94,6 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
 
   const trimmedFee = segment.entryFee?.trim() ?? '';
   const showFeeFact = Boolean(trimmedFee) && (registrationOpen || !/tickify/i.test(trimmedFee));
-  const showFeeInTickifyCta =
-    Boolean(trimmedFee) && !/will be announced|tba/i.test(trimmedFee);
 
   const facts: { icon: React.ReactNode; label: string; value: string; title?: string }[] = [];
   if (segment.date?.trim()) {
@@ -368,13 +364,10 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
                   <Button
                     variant={isGroupSegment ? 'glass' : 'primary'}
                     className="w-full sm:flex-1"
-                    onClick={() => {
-                      onRegisterTickify(segment.title);
-                    }}
+                    href={FEST_METADATA.tickifyLink}
+                    external
                   >
-                    {showFeeInTickifyCta
-                      ? `REGISTER VIA TICKIFY (${trimmedFee})`
-                      : 'REGISTER VIA TICKIFY'}
+                    REGISTER VIA TICKIFY
                   </Button>
                 )}
               </div>
