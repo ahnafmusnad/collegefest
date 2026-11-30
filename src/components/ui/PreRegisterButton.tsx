@@ -9,6 +9,9 @@ interface PreRegisterButtonProps {
   size?: 'md' | 'sm';
   /** True when the admin has not pasted the segment's URL yet. */
   pending?: boolean;
+  /** Optional per-button pulse cadence so rows never blink in lockstep. */
+  pulseDelay?: string;
+  pulseDuration?: string;
   title?: string;
   ariaLabel?: string;
   className?: string;
@@ -66,11 +69,21 @@ export const PreRegisterButton: React.FC<PreRegisterButtonProps> = ({
   onClick,
   size = 'md',
   pending = false,
+  pulseDelay,
+  pulseDuration,
   title,
   ariaLabel,
   className = '',
 }) => {
   const isCompact = size === 'sm';
+
+  const pulseStyle =
+    pulseDelay || pulseDuration
+      ? ({
+          ...(pulseDelay ? { '--pulse-delay': pulseDelay } : {}),
+          ...(pulseDuration ? { '--pulse-duration': pulseDuration } : {}),
+        } as React.CSSProperties)
+      : undefined;
 
   const outerClasses = [
     isCompact ? 'seg-prereg-seal' : 'royal-prereg-btn',
@@ -105,6 +118,7 @@ export const PreRegisterButton: React.FC<PreRegisterButtonProps> = ({
         onClick={onClick}
         title={title}
         aria-label={ariaLabel}
+        style={pulseStyle}
         className={outerClasses}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
       >
@@ -120,6 +134,7 @@ export const PreRegisterButton: React.FC<PreRegisterButtonProps> = ({
       title={title}
       aria-label={ariaLabel}
       aria-disabled={pending || undefined}
+      style={pulseStyle}
       className={outerClasses}
     >
       {inner}
