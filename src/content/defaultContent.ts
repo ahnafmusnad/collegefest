@@ -175,7 +175,7 @@ const DEFAULT_PAGE_HEROES: PageHeroesContent = {
     eyebrow: 'The Citadel Trials of Skill',
     title: 'Tourneys & Competitions',
     description:
-      'Nineteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.',
+      'Eighteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.',
   },
   sponsorships: {
     image: '/images/college-winter-citadel.webp',
@@ -263,6 +263,37 @@ const segmentOrderIndex = (id: string): number => {
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 };
 
+const COUNT_WORDS: Record<number, string> = {
+  1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven',
+  8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen',
+  14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen',
+  19: 'nineteen', 20: 'twenty', 21: 'twenty-one', 22: 'twenty-two',
+  23: 'twenty-three', 24: 'twenty-four', 25: 'twenty-five',
+};
+
+const toCountWord = (n: number, capitalize = false): string => {
+  const word = COUNT_WORDS[n] ?? String(n);
+  return capitalize ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+};
+
+/** Keeps stale numeric or spelled-out segment counts in previously published
+ *  Supabase snapshots aligned with the actual live segment count. */
+const syncSegmentCountInText = (text: string, count: number): string => {
+  if (!text) return text;
+  const wordLower = toCountWord(count, false);
+  const wordCap = toCountWord(count, true);
+  return text
+    .replace(/\b\d+(\s+(?:competition\s+|competitive\s+)?segments?)\b/gi, `${count}$1`)
+    .replace(
+      /\b(eight|ten|twelve|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(\s+(?:competition\s+|competitive\s+)?(?:segments?|trials?|tourneys?))\b/gi,
+      (_match, numWord: string, suffix: string) => {
+        const isCapitalized = numWord[0] === numWord[0].toUpperCase();
+        const normalizedSuffix = /tourneys?/i.test(suffix) ? ' trials' : suffix;
+        return `${isCapitalized ? wordCap : wordLower}${normalizedSuffix}`;
+      }
+    );
+};
+
 /**
  * Makes any stored content snapshot safe to render — run on cached content,
  * freshly fetched published content and before publishing:
@@ -276,6 +307,8 @@ const segmentOrderIndex = (id: string): number => {
  *   • a snapshot published before the online-segment rewrite has the retired
  *     trials swapped for the new ones, and its invented schedule times reset
  *     to "TBA" until the committee announces the real order;
+ *   • stale hardcoded segment counts (e.g. 15/16/19) in SEO, hero copy, FAQs,
+ *     realm map blurbs, and council quotes stay synced to the real segment count;
  *   • never invents anything on later loads, so committee edits (including
  *     deletions) always stick.
  */
@@ -295,10 +328,16 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       const isLegacy = LEGACY_SEGMENT_CHECKS[s.id]?.(s) ?? false;
       const factorySeg = isLegacy ? FACTORY_SEGMENTS_BY_ID.get(s.id) : undefined;
       const base = factorySeg ? structuredClone(factorySeg) : s;
+      const group = resolveSegmentGroup(base);
+      const venue =
+        group === 'online' && base.venue?.trim() === 'Chittagong College'
+          ? 'Online Submission'
+          : base.venue;
 
       return {
         ...base,
-        segmentGroup: resolveSegmentGroup(base),
+        segmentGroup: group,
+        venue,
         preRegisterLink: existingLink || defaultLink,
       };
     });
@@ -314,6 +353,73 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       ...day,
       events: day.events.map((evt) => ({ ...evt, time: 'TBA' })),
     }));
+  }
+
+  // Keep segment counts & factual copy aligned even on older Supabase snapshots
+  const liveSegmentCount = out.segments.length;
+  if (out.pageHeroes?.segments?.description) {
+    out.pageHeroes.segments.description = syncSegmentCountInText(
+      out.pageHeroes.segments.description,
+      liveSegmentCount
+    );
+  }
+  if (out.seo?.pages?.segments) {
+    out.seo.pages.segments.title = syncSegmentCountInText(
+      out.seo.pages.segments.title,
+      liveSegmentCount
+    );
+    out.seo.pages.segments.description = syncSegmentCountInText(
+      out.seo.pages.segments.description,
+      liveSegmentCount
+    );
+  }
+  if (out.seo?.pages?.home?.description) {
+    out.seo.pages.home.description = syncSegmentCountInText(
+      out.seo.pages.home.description,
+      liveSegmentCount
+    );
+  }
+  if (out.seo?.pages?.description?.description) {
+    out.seo.pages.description.description = out.seo.pages.description.description.replace(
+      /,\s*festival lore,\s*and FAQs/i,
+      ', and festival lore'
+    );
+  }
+  if (out.seo?.pages?.sponsorships?.description) {
+    out.seo.pages.sponsorships.description = out.seo.pages.sponsorships.description.replace(
+      /Title,\s*Platinum,\s*and Gold sponsorship tiers/i,
+      'Title, Power, Platinum, Gold, and Co-Sponsor tiers'
+    );
+  }
+  if (Array.isArray(out.realmNodes)) {
+    out.realmNodes = out.realmNodes.map((node) =>
+      node.page === 'segments'
+        ? { ...node, blurb: syncSegmentCountInText(node.blurb, liveSegmentCount) }
+        : node
+    );
+  }
+  if (Array.isArray(out.faqs)) {
+    out.faqs = out.faqs.map((faq) => ({
+      ...faq,
+      a: syncSegmentCountInText(faq.a, liveSegmentCount).replace(
+        /the 'Official Ticketing Partner' link in the navigation/i,
+        "'Register Now' in the navigation bar"
+      ),
+    }));
+  }
+  if (Array.isArray(out.smallCouncil)) {
+    out.smallCouncil = out.smallCouncil.map((m) =>
+      m.quote && /\b(?:fifteen|sixteen|seventeen|eighteen|nineteen)\s+trials\b/i.test(m.quote)
+        ? { ...m, quote: syncSegmentCountInText(m.quote, liveSegmentCount) }
+        : m
+    );
+  }
+  if (Array.isArray(out.houses)) {
+    out.houses = out.houses.map((h) =>
+      h.motto === 'Lannisters Always Pay Their debt'
+        ? { ...h, motto: 'A Lannister Always Pays His Debts' }
+        : h
+    );
   }
 
   return out;

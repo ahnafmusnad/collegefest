@@ -143,9 +143,19 @@ export function App() {
       activeHouse: focusedHouse,
       activeSegment,
       goldTheme,
+      segmentCount: content.segments.length,
       seo: content.seo,
     });
-  }, [currentPage, loreHouse, focusHouseId, rulesModalOpen, selectedSegmentForRules, goldTheme, content.seo]);
+  }, [
+    currentPage,
+    loreHouse,
+    focusHouseId,
+    rulesModalOpen,
+    selectedSegmentForRules,
+    goldTheme,
+    content.segments.length,
+    content.seo,
+  ]);
 
   const handlePledgeHouse = (house: ClubHouse) => {
     setUserPledgedHouse(house);

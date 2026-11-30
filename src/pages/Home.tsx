@@ -478,6 +478,14 @@ export const Home: React.FC<HomeProps> = ({
         <div className="mx-auto max-w-3xl space-y-5">
           {FAQS.map((faq, index) => {
             const isOpen = openFaqIndex === index;
+            const answerText = registrationOpen
+              ? faq.a
+              : /how do i register/i.test(faq.q)
+                ? 'General festival registration has not opened yet — stay tuned for the official portal announcement. In the meantime, teams can pre-register for Group Segments directly from the Segments page.'
+                : faq.a.replace(
+                    /Registration is open to all eligible students through Tickify\.?/i,
+                    'General registration will open soon, while Group Segment pre-registration is already available on the Segments page.'
+                  );
             return (
               <Reveal key={index} delay={index * 80}>
                 <div className={`faq-item relative ${isOpen ? 'faq-item--open' : ''}`}>
@@ -520,7 +528,7 @@ export const Home: React.FC<HomeProps> = ({
                     <div>
                       <div className="border-t border-[#5bc9d6]/20 px-4 pb-5 pt-4 sm:px-5 sm:pl-[4.75rem]">
                         <p className="text-xs leading-relaxed text-bone-dim sm:text-sm">
-                          {faq.a}
+                          {answerText}
                         </p>
                       </div>
                     </div>

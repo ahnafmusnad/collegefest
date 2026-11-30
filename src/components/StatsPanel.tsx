@@ -9,10 +9,10 @@ import { useContent } from "../content/ContentContext";
    four proclamations of the realm. No glare — just cloth
    that sways gently and lifts toward the viewer on hover.
    ============================================================ */
-const buildStats = (segmentCount: number) => [
+const buildStats = (houseCount: number, segmentCount: number) => [
   {
     icon: Landmark,
-    end: 4,
+    end: houseCount,
     label: "Great College Houses",
     flavor: "sworn to the winter fest",
     accent: "#1f8f96",
@@ -101,7 +101,7 @@ const Divider = () => (
 );
 export default function StatsPanel() {
   const { content } = useContent();
-  const STATS = buildStats(content.segments.length);
+  const STATS = buildStats(content.houses.length, content.segments.length);
   return (
     <div className="relative mx-auto max-w-5xl">
       {/* ---- heraldic overline ---- */}

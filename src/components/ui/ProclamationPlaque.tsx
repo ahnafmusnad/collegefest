@@ -1,4 +1,5 @@
 import React from 'react';
+import { useContent } from '../../content/ContentContext';
 
 
 /* Small four-point sparkle star used at the inner ends of the plaque */
@@ -33,12 +34,14 @@ interface ProclamationPlaqueProps {
 
 
 export const ProclamationPlaque: React.FC<ProclamationPlaqueProps> = ({
-  title = 'Chittagong College • December 25–26, 2026',
+  title,
   className = '',
 }) => {
-  const [place, date] = title.includes('•')
-    ? title.split('•').map((p) => p.trim())
-    : [title, ''];
+  const { content } = useContent();
+  const resolvedTitle = title ?? `Chittagong College • ${content.meta.dates}`;
+  const [place, date] = resolvedTitle.includes('•')
+    ? resolvedTitle.split('•').map((p) => p.trim())
+    : [resolvedTitle, ''];
 
   return (
     <div className={`proclamation-plaque relative mx-auto w-[min(92vw,640px)] select-none ${className}`}>

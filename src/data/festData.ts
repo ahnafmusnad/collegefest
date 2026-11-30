@@ -92,7 +92,7 @@ export const FOUR_HOUSES: ClubHouse[] = [
     name: 'Chittagong College Debating Society (CCDS)',
     shortName: 'Debating Society',
     houseName: 'House Lannister',
-    motto: 'Lannisters Always Pay Their debt',
+    motto: 'A Lannister Always Pays His Debts',
     sigil: 'The Golden Lion',
     iconName: 'Scroll',
     logo: '/images/club-logos/ccds-debating-society.webp',
@@ -434,7 +434,7 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 2000,
     teamSize: 'Solo',
     entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
+    venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBA',
     description: 'Write a concise scientific article on a given theme and submit digitally. Rigorous research, clear exposition and scholarly tone decide the winner.',
@@ -458,7 +458,7 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 2000,
     teamSize: 'Solo',
     entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
+    venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBA',
     description: 'Submit a written position piece arguing for or against a provocative motion. The most compelling, logically sound stance claims the crest.',
@@ -482,7 +482,7 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 2000,
     teamSize: 'Solo',
     entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
+    venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBA',
     description: 'Explain a complex scientific theory in simple terms for a general audience. Clarity and accessibility win over jargon.',
@@ -639,7 +639,7 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 2000,
     teamSize: 'Solo',
     entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
+    venue: 'Online Submission',
     date: 'December 26, 2026',
     time: 'TBA',
     description: 'Create a digital scrapbook collage themed around Carnaval memories. Layout, creativity, and visual storytelling count.',
@@ -663,7 +663,7 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 1500,
     teamSize: 'Solo',
     entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
+    venue: 'Online Submission',
     date: 'December 26, 2026',
     time: 'TBA',
     description: 'Create an academic-themed meme that lands with students and scholars alike. Wit, relevance, and originality win.',
@@ -861,7 +861,7 @@ export const SMALL_COUNCIL: OrganizerMember[] = [
     batch: 'Organizing Committee',
     department: 'Carnaval da Chittagong College',
     houseAllegiance: 'President, CCPAC',
-    quote: 'Sixteen trials, one grand design — every bout and every round shall fall in its appointed hour.',
+    quote: 'Eighteen trials, one grand design — every bout and every round shall fall in its appointed hour.',
     image: '',
     socials: { email: 'carnavaldactgclg@gmail.com' }
   },
@@ -1074,11 +1074,11 @@ export const FAQS = [
   },
   {
     q: "What segments can I compete in?",
-    a: "The Carnaval hosts nineteen segments across group, solo and online formats: National Debate Fest, Physics Auction, English Team Quiz and Treasure Hunt (group); Physics Olympiad, English Olympiad, Macro Photography and Colour Hunt (solo, on-ground); and Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme (online)."
+    a: "The Carnaval hosts eighteen segments across group, solo and online formats: National Debate Fest, Physics Auction, English Team Quiz and Treasure Hunt (group); Physics Olympiad, English Olympiad, Macro Photography and Colour Hunt (solo, on-ground); and Scientific Article Writing, Why is it Debatable?, Explaining the Theory, Where Words Bloom, Canvas of Tales, Rewrite the History, Flip the Script, Defend the Character, Scrapbook and Academic Meme (online)."
   },
   {
     q: "How do I register for the festival?",
-    a: "All festival passes and segment registrations are handled through our official ticketing portal, Tickify. Click the 'Register via Tickify' button on the site or the 'Official Ticketing Partner' link in the navigation."
+    a: "All festival passes and segment registrations are handled through our official ticketing portal, Tickify. Click the 'Register via Tickify' button on the Home page or 'Register Now' in the navigation bar."
   },
   {
     q: "When and where is the festival held?",
