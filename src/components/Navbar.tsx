@@ -23,6 +23,7 @@ export const Navbar: React.FC<NavbarProps> = ({
 }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
+  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
 
@@ -83,10 +84,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <CloudSnow className="w-4 h-4" />
               </button>
 
-              {/* REGISTER (TICKIFY) CTA BUTTON */}
-              <div className="hidden md:block shrink-0">
-                <Button href={FEST_METADATA.tickifyLink} external size="sm">Register Now</Button>
-              </div>
+              {/* REGISTER (TICKIFY) CTA — or Opening Soon status badge when portal is closed */}
+              {registrationOpen ? (
+                <div className="hidden md:block shrink-0">
+                  <Button href={FEST_METADATA.tickifyLink} external size="sm">Register Now</Button>
+                </div>
+              ) : (
+                <div
+                  className="hidden md:inline-flex items-center gap-2 shrink-0 border border-gold/35 bg-ink-2/75 px-3 py-1.5 backdrop-blur-sm"
+                  title="Registration & portal will open soon"
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full bg-gold-2 shadow-[0_0_6px_rgba(244,218,156,0.85)] animate-pulse"
+                    aria-hidden="true"
+                  />
+                  <span className="font-cinzel text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-2">
+                    Registration Opens Soon
+                  </span>
+                </div>
+              )}
 
               {/* THE BURGER MENU — opens the royal navigation (the list first, the chart within). */}
               <button

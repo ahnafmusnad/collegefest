@@ -41,9 +41,30 @@ export const Home: React.FC<HomeProps> = ({
 }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
+  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const FOUR_HOUSES = content.houses;
   const FEST_SEGMENTS = content.segments;
-  const FAQS = content.faqs;
+  const FAQS = registrationOpen
+    ? content.faqs
+    : content.faqs.map((item) => {
+        if (!/tickify/i.test(item.a)) return item;
+        if (/register/i.test(item.q)) {
+          return {
+            ...item,
+            a: 'Official festival registration and the ticketing portal will open soon. In the meantime, teams competing in Group Segments can pre-register directly from the Segments page.',
+          };
+        }
+        return {
+          ...item,
+          a: item.a
+            .replace(
+              /Registration is open to all eligible students through Tickify\./i,
+              'Official registration will open soon for all eligible students.'
+            )
+            .replace(/through Tickify/gi, 'once the registration portal opens')
+            .replace(/on Tickify/gi, 'once the registration portal opens'),
+        };
+      });
   /* The four headlining contests shown on the throne-room floor,
      in herald order matching the great banner. */
   const FEATURED_SEGMENTS = [
@@ -143,17 +164,19 @@ export const Home: React.FC<HomeProps> = ({
 
           {/* Hero CTAs */}
           <div className="flex flex-col items-stretch gap-3 w-full max-w-[340px] mx-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5">
-            {/* Direct Tickify Registration */}
-            <Button
-              href={FEST_METADATA.tickifyLink}
-              external
-            >
-              REGISTER VIA TICKIFY
-            </Button>
+            {/* Direct Tickify Registration (only when registration portal is open) */}
+            {registrationOpen && (
+              <Button
+                href={FEST_METADATA.tickifyLink}
+                external
+              >
+                REGISTER VIA TICKIFY
+              </Button>
+            )}
 
             {/* Explore Segments */}
             <Button
-              variant="glass"
+              variant={registrationOpen ? 'glass' : 'primary'}
               onClick={() => {
                 onNavigate('segments');
               }}
@@ -170,6 +193,25 @@ export const Home: React.FC<HomeProps> = ({
               Pre-Register for Group Segments
             </PreRegisterButton>
           </div>
+
+          {/* Portal Opening Soon notice (shown while official registration is closed) */}
+          {!registrationOpen && (
+            <div className="flex justify-center">
+              <div className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border border-gold/35 bg-ink-2/80 px-4 py-2 backdrop-blur-md shadow-[0_6px_24px_-6px_rgba(0,0,0,0.75)]">
+                <span
+                  className="h-1.5 w-1.5 rounded-full bg-gold-2 shadow-[0_0_8px_rgba(244,218,156,0.9)] animate-pulse"
+                  aria-hidden="true"
+                />
+                <span className="font-cinzel text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-2">
+                  Registration Will Open Soon
+                </span>
+                <span className="hidden sm:inline text-gold/50" aria-hidden="true">◆</span>
+                <span className="font-cinzel text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#bfe9e4]/90">
+                  Portal Will Open Soon
+                </span>
+              </div>
+            </div>
+          )}
 
           {/* ========================================================
               LIVE COUNTDOWN TO THE FESTIVAL

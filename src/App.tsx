@@ -245,8 +245,9 @@ export function App() {
     setRulesModalOpen(true);
   };
 
-  // Open Tickify modal for general or specific segment
+  // Open Tickify modal for general or specific segment (blocked when registration is closed)
   const handleOpenTickify = (segmentName?: string) => {
+    if (!content.meta.registrationOpen) return;
     setSelectedSegmentForTickify(segmentName);
     setTickifyModalOpen(true);
   };
@@ -389,7 +390,7 @@ export function App() {
       ======================================================== */}
       {/* Tickify Pass & Ticket Selection Modal */}
       <TickifyModal
-        isOpen={tickifyModalOpen}
+        isOpen={tickifyModalOpen && Boolean(content.meta.registrationOpen)}
         onClose={() => setTickifyModalOpen(false)}
         preselectedSegment={selectedSegmentForTickify}
       />

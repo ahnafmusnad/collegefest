@@ -63,6 +63,10 @@ export interface MetaContent {
   edition: string;
   dates: string;
   venue: string;
+  /** Whether official Tickify registration is open. When false, all Tickify
+   *  buttons, banners and references are hidden and replaced with "Opening Soon"
+   *  notices while Group Segment Pre-Registration stays active. */
+  registrationOpen: boolean;
   tickifyLink: string;
   totalPrizePool: string;
   expectedFootfall: string;
@@ -244,6 +248,7 @@ const segmentOrderIndex = (id: string): number => {
  */
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
+  out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
   const needsSegmentRewrite = out.segments.some((s) => RETIRED_SEGMENT_IDS.has(s.id));
 
   out.segments = out.segments

@@ -81,6 +81,7 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
   const { content } = useContent();
   const REALM_NODES = content.realmNodes;
   const FEST_METADATA = content.meta;
+  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   /** Menu socials — YouTube removed from the list view. */
   const MENU_SOCIALS = content.socials.filter((soc) => soc.icon !== 'Youtube');
 
@@ -662,9 +663,24 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
 
                     {/* actions */}
                     <div className="mt-6 space-y-2.5 border-t border-iron/50 pt-6">
-                      <Button href={FEST_METADATA.tickifyLink} external className="w-full" onClick={onClose}>
-                        Register on Tickify
-                      </Button>
+                      {registrationOpen ? (
+                        <Button href={FEST_METADATA.tickifyLink} external className="w-full" onClick={onClose}>
+                          Register on Tickify
+                        </Button>
+                      ) : (
+                        <div className="border border-gold/35 bg-ink/70 px-3.5 py-2.5 text-center">
+                          <div className="inline-flex items-center gap-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.2em] text-gold-2">
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-gold-2 shadow-[0_0_6px_rgba(244,218,156,0.85)] animate-pulse"
+                              aria-hidden="true"
+                            />
+                            Registration Opens Soon
+                          </div>
+                          <p className="mt-1 font-garamond text-xs italic text-bone-dim">
+                            Official portal will open soon
+                          </p>
+                        </div>
+                      )}
                       <button
                         type="button"
                         onClick={() => setView('map')}
@@ -714,9 +730,19 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
 
                   {/* compact actions — the court panel is hidden below lg */}
                   <div className="flex flex-wrap items-center gap-2.5 lg:hidden">
-                    <Button size="sm" href={FEST_METADATA.tickifyLink} external onClick={onClose}>
-                      Register Now
-                    </Button>
+                    {registrationOpen ? (
+                      <Button size="sm" href={FEST_METADATA.tickifyLink} external onClick={onClose}>
+                        Register Now
+                      </Button>
+                    ) : (
+                      <span className="inline-flex items-center gap-1.5 border border-gold/35 bg-ink/75 px-2.5 py-1.5 font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.16em] text-gold-2">
+                        <span
+                          className="h-1.5 w-1.5 rounded-full bg-gold-2 shadow-[0_0_6px_rgba(244,218,156,0.85)] animate-pulse"
+                          aria-hidden="true"
+                        />
+                        Portal Opens Soon
+                      </span>
+                    )}
                     <button
                       type="button"
                       onClick={() => setView('map')}
