@@ -183,31 +183,42 @@ interface ClubsProps {
   onNavigate: (page: PageType) => void;
   onPledgeHouse: (house: ClubHouse) => void;
   userPledgedHouse: ClubHouse | null;
-  /** Open the chronicle of this house (from the home lore modal). */
-  focusHouseId?: string | null;
+  /** Open & scroll to the chronicle of this house (from lore modal, footer, or URL hash). */
+  focusHouse?: { id: string; token: number } | null;
 }
 
 
 
 
-const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHouse, focusHouseId }) => {
+const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHouse, focusHouse }) => {
   const { content } = useContent();
   const FOUR_HOUSES = content.houses;
   const FEST_SEGMENTS = content.segments;
   const HOUSE_DETAILS = content.houseDetails;
   const hero = content.pageHeroes.clubs;
-  const [activeHouseId, setActiveHouseId] = useState<string>(focusHouseId ?? userPledgedHouse?.id ?? FOUR_HOUSES[0]?.id ?? '');
+  const [activeHouseId, setActiveHouseId] = useState<string>(focusHouse?.id ?? userPledgedHouse?.id ?? FOUR_HOUSES[0]?.id ?? '');
   const dossierRef = useRef<HTMLElement>(null);
 
-  // When the home lore archive sends us here, open that house's chronicle
+  // When a specific club is targeted (from footer, lore archive, or URL hash),
+  // select that house and scroll smoothly directly to its chronicle/description.
   useEffect(() => {
-    if (focusHouseId && FOUR_HOUSES.some((h) => h.id === focusHouseId)) {
-      setActiveHouseId(focusHouseId);
-      requestAnimationFrame(() => {
-        dossierRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (!focusHouse || !FOUR_HOUSES.some((h) => h.id === focusHouse.id)) return;
+    setActiveHouseId(focusHouse.id);
+    let cancelled = false;
+    let raf2 = 0;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        if (!cancelled) {
+          dossierRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
       });
-    }
-  }, [focusHouseId]);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+    };
+  }, [focusHouse, FOUR_HOUSES]);
 
 
 

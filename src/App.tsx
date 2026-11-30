@@ -54,6 +54,12 @@ const segmentGroupFromHash = (): SegmentGroupKey | null => {
   return null;
 };
 
+const houseIdFromHash = (validIds: string[]): string | null => {
+  const hash = window.location.hash.replace(/^#/, '');
+  if (!hash) return null;
+  return validIds.find((id) => id.toLowerCase() === hash.toLowerCase()) ?? null;
+};
+
 const initialPage = pageFromLocation();
 
 export function App() {
@@ -80,8 +86,12 @@ export function App() {
   const [userPledgedHouse, setUserPledgedHouse] = useState<ClubHouse | null>(null);
 
   // House the Clubs page should open its chronicle on (set from the
-  // home page's "View Lore" archive → "Enter the House Chronicle").
-  const [focusHouseId, setFocusHouseId] = useState<string | null>(null);
+  // home page's "View Lore" archive, footer club links, or a URL hash).
+  const [focusHouse, setFocusHouse] = useState<{ id: string; token: number } | null>(() => {
+    if (initialPage !== 'clubs') return null;
+    const hashHouse = houseIdFromHash(FOUR_HOUSES.map((h) => h.id));
+    return hashHouse ? { id: hashHouse, token: 1 } : null;
+  });
 
   // Segment group banner to scroll to on the Segments page (set from the
   // home page's "Pre-Register for Group Segments" button or a URL hash).
@@ -94,10 +104,19 @@ export function App() {
     return hashGroup ? { key: hashGroup, token: 1 } : null;
   });
 
-  const handleOpenClubChronicle = (houseId: string) => {
-    setFocusHouseId(houseId);
-    handleNavigate('clubs');
-  };
+  // Navigate straight to the Clubs page and open/scroll to a specific club's chronicle
+  const handleOpenClubChronicle = useCallback((houseId: string) => {
+    const url = `${pageToPath('clubs')}#${houseId}`;
+    setFocusSegmentGroup(null);
+    if (currentPage === 'clubs') {
+      window.history.replaceState(null, '', url);
+    } else {
+      window.history.pushState(null, '', url);
+    }
+    setTargetPage('clubs');
+    setCurrentPage('clubs');
+    setFocusHouse({ id: houseId, token: Date.now() });
+  }, [currentPage]);
   // House archive modal state. IMPORTANT: the modal itself is rendered at
   // the App ROOT (below, next to the Sorting Quiz) — never inside <Home> —
   // because <main> is a z-10 stacking context and would trap the modal
@@ -133,8 +152,8 @@ export function App() {
   useEffect(() => {
     const focusedHouse =
       loreHouse ??
-      (currentPage === 'clubs' && focusHouseId
-        ? FOUR_HOUSES.find((h) => h.id === focusHouseId) ?? null
+      (currentPage === 'clubs' && focusHouse
+        ? FOUR_HOUSES.find((h) => h.id === focusHouse.id) ?? null
         : null);
     const activeSegment = rulesModalOpen ? selectedSegmentForRules : null;
 
@@ -149,7 +168,7 @@ export function App() {
   }, [
     currentPage,
     loreHouse,
-    focusHouseId,
+    focusHouse,
     rulesModalOpen,
     selectedSegmentForRules,
     goldTheme,
@@ -168,13 +187,20 @@ export function App() {
     const handleLocationChange = () => {
       const page = pageFromLocation();
       const hashGroup = page === 'segments' ? segmentGroupFromHash() : null;
+      const hashHouse =
+        page === 'clubs' ? houseIdFromHash(FOUR_HOUSES.map((h) => h.id)) : null;
       setTargetPage(page);
       setCurrentPage(page);
       setIsLoading(false);
       if (hashGroup) {
+        setFocusHouse(null);
         setFocusSegmentGroup({ key: hashGroup, token: Date.now() });
+      } else if (hashHouse) {
+        setFocusSegmentGroup(null);
+        setFocusHouse({ id: hashHouse, token: Date.now() });
       } else {
         setFocusSegmentGroup(null);
+        setFocusHouse(null);
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
     };
@@ -183,11 +209,12 @@ export function App() {
     return () => {
       window.removeEventListener('popstate', handleLocationChange);
     };
-  }, []);
+  }, [FOUR_HOUSES]);
 
   // Page Navigation — no loading screen between pages, only on initial load
   const handleNavigate = useCallback((page: PageType) => {
     setFocusSegmentGroup(null);
+    setFocusHouse(null);
     if (page === currentPage) {
       window.history.replaceState(null, '', pageToPath(page));
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -202,6 +229,7 @@ export function App() {
   // Navigate straight to the Segments page and scroll to the Group Segments section
   const handleNavigateToGroupSegments = useCallback(() => {
     const url = `${pageToPath('segments')}#group-segments`;
+    setFocusHouse(null);
     if (currentPage === 'segments') {
       window.history.replaceState(null, '', url);
     } else {
@@ -220,8 +248,14 @@ export function App() {
       setFocusSegmentGroup({ key: hashGroup, token: Date.now() });
       return;
     }
+    const hashHouse =
+      targetPage === 'clubs' ? houseIdFromHash(FOUR_HOUSES.map((h) => h.id)) : null;
+    if (hashHouse) {
+      setFocusHouse({ id: hashHouse, token: Date.now() });
+      return;
+    }
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }, [targetPage]);
+  }, [targetPage, FOUR_HOUSES]);
 
   // Snow intensity toggle
   const handleToggleSnow = () => {
@@ -354,7 +388,7 @@ export function App() {
               onNavigate={handleNavigate}
               onPledgeHouse={handlePledgeHouse}
               userPledgedHouse={userPledgedHouse}
-              focusHouseId={focusHouseId}
+              focusHouse={focusHouse}
             />
           )}
 
@@ -377,7 +411,7 @@ export function App() {
       </main>
 
       {/* Global Footer */}
-      <Footer onNavigate={handleNavigate} />
+      <Footer onNavigate={handleNavigate} onSelectClub={handleOpenClubChronicle} />
 
       {/* Back to top button */}
       <ScrollToTop />
