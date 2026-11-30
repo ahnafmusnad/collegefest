@@ -2124,19 +2124,20 @@
 
 
 /* ============================================================
-   ROYAL CRIMSON & BURNISHED GOLD PRE-REGISTER SEAL BUTTONS
-   Distinct chamfered octagonal plaque design — stands apart
-   from the Valyrian-steel hex-cut `.btn` on the Home hero and
-   harmonizes natively with the crimson Group Segments banner.
+   ROYAL CRIMSON & BURNISHED GOLD PRE-REGISTER BUTTONS
+   Home hero ("royal-prereg-btn") keeps the iconic pointed hex
+   blade silhouette of `.btn` in a distinct Crimson & Burnished
+   Gold finish, paired with a rhythmic "tik-tik-tik" pulsing
+   ember dot and a bespoke crossed-blades crest emblem.
    ============================================================ */
 .royal-prereg-btn {
-  --oct: 10px;
-  --oct-in: 9.2px;
+  --cut: 15px;
+  --cut-in: 14px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
 
   position: relative;
   display: inline-flex;
-  padding: 1.5px;
+  padding: 1.5px 2px;
   border: 0;
   background: transparent;
   isolation: isolate;
@@ -2144,11 +2145,11 @@
   text-decoration: none;
   filter:
     drop-shadow(0 10px 22px rgba(0, 0, 0, 0.65))
-    drop-shadow(0 0 18px rgba(158, 42, 43, 0.42));
+    drop-shadow(0 0 18px rgba(158, 42, 43, 0.44));
   transition: transform 0.35s var(--ease), filter 0.45s var(--ease);
 }
 
-/* Continuous 8-sided burnished antique-gold bezel rim */
+/* Continuous 6-sided pointed hex burnished antique-gold bezel rim */
 .royal-prereg-btn::before {
   content: "";
   position: absolute;
@@ -2156,18 +2157,16 @@
   z-index: 0;
   pointer-events: none;
   clip-path: polygon(
-    var(--oct) 0, calc(100% - var(--oct)) 0,
-    100% var(--oct), 100% calc(100% - var(--oct)),
-    calc(100% - var(--oct)) 100%, var(--oct) 100%,
-    0 calc(100% - var(--oct)), 0 var(--oct)
+    var(--cut) 0, calc(100% - var(--cut)) 0, 100% 50%,
+    calc(100% - var(--cut)) 100%, var(--cut) 100%, 0 50%
   );
   background: linear-gradient(
     135deg,
-    #f4da9c 0%,
+    #f5dc9e 0%,
     #9f732c 28%,
     #ecc87a 56%,
     #7b531b 82%,
-    #e9c77d 100%
+    #ecc97f 100%
   );
 }
 
@@ -2178,45 +2177,52 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   width: 100%;
-  padding: 0.9rem 1.85rem;
+  padding: 0.88rem 1.45rem;
   clip-path: polygon(
-    var(--oct-in) 0, calc(100% - var(--oct-in)) 0,
-    100% var(--oct-in), 100% calc(100% - var(--oct-in)),
-    calc(100% - var(--oct-in)) 100%, var(--oct-in) 100%,
-    0 calc(100% - var(--oct-in)), 0 var(--oct-in)
+    var(--cut-in) 0, calc(100% - var(--cut-in)) 0, 100% 50%,
+    calc(100% - var(--cut-in)) 100%, var(--cut-in) 100%, 0 50%
   );
   font-family: "Cinzel", serif;
-  font-size: 0.78rem;
+  font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.1em;
   text-transform: uppercase;
   line-height: 1.25;
   text-align: center;
   color: #f8ebd0;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.78);
   background:
-    radial-gradient(115% 85% at 50% 0%, rgba(204, 68, 68, 0.36), transparent 62%),
-    linear-gradient(180deg, #55161a 0%, #310b0e 54%, #180406 100%);
-  box-shadow: inset 0 1px 0 rgba(255, 229, 173, 0.25);
+    radial-gradient(115% 85% at 50% 0%, rgba(204, 68, 68, 0.38), transparent 62%),
+    linear-gradient(180deg, #56161b 0%, #310b0e 54%, #180406 100%);
+  box-shadow: inset 0 1px 0 rgba(255, 229, 173, 0.26);
   transition: background 0.4s var(--ease), color 0.35s var(--ease);
 }
 
-/* Engraved top & bottom filigree hairlines — sits cleanly inside the chamfers */
+@media (min-width: 640px) {
+  .royal-prereg-btn__inner {
+    gap: 0.7rem;
+    padding: 0.92rem 2rem;
+    font-size: 0.78rem;
+    letter-spacing: 0.14em;
+  }
+}
+
+/* Engraved top & bottom filigree hairlines cleanly inset from the pointed tips */
 .royal-prereg-btn__inner::before {
   content: "";
   position: absolute;
   top: 4px;
   bottom: 4px;
-  left: 14px;
-  right: 14px;
+  left: 20px;
+  right: 20px;
   pointer-events: none;
-  border-top: 1px solid rgba(244, 218, 156, 0.26);
-  border-bottom: 1px solid rgba(244, 218, 156, 0.16);
+  border-top: 1px solid rgba(244, 218, 156, 0.25);
+  border-bottom: 1px solid rgba(244, 218, 156, 0.15);
 }
 
-/* Diagonal burnished-gold sheen sweeping across the seal on hover */
+/* Diagonal burnished-gold sheen sweeping across the blade on hover */
 .royal-prereg-btn__inner::after {
   content: "";
   position: absolute;
@@ -2235,16 +2241,36 @@
   transition: left 0.8s var(--ease);
 }
 
-.royal-prereg-btn__gem {
+/* Rhythmic small-to-big "tik-tik-tik" live ember dot before the label */
+.royal-prereg-btn__beacon {
   position: relative;
   z-index: 1;
-  width: 6px;
-  height: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 10px;
+  height: 10px;
   flex-shrink: 0;
-  transform: rotate(45deg);
-  background: linear-gradient(135deg, #fff0c4, #c99742);
-  box-shadow: 0 0 8px rgba(244, 218, 156, 0.75);
-  animation: royal-gem-pulse 3.2s ease-in-out infinite;
+}
+
+.royal-prereg-btn__beacon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(245, 220, 158, 0.85);
+  pointer-events: none;
+  animation: prereg-tiktik-ring 0.92s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.royal-prereg-btn__dot {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff9e3 0%, #f4d382 55%, #c58a2d 100%);
+  box-shadow: 0 0 8px rgba(244, 218, 156, 0.85);
+  animation: prereg-tiktik 0.92s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .royal-prereg-btn__text {
@@ -2252,36 +2278,38 @@
   z-index: 1;
 }
 
-.royal-prereg-btn__icon {
+.royal-prereg-btn__emblem {
   position: relative;
   z-index: 1;
-  width: 1rem;
-  height: 1rem;
+  width: 1.12rem;
+  height: 1.12rem;
   flex-shrink: 0;
-  color: #f3d796;
-  transition: transform 0.4s var(--ease), color 0.35s var(--ease);
+  color: #f4da9c;
+  filter: drop-shadow(0 0 5px rgba(244, 218, 156, 0.4));
+  transition: transform 0.45s var(--ease), color 0.35s var(--ease), filter 0.4s var(--ease);
 }
 
 @media (hover: hover) {
   .royal-prereg-btn:hover {
     transform: translateY(-2px);
     filter:
-      drop-shadow(0 0 16px rgba(236, 200, 122, 0.48))
-      drop-shadow(0 0 28px rgba(158, 42, 43, 0.58))
+      drop-shadow(0 0 16px rgba(236, 200, 122, 0.5))
+      drop-shadow(0 0 28px rgba(158, 42, 43, 0.6))
       drop-shadow(0 14px 26px rgba(0, 0, 0, 0.72));
   }
   .royal-prereg-btn:hover .royal-prereg-btn__inner {
     color: #fff8ea;
     background:
-      radial-gradient(115% 85% at 50% 0%, rgba(224, 82, 82, 0.44), transparent 64%),
-      linear-gradient(180deg, #651b20 0%, #3c0e12 54%, #1e0608 100%);
+      radial-gradient(115% 85% at 50% 0%, rgba(224, 82, 82, 0.45), transparent 64%),
+      linear-gradient(180deg, #671c21 0%, #3d0f13 54%, #1f0608 100%);
   }
   .royal-prereg-btn:hover .royal-prereg-btn__inner::after {
     left: 140%;
   }
-  .royal-prereg-btn:hover .royal-prereg-btn__icon {
-    transform: translateX(3px);
-    color: #fff2cf;
+  .royal-prereg-btn:hover .royal-prereg-btn__emblem {
+    transform: scale(1.16) rotate(8deg);
+    color: #fff3d2;
+    filter: drop-shadow(0 0 9px rgba(255, 232, 178, 0.85));
   }
 }
 
@@ -2293,14 +2321,33 @@
   outline-offset: 4px;
 }
 
-@keyframes royal-gem-pulse {
+@keyframes prereg-tiktik {
   0%, 100% {
-    box-shadow: 0 0 6px rgba(244, 218, 156, 0.55);
-    opacity: 0.9;
+    transform: scale(0.58);
+    opacity: 0.78;
+    box-shadow: 0 0 4px rgba(244, 218, 156, 0.48);
   }
-  50% {
-    box-shadow: 0 0 12px rgba(255, 232, 178, 0.95);
+  45% {
+    transform: scale(1.32);
     opacity: 1;
+    box-shadow:
+      0 0 11px rgba(255, 236, 186, 1),
+      0 0 18px rgba(224, 86, 68, 0.65);
+  }
+}
+
+@keyframes prereg-tiktik-ring {
+  0% {
+    transform: scale(0.65);
+    opacity: 0.85;
+  }
+  80% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(2.1);
+    opacity: 0;
   }
 }
 
@@ -2359,8 +2406,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.35rem;
-  padding: 0.38rem 0.7rem;
+  gap: 0.36rem;
+  padding: 0.38rem 0.68rem;
   clip-path: polygon(
     var(--oct-in) 0, calc(100% - var(--oct-in)) 0,
     100% var(--oct-in), 100% calc(100% - var(--oct-in)),
@@ -2385,7 +2432,7 @@
 
 @media (min-width: 640px) {
   .seg-prereg-seal__inner {
-    padding: 0.44rem 0.85rem;
+    padding: 0.44rem 0.82rem;
     font-size: 9.5px;
     letter-spacing: 0.14em;
   }
@@ -2416,15 +2463,35 @@
   transition: left 0.65s var(--ease);
 }
 
-.seg-prereg-seal__gem {
+.seg-prereg-seal__beacon {
   position: relative;
   z-index: 1;
-  width: 4px;
-  height: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 7px;
+  height: 7px;
   flex-shrink: 0;
-  transform: rotate(45deg);
-  background: #e9c77d;
-  box-shadow: 0 0 6px rgba(244, 218, 156, 0.6);
+}
+
+.seg-prereg-seal__beacon::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 1px solid rgba(245, 220, 158, 0.8);
+  pointer-events: none;
+  animation: prereg-tiktik-ring 0.92s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.seg-prereg-seal__dot {
+  display: block;
+  width: 5.5px;
+  height: 5.5px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 35%, #fff8de 0%, #f0ca75 58%, #c0862b 100%);
+  box-shadow: 0 0 6px rgba(244, 218, 156, 0.7);
+  animation: prereg-tiktik 0.92s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .seg-prereg-seal__text {
@@ -2432,14 +2499,14 @@
   z-index: 1;
 }
 
-.seg-prereg-seal__icon {
+.seg-prereg-seal__emblem {
   position: relative;
   z-index: 1;
-  width: 0.72rem;
-  height: 0.72rem;
+  width: 0.82rem;
+  height: 0.82rem;
   flex-shrink: 0;
   color: #f3d796;
-  transition: transform 0.35s var(--ease);
+  transition: transform 0.35s var(--ease), color 0.3s var(--ease), filter 0.35s var(--ease);
 }
 
 @media (hover: hover) {
@@ -2458,8 +2525,10 @@
   .seg-prereg-seal:hover .seg-prereg-seal__inner::after {
     left: 145%;
   }
-  .seg-prereg-seal:hover .seg-prereg-seal__icon {
-    transform: translate(1.5px, -1.5px);
+  .seg-prereg-seal:hover .seg-prereg-seal__emblem {
+    transform: scale(1.15) rotate(8deg);
+    color: #fff3d2;
+    filter: drop-shadow(0 0 7px rgba(255, 232, 178, 0.8));
   }
 }
 
@@ -2472,7 +2541,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .royal-prereg-btn__gem { animation: none; }
+  .royal-prereg-btn__beacon::before,
+  .royal-prereg-btn__dot,
+  .seg-prereg-seal__beacon::before,
+  .seg-prereg-seal__dot { animation: none; }
   .royal-prereg-btn__inner::after,
   .seg-prereg-seal__inner::after { display: none; }
 }
