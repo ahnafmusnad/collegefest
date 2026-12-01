@@ -24,7 +24,7 @@ export const SOCIAL_LINKS = [
 
 export const FOUR_HOUSES: ClubHouse[] = [
   {
-    id: 'house-arcanum',
+    id: 'ccpac',
     name: 'Chittagong College Physics & Astronomy Club (CCPAC)',
     shortName: 'Physics & Astronomy',
     houseName: 'House Stark',
@@ -56,7 +56,7 @@ export const FOUR_HOUSES: ClubHouse[] = [
     }
   },
   {
-    id: 'house-melodia',
+    id: 'muses',
     name: 'Chittagong College English Language & Literature Club — The Muses (CCELLC)',
     shortName: 'The Muses',
     houseName: 'House Targaryen',
@@ -88,7 +88,7 @@ export const FOUR_HOUSES: ClubHouse[] = [
     links: { facebook: 'https://www.facebook.com/share/1EENgGUEiU/', instagram: 'https://www.instagram.com/ccellc.official?evlk=eTMzYmJ2NzAxOXRr', website: '' }
   },
   {
-    id: 'house-veritas',
+    id: 'ccds',
     name: 'Chittagong College Debating Society (CCDS)',
     shortName: 'Debating Society',
     houseName: 'House Lannister',
@@ -120,7 +120,7 @@ export const FOUR_HOUSES: ClubHouse[] = [
     links: { facebook: 'https://www.facebook.com/share/1CXnvkWj2J/', instagram: 'https://www.instagram.com/chittagongcollege.ds?avpt=MTB3cGZxdTBoYzV3bw==', website: '' }
   },
   {
-    id: 'house-valorous',
+    id: 'ccps',
     name: 'Chittagong College Photographic Society (CCPS)',
     shortName: 'Photographic Society',
     houseName: 'House Baratheon',
@@ -156,7 +156,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-debate-fest',
     title: 'National Debate Fest',
     gotTitle: 'The Grand Tourney of Silver Tongues',
-    houseId: 'house-veritas',
+    houseId: 'ccds',
     category: 'Debate',
     segmentGroup: 'group',
     preRegisterLink: 'https://forms.gle/R6gd8VFMWZoty9wh7',
@@ -188,7 +188,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-physics-auction',
     title: 'Physics Auction',
     gotTitle: 'The Throne of Forces: Bid Fast or Fall',
-    houseId: 'house-arcanum',
+    houseId: 'ccpac',
     category: 'Science & Tech',
     segmentGroup: 'group',
     preRegisterLink: 'https://forms.gle/CAVYgcj75Sz7zhF37',
@@ -249,7 +249,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-team-quiz',
     title: 'English Team Quiz',
     gotTitle: 'Dracarys — Words Will Be Your Swords',
-    houseId: 'house-melodia',
+    houseId: 'muses',
     category: 'Language & Literature',
     segmentGroup: 'group',
     preRegisterLink: 'https://forms.gle/z2Vn68ScancjaRSY6',
@@ -307,7 +307,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-physics-olympiad',
     title: 'Physics Olympiad',
     gotTitle: 'Winter Is Coming. And So Is The Challenge.',
-    houseId: 'house-arcanum',
+    houseId: 'ccpac',
     category: 'Science & Tech',
     segmentGroup: 'solo',
     duration: '1.5 Hours',
@@ -328,7 +328,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-english-olympiad',
     title: 'English Olympiad',
     gotTitle: 'A Clash of Words: The Battle for the Crown of English',
-    houseId: 'house-melodia',
+    houseId: 'muses',
     category: 'Language & Literature',
     segmentGroup: 'solo',
     duration: '1.5 Hours',
@@ -371,7 +371,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-macro-photography',
     title: 'Macro Photography',
     gotTitle: 'The Fury of Baratheon Favors the Bold',
-    houseId: 'house-valorous',
+    houseId: 'ccps',
     category: 'Culture & Arts',
     segmentGroup: 'solo',
     duration: '5 min / participant',
@@ -403,7 +403,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-colour-hunt',
     title: 'Colour Hunt',
     gotTitle: 'Hues of the Citadel',
-    houseId: 'house-valorous',
+    houseId: 'ccps',
     category: 'Culture & Arts',
     segmentGroup: 'solo',
     prizePool: 'Gold Dragon Crest',
@@ -427,7 +427,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-scientific-article-writing',
     title: 'Scientific Article Writing',
     gotTitle: 'The Scroll of Evidence',
-    houseId: 'house-arcanum',
+    houseId: 'ccpac',
     category: 'Science & Tech',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -451,7 +451,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-why-is-it-debatable',
     title: 'Why is it Debatable?',
     gotTitle: 'The Motion Unspoken',
-    houseId: 'house-veritas',
+    houseId: 'ccds',
     category: 'Debate',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -475,7 +475,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-explaining-the-theory',
     title: 'Explaining the Theory',
     gotTitle: 'The Scholar’s Exposition',
-    houseId: 'house-arcanum',
+    houseId: 'ccpac',
     category: 'Science & Tech',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -499,7 +499,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-where-words-bloom',
     title: 'Where Words Bloom',
     gotTitle: 'The First Line of the Song',
-    houseId: 'house-melodia',
+    houseId: 'muses',
     category: 'Language & Literature',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -524,7 +524,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-canvas-of-tales',
     title: 'Canvas of Tales',
     gotTitle: 'The Painted Chronicle',
-    houseId: 'house-melodia',
+    houseId: 'muses',
     category: 'Language & Literature',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -549,7 +549,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-rewrite-the-history',
     title: 'Rewrite the History',
     gotTitle: 'The Eyewitness Scroll',
-    houseId: 'house-melodia',
+    houseId: 'muses',
     category: 'Language & Literature',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -577,7 +577,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-flip-the-script',
     title: 'Flip the Script',
     gotTitle: 'The Two-Faced Coin',
-    houseId: 'house-melodia',
+    houseId: 'muses',
     category: 'Language & Literature',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -603,7 +603,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-defend-the-character',
     title: 'Defend the Character',
     gotTitle: 'The Advocate of the Accused',
-    houseId: 'house-veritas',
+    houseId: 'ccds',
     category: 'Debate',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -632,7 +632,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-scrapbook',
     title: 'Scrapbook',
     gotTitle: 'The Memory Tome',
-    houseId: 'house-valorous',
+    houseId: 'ccps',
     category: 'Culture & Arts',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -656,7 +656,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-academic-meme',
     title: 'Academic Meme',
     gotTitle: 'The Court Jester’s Scroll',
-    houseId: 'house-valorous',
+    houseId: 'ccps',
     category: 'Culture & Arts',
     segmentGroup: 'online',
     prizePool: 'Gold Dragon Crest',
@@ -1041,28 +1041,28 @@ export const SORTING_QUESTIONS = [
   {
     question: "When a sudden crisis threatens the festival gates, what weapon do you draw first?",
     options: [
-      { text: "A razor-sharp argument that disarms every challenger.", houseId: "house-veritas" },
-      { text: "A law of physics and an equation that systematically eliminates the threat.", houseId: "house-arcanum" },
-      { text: "A well-turned phrase that stirs the courage of every soul present.", houseId: "house-melodia" },
-      { text: "A sharp eye and a steady lens that captures the truth of the moment.", houseId: "house-valorous" }
+      { text: "A razor-sharp argument that disarms every challenger.", houseId: "ccds" },
+      { text: "A law of physics and an equation that systematically eliminates the threat.", houseId: "ccpac" },
+      { text: "A well-turned phrase that stirs the courage of every soul present.", houseId: "muses" },
+      { text: "A sharp eye and a steady lens that captures the truth of the moment.", houseId: "ccps" }
     ]
   },
   {
     question: "In the Great Library of the Citadel, which ancient scroll calls your attention?",
     options: [
-      { text: "The Art of Persuasion: How Words Toppled Tyrants without Bloodshed.", houseId: "house-veritas" },
-      { text: "Tome of Celestial Motion, Orbits, and Natural Philosophy.", houseId: "house-arcanum" },
-      { text: "The Ballads of the Frozen Sun: Verses That Awaken Empires.", houseId: "house-melodia" },
-      { text: "The Photographer’s Codex: Light, Shadow, and the Decisive Frame.", houseId: "house-valorous" }
+      { text: "The Art of Persuasion: How Words Toppled Tyrants without Bloodshed.", houseId: "ccds" },
+      { text: "Tome of Celestial Motion, Orbits, and Natural Philosophy.", houseId: "ccpac" },
+      { text: "The Ballads of the Frozen Sun: Verses That Awaken Empires.", houseId: "muses" },
+      { text: "The Photographer’s Codex: Light, Shadow, and the Decisive Frame.", houseId: "ccps" }
     ]
   },
   {
     question: "What is your greatest ideal in the college community?",
     options: [
-      { text: "Truth and relentless intellectual discourse.", houseId: "house-veritas" },
-      { text: "Pioneering scientific discovery and curiosity.", houseId: "house-arcanum" },
-      { text: "Literature, expression, and the magic of language.", houseId: "house-melodia" },
-      { text: "Creative vision and the art of seeing differently.", houseId: "house-valorous" }
+      { text: "Truth and relentless intellectual discourse.", houseId: "ccds" },
+      { text: "Pioneering scientific discovery and curiosity.", houseId: "ccpac" },
+      { text: "Literature, expression, and the magic of language.", houseId: "muses" },
+      { text: "Creative vision and the art of seeing differently.", houseId: "ccps" }
     ]
   }
 ];
