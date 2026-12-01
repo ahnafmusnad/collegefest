@@ -3,11 +3,14 @@ import { createRoot } from "react-dom/client";
 import "./index.css";
 import App from "./App";
 import { ContentProvider } from "./content/ContentContext";
+import { ErrorBoundary } from "./components/ErrorBoundary";
 
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <ContentProvider>
-      <App />
-    </ContentProvider>
+    <ErrorBoundary>
+      <ContentProvider>
+        <App />
+      </ContentProvider>
+    </ErrorBoundary>
   </StrictMode>
 );

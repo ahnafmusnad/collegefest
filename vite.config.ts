@@ -3,6 +3,7 @@ import path from "path";
 import { fileURLToPath } from "url";
 import tailwindcss from "@tailwindcss/vite";
 import react from "@vitejs/plugin-react";
+import legacy from "@vitejs/plugin-legacy";
 import { defineConfig, type Plugin } from "vite";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -174,7 +175,18 @@ function generateRouteStaticHtmlPlugin(): Plugin {
 
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), generateRouteStaticHtmlPlugin()],
+  plugins: [
+    react(),
+    tailwindcss(),
+    legacy({
+      targets: ["defaults", "not IE 11"],
+      modernTargets: ["chrome >= 84", "safari >= 14.1", "firefox >= 78", "edge >= 84"],
+    }),
+    generateRouteStaticHtmlPlugin(),
+  ],
+  build: {
+    target: "es2020",
+  },
   base: "/",
   resolve: {
     alias: {
