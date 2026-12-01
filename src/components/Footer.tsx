@@ -4,6 +4,7 @@ import { MapPin, Mail, Globe, Crown, Code2 } from 'lucide-react';
 import { SocialGlyph } from './ui/Glyphs';
 import { useContent } from '../content/ContentContext';
 import DeveloperModal, { DEVELOPER_LINKS } from './DeveloperModal';
+import { openSocialAppOrWeb } from '../utils/appLinks';
 
 
 /* Small round social chip — hover rides the theme tokens (gold-2 /
@@ -15,6 +16,7 @@ const FooterSocial: React.FC<{ href: string; label: string; children: React.Reac
     rel="noreferrer"
     aria-label={label}
     title={label}
+    onClick={(e) => openSocialAppOrWeb(e, href)}
     className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-iron/60 bg-ink-2/70 text-bone-dim transition-all duration-300 hover:-translate-y-0.5 hover:border-gold-2/70 hover:text-gold-2 hover:shadow-[0_0_14px_-4px_rgba(216,222,217,0.55)]"
   >
     {children}
@@ -269,13 +271,13 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectClub }) => {
               type="button"
               onClick={() => setDevModalOpen(true)}
               aria-haspopup="dialog"
-              className="architect-trigger group/dev inline-flex cursor-pointer items-center gap-2.5 px-3.5 py-1.5 text-left"
+              className="architect-trigger group/dev inline-flex cursor-pointer items-center justify-center gap-2.5 px-3.5 py-1.5 text-center"
             >
               <span
                 className="h-1.5 w-1.5 shrink-0 rotate-45 bg-[#5bc9d6] shadow-[0_0_8px_rgba(91,201,214,0.85)] transition-transform duration-300 group-hover/dev:scale-125"
                 aria-hidden="true"
               />
-              <span className="font-cinzel text-[9.5px] uppercase tracking-[0.26em] text-ash transition-colors duration-300 group-hover/dev:text-bone-dim">
+              <span className="font-cinzel text-[9.5px] uppercase tracking-[0.26em] text-ash transition-colors duration-300 group-hover/dev:text-bone-dim text-center">
                 Realm forged by{' '}
                 <span className="font-bold tracking-[0.2em] text-gold-2 transition-colors duration-300 group-hover/dev:text-white">
                   Ahnaf Abrar Musnad

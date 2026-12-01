@@ -5,6 +5,7 @@ import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 import ResponsiveImg from './ui/ResponsiveImg';
 import { SocialGlyph } from './ui/Glyphs';
+import { openSocialAppOrWeb } from '../utils/appLinks';
 
 interface ClubLoreModalProps {
   house: ClubHouse | null;
@@ -163,6 +164,7 @@ export const ClubLoreModal: React.FC<ClubLoreModalProps> = ({
                     href={house.links.facebook}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={(e) => openSocialAppOrWeb(e, house.links.facebook)}
                     className="group inline-flex items-center gap-2 border border-iron/70 bg-ink-2/70 px-3.5 py-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-bone transition-all duration-300 hover:border-[#5bc9d6]/70 hover:text-[#8ce8f2]"
                   >
                     <Landmark className="h-3.5 w-3.5 text-[#5bc9d6] transition-transform duration-300 group-hover:-translate-y-0.5" />
@@ -174,6 +176,7 @@ export const ClubLoreModal: React.FC<ClubLoreModalProps> = ({
                     href={house.links.instagram}
                     target="_blank"
                     rel="noreferrer"
+                    onClick={(e) => openSocialAppOrWeb(e, house.links.instagram)}
                     className="group inline-flex items-center gap-2 border border-iron/70 bg-ink-2/70 px-3.5 py-2 font-cinzel text-[10px] font-bold uppercase tracking-[0.18em] text-bone transition-all duration-300 hover:border-[#5bc9d6]/70 hover:text-[#8ce8f2]"
                   >
                     <SocialGlyph icon="Instagram" className="h-3.5 w-3.5 text-[#5bc9d6] transition-transform duration-300 group-hover:-translate-y-0.5" />
