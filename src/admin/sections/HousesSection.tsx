@@ -333,7 +333,7 @@ const makeNewHouse = (): SiteContent['houses'][number] => ({
   memberCount: 0,
   points: 0,
   trophiesWon: '0',
-  links: { facebook: '', website: '' },
+  links: { facebook: '', instagram: '', website: '' },
 });
 
 const PersonFields: React.FC<{
