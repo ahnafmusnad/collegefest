@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { PageType } from '../types';
-import { MapPin, Mail, Globe, CalendarDays, MapPinned, Ticket, Crown, Clock, Code2 } from 'lucide-react';
+import { MapPin, Mail, Globe, Crown, Code2 } from 'lucide-react';
 import { SocialGlyph } from './ui/Glyphs';
 import { useContent } from '../content/ContentContext';
 import DeveloperModal, { DEVELOPER_LINKS } from './DeveloperModal';
@@ -68,7 +68,6 @@ const FooterHeading: React.FC<{ children: React.ReactNode }> = ({ children }) =>
 export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectClub }) => {
   const { content } = useContent();
   const [devModalOpen, setDevModalOpen] = useState(false);
-  const FEST_METADATA = content.meta;
   const SOCIAL_LINKS = content.socials;
   const FOUR_HOUSES = content.houses;
   return (
@@ -113,38 +112,6 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectClub }) => {
 
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-
-        {/* ---- Royal Proclamation strip: date ♦ venue ♦ passes ---- */}
-        <div className="mb-14 flex flex-col items-center justify-center gap-4 border-y border-iron/40 py-5 text-center sm:flex-row sm:gap-6">
-          <span className="inline-flex items-center gap-2 font-garamond text-sm italic text-bone">
-            <CalendarDays className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-            {FEST_METADATA.dates}
-          </span>
-          <span className="hidden h-1 w-1 rotate-45 bg-gold/70 sm:block" aria-hidden="true" />
-          <span className="inline-flex items-center gap-2 font-garamond text-sm italic text-bone">
-            <MapPinned className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-            {FEST_METADATA.venue}
-          </span>
-          <span className="hidden h-1 w-1 rotate-45 bg-gold/70 sm:block" aria-hidden="true" />
-          {FEST_METADATA.registrationOpen ? (
-            <a
-              href={FEST_METADATA.tickifyLink}
-              target="_blank"
-              rel="noreferrer"
-              className="group/pass inline-flex items-center gap-2 font-garamond text-sm italic text-gold-2 transition-colors duration-300 hover:text-white"
-            >
-              <Ticket className="h-4 w-4 shrink-0 text-gold transition-transform duration-300 group-hover/pass:-rotate-12" aria-hidden="true" />
-              Passes live on Tickify
-              <span className="h-px w-0 bg-gold-2 transition-all duration-300 group-hover/pass:w-6" aria-hidden="true" />
-            </a>
-          ) : (
-            <span className="inline-flex items-center gap-2 font-garamond text-sm italic text-gold-2/90">
-              <Clock className="h-4 w-4 shrink-0 text-gold" aria-hidden="true" />
-              Registration &amp; Portal Opening Soon
-            </span>
-          )}
-        </div>
 
 
         {/* ---- Main Footer Grid ---- */}
