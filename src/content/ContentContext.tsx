@@ -68,7 +68,7 @@ export const useContent = (): ContentContextValue => {
 /** Convenience: just the content document (used all over the site). */
 export const useSiteContent = (): SiteContent => useContext(ContentContext)!.content;
 
-const CACHE_KEY = 'cdcc_content_cache_v1';
+const CACHE_KEY = 'cdcc_content_cache_v2';
 
 const readCache = (): SiteContent | null => {
   try {

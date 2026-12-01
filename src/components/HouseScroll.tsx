@@ -1,6 +1,7 @@
 import { ArrowRight, Globe, Landmark } from "lucide-react";
 import { SocialGlyph } from "./ui/Glyphs";
 import ResponsiveImg from './ui/ResponsiveImg';
+import { openSocialAppOrWeb } from '../utils/appLinks';
 
 interface HouseScrollProps {
   logo: string;
@@ -52,6 +53,7 @@ export default function HouseScroll({
               href={links.facebook}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => openSocialAppOrWeb(e, links.facebook)}
               aria-label={`Visit the ${name} Facebook gate`}
               title="Visit their Facebook gate"
               className="hs-gate"
@@ -64,6 +66,7 @@ export default function HouseScroll({
               href={links.instagram}
               target="_blank"
               rel="noreferrer"
+              onClick={(e) => openSocialAppOrWeb(e, links.instagram)}
               aria-label={`Visit the ${name} Instagram gate`}
               title="Visit their Instagram gate"
               className="hs-gate"

@@ -323,10 +323,22 @@ export function normalizeContent(doc: SiteContent): SiteContent {
     'house-valorous': 'ccps',
   };
 
+  const FACTORY_HOUSES_BY_ID = new Map(FOUR_HOUSES.map((h) => [h.id, h]));
+
   if (Array.isArray(out.houses)) {
     out.houses = out.houses.map((h) => {
       const nextId = HOUSE_ID_MIGRATIONS[h.id] ?? h.id;
-      return { ...h, id: nextId };
+      const factoryHouse = FACTORY_HOUSES_BY_ID.get(nextId);
+      const mergedLinks = {
+        facebook: h.links?.facebook?.trim() || factoryHouse?.links?.facebook || '',
+        instagram: h.links?.instagram?.trim() || factoryHouse?.links?.instagram || '',
+        website: h.links?.website?.trim() || factoryHouse?.links?.website || '',
+      };
+      return {
+        ...h,
+        id: nextId,
+        links: mergedLinks,
+      };
     });
   }
 
