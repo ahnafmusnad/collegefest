@@ -29,6 +29,12 @@ export const InAppBrowserGate: React.FC = () => {
   const copyTimerRef = useRef<number | undefined>(undefined);
 
   useEffect(() => {
+    try {
+      if (sessionStorage.getItem('cdcc_inapp_dismissed') === '1') {
+        return;
+      }
+    } catch {}
+
     const info = detectInAppBrowser();
     if (!info.isInAppBrowser) return;
 
@@ -37,9 +43,6 @@ export const InAppBrowserGate: React.FC = () => {
     setLinks(escapeLinks);
     // Show gate immediately so visitors in broken WebViews don't see glitches
     setVisible(true);
-
-    // Attempt automatic escape once per browser session
-    attemptAutoRedirect(info, escapeLinks);
 
     return () => {
       window.clearTimeout(copyTimerRef.current);
@@ -241,6 +244,20 @@ export const InAppBrowserGate: React.FC = () => {
                 <span>Copy the Scroll&rsquo;s Link</span>
               </>
             )}
+          </button>
+
+          {/* Continue in this browser anyway (for visitors whose in-app browser renders properly) */}
+          <button
+            type="button"
+            className="mt-1 block w-full text-center font-cinzel text-[11px] uppercase tracking-[0.16em] text-ash/80 hover:text-mint transition py-1.5 cursor-pointer underline underline-offset-4"
+            onClick={() => {
+              setVisible(false);
+              try {
+                sessionStorage.setItem('cdcc_inapp_dismissed', '1');
+              } catch {}
+            }}
+          >
+            Continue to website in this browser anyway &rarr;
           </button>
         </div>
 
