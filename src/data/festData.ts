@@ -147,7 +147,7 @@ export const FOUR_HOUSES: ClubHouse[] = [
     points: 1280,
     trophiesWon: '20+',
     /* ✏️ PASTE CCPS' OFFICIAL FACEBOOK PAGE + WEBSITE URLS BELOW */
-    links: { facebook: 'https://www.facebook.com/ccpsofficial', website: 'https://ccps.pages.dev/' }
+    links: { facebook: 'https://www.facebook.com/ccpsofficial', instagram: 'https://www.instagram.com/ccps.bd', website: 'https://ccps.pages.dev/' }
   }
 ];
 

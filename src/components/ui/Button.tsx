@@ -1,4 +1,6 @@
 import { ArrowUpRight } from "lucide-react";
+import React from "react";
+import { openSocialAppOrWeb } from "../../utils/appLinks";
 
 type ButtonProps = {
   children: string;
@@ -8,7 +10,7 @@ type ButtonProps = {
   size?: "md" | "sm";
   href?: string;
   external?: boolean;
-  onClick?: () => void;
+  onClick?: (e: React.MouseEvent<HTMLElement>) => void;
   className?: string;
   type?: "button" | "submit";
   disabled?: boolean;
@@ -55,10 +57,19 @@ export default function Button({
   );
 
   if (href) {
+    const handleAnchorClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+      if (onClick) {
+        onClick(e);
+      }
+      if (!e.defaultPrevented && external) {
+        openSocialAppOrWeb(e, href);
+      }
+    };
+
     return (
       <a
         href={href}
-        onClick={onClick}
+        onClick={handleAnchorClick}
         className={classes}
         {...(external ? { target: "_blank", rel: "noreferrer" } : {})}
       >

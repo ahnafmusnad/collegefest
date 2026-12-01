@@ -108,12 +108,12 @@ const SectionHead: React.FC<{
 
 /* Portrait in the Small Council frame */
 const KeeperCard: React.FC<{ keeper: HouseKeeper; featured?: boolean }> = ({ keeper, featured = false }) => (
-  <figure className="flex flex-col items-center text-center">
+  <figure className="flex flex-col items-center text-center w-full">
     <div
       className={`hh-keeper relative shrink-0 overflow-hidden ${
         featured
-          ? 'h-[300px] w-[200px] md:h-[348px] md:w-[232px]'
-          : 'h-[204px] w-[136px] sm:h-[240px] sm:w-[160px] md:h-[270px] md:w-[180px]'
+          ? 'h-[280px] w-[186px] sm:h-[300px] sm:w-[200px] md:h-[348px] md:w-[232px]'
+          : 'h-[188px] w-[125px] min-[380px]:h-[204px] min-[380px]:w-[136px] sm:h-[240px] sm:w-[160px] md:h-[270px] md:w-[180px]'
       }`}
     >
       <HouseImage
@@ -124,7 +124,7 @@ const KeeperCard: React.FC<{ keeper: HouseKeeper; featured?: boolean }> = ({ kee
         fallback={
           <span
             className={`absolute left-0 right-0 top-[45.2%] flex -translate-y-1/2 items-center justify-center font-cinzel-dec leading-none text-gold-2 drop-shadow-[0_0_22px_rgba(231,227,216,0.22)] ${
-              featured ? 'text-6xl md:text-7xl' : 'text-4xl md:text-5xl'
+              featured ? 'text-5xl sm:text-6xl md:text-7xl' : 'text-3xl min-[380px]:text-4xl md:text-5xl'
             }`}
           >
             {getInitials(keeper.name)}
@@ -132,15 +132,15 @@ const KeeperCard: React.FC<{ keeper: HouseKeeper; featured?: boolean }> = ({ kee
         }
       />
       <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_-10%,rgba(231,227,216,0.08),transparent_60%)]" />
-      <span className="absolute bottom-[16%] left-[14%] right-[14%] border border-gold-2/40 bg-ink/80 px-1.5 py-1.5 font-cinzel text-[7px] uppercase leading-snug tracking-[0.12em] text-bone backdrop-blur-sm sm:text-[8px] md:text-[9px]">
+      <span className="absolute bottom-[16%] left-[10%] right-[10%] border border-gold-2/40 bg-ink/80 px-1 py-1 sm:px-1.5 sm:py-1.5 font-cinzel text-[6.5px] min-[380px]:text-[7px] uppercase leading-snug tracking-[0.1em] text-bone backdrop-blur-sm sm:text-[8px] md:text-[9px]">
         {keeper.title}
       </span>
     </div>
-    <figcaption className={`mt-4 ${featured ? 'max-w-[240px]' : 'max-w-[160px] sm:max-w-[180px] md:max-w-[196px]'}`}>
-      <p className={`font-cinzel font-semibold text-gold-2 ${featured ? 'text-lg md:text-xl' : 'text-[14px] sm:text-[15px]'}`}>
+    <figcaption className={`mt-3 sm:mt-4 ${featured ? 'max-w-[220px] sm:max-w-[240px]' : 'max-w-[135px] min-[380px]:max-w-[150px] sm:max-w-[180px] md:max-w-[196px]'}`}>
+      <p className={`font-cinzel font-semibold text-gold-2 ${featured ? 'text-base sm:text-lg md:text-xl' : 'text-[12.5px] min-[380px]:text-[14px] sm:text-[15px]'}`}>
         {keeper.name}
       </p>
-      <p className="mt-1 font-cinzel text-[9px] uppercase tracking-[0.22em] text-[#5bc9d6] sm:text-[10px]">
+      <p className="mt-1 font-cinzel text-[8px] min-[380px]:text-[9px] uppercase tracking-[0.16em] text-[#5bc9d6] sm:text-[10px] sm:tracking-[0.22em]">
         {keeper.role}
       </p>
     </figcaption>
@@ -549,17 +549,17 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
                   <Button onClick={() => handlePledge(activeHouse)}>{`Pledge to ${activeHouse.houseName}`}</Button>
                 )}
                 {activeHouse.links.website && (
-                  <Button size="sm" href={activeHouse.links.website} external mobileLabel="Website">
+                  <Button size="sm" href={activeHouse.links.website} external>
                     Official Website
                   </Button>
                 )}
                 {activeHouse.links.facebook && (
-                  <Button size="sm" href={activeHouse.links.facebook} external mobileLabel="FB Page">
+                  <Button size="sm" href={activeHouse.links.facebook} external>
                     Facebook Page
                   </Button>
                 )}
                 {activeHouse.links.instagram && (
-                  <Button size="sm" href={activeHouse.links.instagram} external mobileLabel="Insta">
+                  <Button size="sm" href={activeHouse.links.instagram} external>
                     Instagram Page
                   </Button>
                 )}
@@ -641,17 +641,24 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
                   title="Those Who Hold the Banner"
                   sub={`The president and core council who lead ${activeHouse.houseName} through the winter.`}
                 />
-                <div className="mt-12 flex flex-col items-center justify-center gap-12 lg:flex-row lg:items-start lg:justify-center lg:gap-10 xl:gap-14">
+                <div className="mt-12 flex flex-col items-center justify-center gap-10 sm:gap-12 lg:flex-row lg:items-start lg:justify-center lg:gap-10 xl:gap-14">
                   <Reveal direction="zoom" className="shrink-0">
                     <KeeperCard keeper={details.president} featured />
                   </Reveal>
                   {coreMembers.length > 0 && (
-                    <div className="flex flex-wrap items-start justify-center gap-x-5 gap-y-10 sm:gap-x-7 lg:gap-x-6 xl:gap-x-10 lg:pt-10">
-                      {coreMembers.map((k, i) => (
-                        <Reveal key={`${k.role}-${k.name}-${i}`} delay={i * 100} className="shrink-0">
-                          <KeeperCard keeper={k} />
-                        </Reveal>
-                      ))}
+                    <div className="grid w-full grid-cols-2 gap-x-3 gap-y-8 sm:flex sm:w-auto sm:flex-wrap sm:items-start sm:justify-center sm:gap-x-7 sm:gap-y-10 lg:gap-x-6 xl:gap-x-10 lg:pt-10">
+                      {coreMembers.map((k, i) => {
+                        const isLastOdd = i === coreMembers.length - 1 && coreMembers.length % 2 === 1;
+                        return (
+                          <Reveal
+                            key={`${k.role}-${k.name}-${i}`}
+                            delay={i * 100}
+                            className={`flex justify-center ${isLastOdd ? 'col-span-2' : ''} sm:shrink-0`}
+                          >
+                            <KeeperCard keeper={k} />
+                          </Reveal>
+                        );
+                      })}
                     </div>
                   )}
                 </div>
