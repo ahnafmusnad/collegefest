@@ -487,7 +487,7 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
           </div>
 
           {/* zoom controls */}
-          <div className="absolute right-3 top-1/2 z-20 -translate-y-1/2 flex flex-col gap-2">
+          <div className="absolute right-3 top-20 z-20 flex flex-col gap-2 sm:top-1/2 sm:-translate-y-1/2">
             <button type="button" className="map-ctl" onClick={() => zoomAt((plane?.cw ?? 0) / 2, (plane?.ch ?? 0) / 2, 1.35)} aria-label="Zoom in"><Plus className="h-4 w-4" /></button>
             <button type="button" className="map-ctl" onClick={() => zoomAt((plane?.cw ?? 0) / 2, (plane?.ch ?? 0) / 2, 1 / 1.35)} aria-label="Zoom out"><Minus className="h-4 w-4" /></button>
             <button type="button" className="map-ctl" onClick={() => focusOn(selected, 1.6)} aria-label="Recenter on selection"><Crosshair className="h-4 w-4" /></button>
