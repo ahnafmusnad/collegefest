@@ -4747,7 +4747,7 @@ a.btn,
   .hh-lead { font-size: 0.95rem; line-height: 1.55; }
   .hh-body { font-size: 13.5px; line-height: 1.7; }
   .hh-kicker { font-size: 9px; letter-spacing: 0.24em; gap: 0.4rem; }
-  .hh-stone { padding: 0.7rem 0.5rem; }
+  .hh-stone { padding: 0.65rem 0.35rem; }
   .hh-laurel { padding: 0.85rem 0.9rem; gap: 0.7rem; }
   .hh-laurel p { font-size: 13px; }
   .hh-trial { padding: 0.7rem 0.8rem; gap: 0.6rem; }
