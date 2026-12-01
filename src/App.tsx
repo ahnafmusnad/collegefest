@@ -13,6 +13,7 @@ import { ClubLoreModal } from './components/ClubLoreModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { AncientScriptureBackground } from './components/AncientScriptureBackground';
 import { InAppBrowserGate } from './components/InAppBrowserGate';
+import { detectInAppBrowser } from './utils/browserGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { applyPageSeo } from './utils/seo';
 // Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle
@@ -72,7 +73,13 @@ export function App() {
 
   const [currentPage, setCurrentPage] = useState<PageType>(initialPage);
   const [targetPage, setTargetPage] = useState<PageType>(initialPage);
-  const [isLoading, setIsLoading] = useState<boolean>(true); // Initial winter loading
+  // Skip the heavy 3-second loader if opened in an in-app browser so the Gate card appears instantly
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && detectInAppBrowser().isInAppBrowser) {
+      return false;
+    }
+    return true;
+  });
   const [snowMode, setSnowMode] = useState<'gentle' | 'blizzard' | 'off'>(() => content.theme.defaultSnow);
   // Golden Lamp theme — false = winter (teal/silver), true = gold
   const [goldTheme, setGoldTheme] = useState<boolean>(false);

@@ -4,6 +4,64 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
+    <!-- In-App Browser Auto-Escape (Instagram, Facebook, etc.) -->
+    <script>
+      (function () {
+        try {
+          var ua = navigator.userAgent || '';
+          var isAndroid = /android/i.test(ua);
+          var isIos =
+            /iphone|ipad|ipod/i.test(ua) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          if (!isAndroid && !isIos) return;
+
+          var isInsta = /Instagram/i.test(ua);
+          var isFB = /\b(?:FBAN|FBAV|FB_IAB|FB4A|FBIOS|Facebook|IABMV)\b/i.test(ua);
+          var isOtherInApp = /TikTok|Bytedance|musical_ly|trill|WhatsApp|WAiOS|WA4A|Twitter|LinkedInApp|Snapchat|MicroMessenger|WeChat/i.test(ua);
+          var isAndroidWv = isAndroid && (/;\s?wv\)/i.test(ua) || /Version\/[\d.]+/i.test(ua));
+          var isIosWv = isIos && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua);
+
+          if (isInsta || isFB || isOtherInApp || isAndroidWv || isIosWv) {
+            var sessionKey = 'cdcc_inapp_redirect_attempted';
+            var attempted = false;
+            try {
+              attempted = sessionStorage.getItem(sessionKey) === '1';
+            } catch (e) {}
+
+            if (!attempted) {
+              try {
+                sessionStorage.setItem(sessionKey, '1');
+              } catch (e) {}
+
+              var pageUrl = window.location.href;
+              var host = window.location.host;
+              var pathname = window.location.pathname || '/';
+              var search = window.location.search || '';
+              var cleanTarget = host + pathname + search;
+              var encodedUrl = encodeURIComponent(pageUrl);
+              var scheme = window.location.protocol.replace(':', '') || 'https';
+
+              if (isAndroid) {
+                // Launch Chrome Intent on Android with fallback URL
+                var intentUrl =
+                  'intent://' +
+                  cleanTarget +
+                  '#Intent;scheme=' +
+                  scheme +
+                  ';package=com.android.chrome;S.browser_fallback_url=' +
+                  encodedUrl +
+                  ';end';
+                window.location.href = intentUrl;
+              } else if (isIos && isInsta) {
+                // Launch native external browser on iOS Instagram
+                window.location.href = 'instagram://extbrowser/?url=' + encodedUrl;
+              }
+            }
+          }
+        } catch (e) {}
+      })();
+    </script>
+
     <!-- Primary SEO Meta Tags -->
     <title>Carnaval da Chittagong College 2026 | National Winter Fest | CDCC</title>
     <meta name="title" content="Carnaval da Chittagong College 2026 | National Winter Fest | CDCC" />
