@@ -481,7 +481,7 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
 
 
               <div className="relative z-10 grid items-center gap-8 md:grid-cols-[auto_1fr] md:gap-10">
-                <div className="hh-medallion hh-medallion--lg">
+                <div className="hh-medallion hh-medallion--lg mx-auto md:mx-0 justify-self-center md:justify-self-start">
                   <ResponsiveImg
                     src={activeHouse.logo}
                     alt={`${activeHouse.shortName} logo`}
@@ -522,12 +522,16 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
 
 
 
-              <div className="relative z-10 mt-8 grid grid-cols-1 gap-3 sm:grid-cols-3 sm:gap-4">
+              <div className="relative z-10 mt-8 grid grid-cols-3 gap-2 sm:gap-4">
                 {vitals.map((v) => (
                   <div key={v.label} className="hh-stone">
-                    <v.icon className="mx-auto h-4 w-4 text-[#5bc9d6]" />
-                    <div className="mt-2 font-cinzel text-[10px] uppercase tracking-[0.22em] text-ash">{v.label}</div>
-                    <div className="mt-1 font-cinzel text-[15px] font-bold leading-tight text-[#e7e3d8] sm:text-lg">{v.value}</div>
+                    <v.icon className="mx-auto h-3.5 w-3.5 text-[#5bc9d6] sm:h-4 sm:w-4" />
+                    <div className="mt-1.5 font-cinzel text-[8px] uppercase tracking-[0.1em] text-ash sm:mt-2 sm:text-[10px] sm:tracking-[0.22em] min-[360px]:text-[8.5px]">
+                      {v.label}
+                    </div>
+                    <div className="mt-1 font-cinzel text-[12px] font-bold leading-tight text-[#e7e3d8] min-[360px]:text-[13px] sm:text-lg">
+                      {v.value}
+                    </div>
                   </div>
                 ))}
               </div>
@@ -535,7 +539,7 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
 
 
 
-              <div className="relative z-10 mt-9 flex flex-wrap items-center justify-center gap-4 md:justify-start">
+              <div className="relative z-10 mt-9 flex flex-wrap items-center justify-center gap-3 sm:gap-4 md:justify-start">
                 {isActivePledged ? (
                   <span className="inline-flex items-center gap-2 border border-[#5bc9d6]/50 bg-[#17686e]/20 px-4 py-2.5 font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#8ce8f2]">
                     <Check className="h-4 w-4" />
@@ -545,17 +549,17 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
                   <Button onClick={() => handlePledge(activeHouse)}>{`Pledge to ${activeHouse.houseName}`}</Button>
                 )}
                 {activeHouse.links.website && (
-                  <Button variant="secondary" size="sm" href={activeHouse.links.website} external>
+                  <Button size="sm" href={activeHouse.links.website} external mobileLabel="Website">
                     Official Website
                   </Button>
                 )}
                 {activeHouse.links.facebook && (
-                  <Button variant="secondary" size="sm" href={activeHouse.links.facebook} external>
+                  <Button size="sm" href={activeHouse.links.facebook} external mobileLabel="FB Page">
                     Facebook Page
                   </Button>
                 )}
                 {activeHouse.links.instagram && (
-                  <Button variant="secondary" size="sm" href={activeHouse.links.instagram} external>
+                  <Button size="sm" href={activeHouse.links.instagram} external mobileLabel="Insta">
                     Instagram Page
                   </Button>
                 )}
