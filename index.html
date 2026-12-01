@@ -341,7 +341,7 @@
   </head>
   <body>
     <div id="root">
-      <div id="browser-support-shell" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:1.5rem;box-sizing:border-box;background:#020a0b;background-image:radial-gradient(ellipse at 50% 30%, rgba(23,104,110,0.25) 0%, #020a0b 75%);">
+      <div id="browser-support-shell" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:1.5rem;box-sizing:border-box;background:#020a0b;background-image:radial-gradient(ellipse at 50% 30%, rgba(23,104,110,0.25) 0%, #020a0b 75%);">
         <div style="max-width:440px;width:100%;background:#061a1c;border:1px solid #1a4a4e;border-radius:12px;padding:2.2rem 1.6rem;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.9);color:#e2e8e7;box-sizing:border-box;">
           <img src="/images/college-crest.webp" alt="Chittagong College Crest" width="70" height="70" style="margin:0 auto 1.1rem;display:block;filter:drop-shadow(0 0 16px rgba(91,201,214,0.45));" />
           <div style="font-size:10px;font-weight:700;letter-spacing:0.32em;text-transform:uppercase;color:#5bc9d6;margin-bottom:0.4rem;">
@@ -492,10 +492,10 @@
             dismissed = sessionStorage.getItem('cdcc_inapp_dismissed') === '1';
           } catch (e) {}
 
-          if (!isInApp || dismissed) {
-            if (head) head.textContent = 'Entering The Citadel...';
-            if (msg) msg.textContent = 'Unfolding festival chronicles and tournament arenas...';
-            if (actBtns) actBtns.style.display = 'none';
+          // Only show the support shell if actually inside an in-app browser and not dismissed
+          // Normal browsers will remain clean and only show the official loading screen
+          if (isInApp && !dismissed) {
+            if (shell) shell.style.display = 'flex';
           }
 
           // Error safeguard: if an un-updated browser throws an unhandled JS error, show the action buttons
