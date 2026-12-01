@@ -55,10 +55,42 @@ const segmentGroupFromHash = (): SegmentGroupKey | null => {
   return null;
 };
 
+const CANONICAL_HOUSE_MAP: Record<string, string> = {
+  // CCPAC
+  ccpac: 'ccpac',
+  'house-arcanum': 'ccpac',
+  arcanum: 'ccpac',
+  physics: 'ccpac',
+  'physics-astronomy': 'ccpac',
+
+  // The Muses
+  muses: 'muses',
+  'the-muses': 'muses',
+  ccellc: 'muses',
+  'house-melodia': 'muses',
+  melodia: 'muses',
+
+  // CCDS
+  ccds: 'ccds',
+  'house-veritas': 'ccds',
+  veritas: 'ccds',
+  debate: 'ccds',
+  'debating-society': 'ccds',
+
+  // CCPS
+  ccps: 'ccps',
+  'house-valorous': 'ccps',
+  valorous: 'ccps',
+  photography: 'ccps',
+  'photographic-society': 'ccps',
+};
+
 const houseIdFromHash = (validIds: string[]): string | null => {
-  const hash = window.location.hash.replace(/^#/, '');
+  const hash = window.location.hash.replace(/^#/, '').toLowerCase().trim();
   if (!hash) return null;
-  return validIds.find((id) => id.toLowerCase() === hash.toLowerCase()) ?? null;
+  const mapped = CANONICAL_HOUSE_MAP[hash];
+  if (mapped && validIds.includes(mapped)) return mapped;
+  return validIds.find((id) => id.toLowerCase() === hash) ?? null;
 };
 
 const initialPage = pageFromLocation();
@@ -113,7 +145,8 @@ export function App() {
 
   // Navigate straight to the Clubs page and open/scroll to a specific club's chronicle
   const handleOpenClubChronicle = useCallback((houseId: string) => {
-    const url = `${pageToPath('clubs')}#${houseId}`;
+    const canonicalId = CANONICAL_HOUSE_MAP[houseId.toLowerCase()] ?? houseId;
+    const url = `${pageToPath('clubs')}#${canonicalId}`;
     setFocusSegmentGroup(null);
     if (currentPage === 'clubs') {
       window.history.replaceState(null, '', url);
@@ -122,7 +155,7 @@ export function App() {
     }
     setTargetPage('clubs');
     setCurrentPage('clubs');
-    setFocusHouse({ id: houseId, token: Date.now() });
+    setFocusHouse({ id: canonicalId, token: Date.now() });
   }, [currentPage]);
   // House archive modal state. IMPORTANT: the modal itself is rendered at
   // the App ROOT (below, next to the Sorting Quiz) — never inside <Home> —
@@ -135,13 +168,14 @@ export function App() {
     try {
       const savedHouseId = localStorage.getItem('cdcc_pledged_house');
       if (savedHouseId) {
-        const found = FOUR_HOUSES.find(h => h.id === savedHouseId);
+        const canonicalId = CANONICAL_HOUSE_MAP[savedHouseId.toLowerCase()] ?? savedHouseId;
+        const found = FOUR_HOUSES.find(h => h.id === canonicalId);
         if (found) setUserPledgedHouse(found);
       }
     } catch {
       // localStorage policy
     }
-  }, []);
+  }, [FOUR_HOUSES]);
 
   // Restore the saved theme from localStorage on first load
   useEffect(() => {

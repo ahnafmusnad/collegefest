@@ -27,10 +27,10 @@ export const SortingQuizModal: React.FC<SortingQuizModalProps> = ({
   const FOUR_HOUSES = content.houses;
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [houseTallies, setHouseTallies] = useState<Record<string, number>>({
-    'house-veritas': 0,
-    'house-arcanum': 0,
-    'house-melodia': 0,
-    'house-valorous': 0
+    ccds: 0,
+    ccpac: 0,
+    muses: 0,
+    ccps: 0
   });
   const [sortedHouse, setSortedHouse] = useState<ClubHouse | null>(null);
 
@@ -71,7 +71,7 @@ export const SortingQuizModal: React.FC<SortingQuizModalProps> = ({
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
       // Determine winner
-      let highestHouseId = 'house-veritas';
+      let highestHouseId = 'ccds';
       let maxScore = -1;
       for (const [hId, score] of Object.entries(updated)) {
         if (score > maxScore) {
@@ -97,10 +97,10 @@ export const SortingQuizModal: React.FC<SortingQuizModalProps> = ({
   const handleReset = () => {
     setCurrentQuestionIndex(0);
     setHouseTallies({
-      'house-veritas': 0,
-      'house-arcanum': 0,
-      'house-melodia': 0,
-      'house-valorous': 0
+      ccds: 0,
+      ccpac: 0,
+      muses: 0,
+      ccps: 0
     });
     setSortedHouse(null);
   };

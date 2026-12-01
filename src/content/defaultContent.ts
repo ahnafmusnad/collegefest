@@ -315,6 +315,36 @@ const syncSegmentCountInText = (text: string, count: number): string => {
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
+
+  const HOUSE_ID_MIGRATIONS: Record<string, string> = {
+    'house-arcanum': 'ccpac',
+    'house-melodia': 'muses',
+    'house-veritas': 'ccds',
+    'house-valorous': 'ccps',
+  };
+
+  if (Array.isArray(out.houses)) {
+    out.houses = out.houses.map((h) => {
+      const nextId = HOUSE_ID_MIGRATIONS[h.id] ?? h.id;
+      return { ...h, id: nextId };
+    });
+  }
+
+  if (Array.isArray(out.segments)) {
+    out.segments = out.segments.map((s) => {
+      const nextHouseId = HOUSE_ID_MIGRATIONS[s.houseId] ?? s.houseId;
+      return { ...s, houseId: nextHouseId };
+    });
+  }
+
+  if (out.houseDetails) {
+    Object.entries(HOUSE_ID_MIGRATIONS).forEach(([oldId, newId]) => {
+      if (out.houseDetails[oldId] && !out.houseDetails[newId]) {
+        out.houseDetails[newId] = out.houseDetails[oldId];
+      }
+    });
+  }
+
   const needsSegmentRewrite = out.segments.some((s) => RETIRED_SEGMENT_IDS.has(s.id));
 
   out.segments = out.segments

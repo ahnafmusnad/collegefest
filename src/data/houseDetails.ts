@@ -55,7 +55,7 @@ export interface HouseDetails {
 
 export const HOUSE_DETAILS: Record<string, HouseDetails> = {
   /* ─────────────── HOUSE STARK · CCPAC ─────────────── */
-  'house-arcanum': {
+  ccpac: {
     code: 'CCPAC',
     epithet: 'Keepers of the Cold Stars',
     membersLabel: '250+',
@@ -98,7 +98,7 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
 
 
   /* ─────────────── HOUSE TARGARYEN · THE MUSES ─────────────── */
-  'house-melodia': {
+  muses: {
     code: 'CCELLC',
     epithet: 'Keepers of the Dragon\'s Word',
     membersLabel: '200+',
@@ -141,7 +141,7 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
 
 
   /* ─────────────── HOUSE LANNISTER · CCDS ─────────────── */
-  'house-veritas': {
+  ccds: {
     code: 'CCDS',
     epithet: 'The Silver Tongues of Casterly Rock',
     foundingPurpose:
@@ -183,7 +183,7 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
 
 
   /* ─────────────── HOUSE BARATHEON · CCPS ─────────────── */
-  'house-valorous': {
+  ccps: {
     code: 'CCPS',
     epithet: 'The Storm Behind the Lens',
     foundingPurpose:
@@ -222,3 +222,11 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
     ]
   }
 };
+
+// Aliases for backward compatibility and various slug inputs
+HOUSE_DETAILS['the-muses'] = HOUSE_DETAILS.muses;
+HOUSE_DETAILS['ccellc'] = HOUSE_DETAILS.muses;
+HOUSE_DETAILS['house-arcanum'] = HOUSE_DETAILS.ccpac;
+HOUSE_DETAILS['house-melodia'] = HOUSE_DETAILS.muses;
+HOUSE_DETAILS['house-veritas'] = HOUSE_DETAILS.ccds;
+HOUSE_DETAILS['house-valorous'] = HOUSE_DETAILS.ccps;
