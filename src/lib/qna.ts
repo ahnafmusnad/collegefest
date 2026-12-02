@@ -472,6 +472,71 @@ export async function publishAnswer(id: string, input: AnswerInput): Promise<Qna
   }
 }
 
+export interface NotifyOutcome {
+  sent: boolean;
+  reason?:
+    | 'not-answered'
+    | 'no-email'
+    | 'already-sent'
+    | 'not-configured'
+    | 'opted-out'
+    | 'not-found'
+    | 'error';
+  message?: string;
+}
+
+/**
+ * Ask the qna-notify Edge Function to email the asker that their answer is
+ * published. Optional: if the function/secrets are not deployed the admin
+ * console simply falls back to the manual “Email answer” button.
+ */
+export async function notifyAsker(
+  questionId: string,
+  opts?: { resend?: boolean }
+): Promise<QnaResult<NotifyOutcome>> {
+  if (!isSupabaseConfigured || !supabase) {
+    return {
+      ok: false,
+      error: 'Automatic email needs Supabase. In preview mode use “Email answer” to reply manually.',
+      preview: true,
+    };
+  }
+  try {
+    const { data, error } = await supabase.functions.invoke('qna-notify', {
+      body: { questionId, resend: Boolean(opts?.resend) },
+    });
+    if (error) {
+      const context = (error as { context?: Response }).context;
+      if (context?.status === 404) {
+        return {
+          ok: false,
+          error:
+            'Automatic email is not set up yet. Deploy the qna-notify function (see ADMIN_GUIDE) or use “Email answer”.',
+        };
+      }
+      if (context && typeof context.json === 'function') {
+        try {
+          const body = (await context.json()) as { message?: string; error?: string };
+          if (body?.message || body?.error) {
+            return { ok: false, error: String(body.message ?? body.error) };
+          }
+        } catch {
+          /* fall through to the generic message */
+        }
+      }
+      throw error;
+    }
+    if (data?.error) return { ok: false, error: String(data.error) };
+    return { ok: true, data: data as NotifyOutcome };
+  } catch (err) {
+    console.error('[cdcc] Could not send the Q&A notification email:', err);
+    return {
+      ok: false,
+      error: 'Could not reach the email service. Use “Email answer” to reply manually.',
+    };
+  }
+}
+
 export async function setQuestionStatus(id: string, status: QnaStatus): Promise<QnaResult<null>> {
   if (!isSupabaseConfigured || !supabase) {
     patchLocal(id, (q) => ({ ...q, status }));

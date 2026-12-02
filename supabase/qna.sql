@@ -100,8 +100,13 @@ create table if not exists public.qna_contacts (
   created_at         timestamptz not null default now(),
   email              text,
   notify_when_answered boolean not null default true,
+  -- set by the qna-notify Edge Function after a "your question was answered" email goes out
+  notified_at        timestamptz,
   constraint qna_email_length check (email is null or char_length(btrim(email)) <= 200)
 );
+
+-- Running qna.sql again upgrades projects created before automatic emails existed.
+alter table public.qna_contacts add column if not exists notified_at timestamptz;
 
 alter table public.qna_contacts enable row level security;
 
@@ -110,7 +115,7 @@ drop policy if exists "Visitors can leave contact details" on public.qna_contact
 create policy "Visitors can leave contact details"
   on public.qna_contacts for insert
   to anon
-  with check (true);
+  with check (notified_at is null);
 
 -- Only the committee can read / update / remove contact details.
 drop policy if exists "Committee can read contact details" on public.qna_contacts;
