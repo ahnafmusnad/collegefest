@@ -17,6 +17,7 @@ import { InAppBrowserGate } from './components/InAppBrowserGate';
 import { detectInAppBrowser } from './utils/browserGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { applyPageSeo } from './utils/seo';
+import { Analytics } from '@vercel/analytics/react';
 // Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle
 import { Home } from './pages/Home';
 const AdminApp = lazy(() => import('./admin/AdminApp'));
@@ -515,7 +516,8 @@ export function App() {
           (Chrome / Firefox / device default), or offers a copy-link. */}
       <InAppBrowserGate />
 
-
+      {/* Vercel Web Analytics */}
+      <Analytics />
     </div>
   );
 }
