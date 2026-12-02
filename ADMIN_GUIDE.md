@@ -88,7 +88,32 @@ The public page lives at **`/qna`** and is linked from the navbar, the menu, the
 #### How does a visitor know their question was answered?
 1. **The Q&A board itself.** Every published answer is listed at `/qna` (newest first, pinned on top). The visitor can refresh that page any time, or use search/filters.
 2. **“Your Ravens” tracker.** After asking, the question is saved in *that browser* and shown in a **Your Ravens** panel on `/qna`, with a reference code and status: *Waiting for an answer* → *Answered*, plus a “Read the Council’s answer” jump-link. No account needed. Clearing browser data or switching device loses this local tracker.
-3. **Direct email (optional).** If the visitor left an email, open the answered card in the admin inbox and press **Email answer** — it opens your mail app with the question, the official answer and the board link prefilled. Automatic “your question was answered” emails are **not** sent by the site today; that needs an email service connected later.
+3. **Direct email (optional).** If the visitor left an email, open the answered card in the admin inbox and either press **Notify asker** (automatic email — needs the one-time setup below) or **Email answer** (opens your mail app with the question, official answer and board link prefilled).
+
+#### Optional: automatic “your question was answered” emails
+
+Out of the box the email is only stored for the committee — nothing is sent automatically. To turn on automatic emails:
+
+1. **Re-run [`supabase/qna.sql`](supabase/qna.sql)** — it adds the `notified_at` column used to avoid duplicate sends.
+2. Create a free account at [resend.com](https://resend.com), add and verify the **`carnavaldacc.site`** domain (DNS records), then create an **API key**.
+3. Install the [Supabase CLI](https://supabase.com/docs/guides/cli), then from this repository:
+   ```bash
+   supabase login
+   supabase link --project-ref YOUR_PROJECT_REF
+   supabase functions deploy qna-notify
+   supabase secrets set \
+     RESEND_API_KEY=re_your_key \
+     QNA_FROM_EMAIL="Carnaval Q&A <qna@carnavaldacc.site>" \
+     QNA_REPLY_TO="carnavaldactgclg@gmail.com" \
+     QNA_SITE_URL="https://carnavaldacc.site"
+   ```
+4. Ask a test question on `/qna` with your own email, answer it from **Q&A Inbox**, and check your inbox. The card should show **Notify asker** for automatic sends and **Email answer** as the manual fallback.
+
+Notes:
+- Only **`RESEND_API_KEY`** is strictly required at send time; `QNA_FROM_EMAIL` must be an address on the verified domain (Resend rejects unverified senders).
+- Without these secrets the site keeps working: publishing an answer just reports that automatic email isn’t configured.
+- `notified_at` stops the same answer being emailed twice. The **Notify asker** button will say the asker was already emailed; use **Email answer** if you need to reply again.
+- Resend’s free tier (100 emails/day) is plenty for a festival. Any other provider can be used by editing `supabase/functions/qna-notify/index.ts`.
 
 ### Good to know
 - **Multiple editors at once:** if someone else publishes while you're editing, your unsaved draft is never overwritten — but when in doubt, save first, then hard-refresh (`Ctrl+F5`).
@@ -115,6 +140,7 @@ The public page lives at **`/qna`** and is linked from the navbar, the menu, the
 | “row-level security policy violated” on save | You’re signed out or the policies weren't installed — re-run `supabase/schema.sql`, sign in again. |
 | Uploaded image doesn’t appear | Bucket missing/not public — re-run the storage part of `schema.sql`. |
 | Q&A page says “board is not set up yet” | The Q&A tables are missing — run [`supabase/qna.sql`](supabase/qna.sql) in the Supabase SQL Editor. |
-| Askers say they can’t find their answer | Answers are public at `/qna`; the **Your Ravens** tracker only works in the browser that asked. If they left an email, use **Email answer** in the admin inbox. |
+| Askers say they can’t find their answer | Answers are public at `/qna`; the **Your Ravens** tracker only works in the browser that asked. If they left an email, use **Notify asker** / **Email answer** in the admin inbox. |
+| “Automatic email is not set up yet” | Enable the optional `qna-notify` function — see **Q&A → Optional: automatic answered emails**. Until then, **Email answer** works. |
 | Site still shows old text | Hard-refresh; check the Publish toast said “Published”; check Supabase table `site_content` has row `published`. |
 | Accidentally deleted everything | PublishSection → Restore from your latest backup `.json`. |

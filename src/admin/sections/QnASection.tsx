@@ -21,6 +21,7 @@ import {
   deleteQuestion,
   fetchAllQna,
   formatQnaDate,
+  notifyAsker,
   publishAnswer,
   setPinned,
   setQuestionStatus,
@@ -137,8 +138,8 @@ export default function QnASection({ draft, patch }: SectionProps) {
       answeredByName: signature,
       pin: item.is_pinned,
     });
-    setBusyId(null);
     if (!result.ok) {
+      setBusyId(null);
       setError(result.error ?? 'Could not publish the answer.');
       return;
     }
@@ -147,9 +148,57 @@ export default function QnASection({ draft, patch }: SectionProps) {
       delete next[item.id];
       return next;
     });
-    flash(item.status === 'answered' ? 'Answer updated — the board is live.' : 'Answer published to the Q&A board.');
+
+    // If the visitor left an email, try the optional automatic notification.
+    let emailNote = '';
+    if (item.asker_email) {
+      const notified = await notifyAsker(item.id);
+      if (notified.ok && notified.data?.sent) {
+        emailNote = ' The asker has been emailed.';
+      } else if (notified.ok && notified.data?.reason === 'already-sent') {
+        emailNote = ' The asker was already emailed about this answer.';
+      } else if (notified.ok && notified.data?.reason === 'not-configured') {
+        emailNote = ' Automatic email is not configured — use “Email answer” to notify them.';
+      } else {
+        emailNote = ' Email was not sent — use “Email answer” to reply manually.';
+      }
+    }
+
+    setBusyId(null);
+    flash(
+      (item.status === 'answered'
+        ? 'Answer updated — the board is live.'
+        : 'Answer published to the Q&A board.') + emailNote
+    );
     await refresh();
     if (item.status !== 'answered') setTab('answered');
+  };
+
+  const handleNotify = async (item: AdminQnaItem) => {
+    setBusyId(item.id);
+    setError(null);
+    const result = await notifyAsker(item.id);
+    setBusyId(null);
+    if (!result.ok) {
+      setError(result.error ?? 'Could not send the email.');
+      return;
+    }
+    const outcome = result.data;
+    if (outcome?.sent) {
+      flash('Email sent to the asker.');
+    } else if (outcome?.reason === 'already-sent') {
+      flash('That asker was already emailed about this answer. Use “Email answer” to reply again manually.');
+    } else if (outcome?.reason === 'not-configured') {
+      setError(
+        'Automatic email is not set up yet. See ADMIN_GUIDE → “Automatic answered emails”, or use “Email answer”.'
+      );
+    } else if (outcome?.reason === 'no-email') {
+      setError('This visitor did not leave an email address.');
+    } else if (outcome?.reason === 'not-answered') {
+      setError('Publish the answer first, then notify the asker.');
+    } else {
+      flash('No email was sent.');
+    }
   };
 
   const handleStatus = async (item: AdminQnaItem, status: 'pending' | 'answered' | 'hidden') => {
@@ -267,7 +316,9 @@ export default function QnASection({ draft, patch }: SectionProps) {
             </p>
             <p className="mt-1.5 text-[11px] leading-snug text-ash">
               Visitors never sign up. Their question becomes public once you answer it; if they left an
-              email, use <strong className="text-bone-dim">Email answer</strong> on the card to tell them directly.
+              email, <strong className="text-bone-dim">Notify asker</strong> emails them automatically once the
+              optional <code>qna-notify</code> function is deployed — otherwise use{' '}
+              <strong className="text-bone-dim">Email answer</strong> for a manual reply.
             </p>
           </div>
           <button
@@ -436,6 +487,19 @@ export default function QnASection({ draft, patch }: SectionProps) {
                       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                       {item.status === 'answered' ? 'Update answer' : 'Answer & publish'}
                     </button>
+
+                    {item.status === 'answered' && item.asker_email && (
+                      <button
+                        type="button"
+                        disabled={busy}
+                        onClick={() => void handleNotify(item)}
+                        className="inline-flex items-center gap-2 rounded-lg border border-crimson-2/60 bg-crimson/30 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-2 transition-colors hover:bg-crimson/50 disabled:opacity-50"
+                        title="Email the asker automatically"
+                      >
+                        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
+                        Notify asker
+                      </button>
+                    )}
 
                     {item.status === 'answered' && item.asker_email && item.answer && (
                       <a
