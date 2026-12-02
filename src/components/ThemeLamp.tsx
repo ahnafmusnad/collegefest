@@ -14,16 +14,16 @@ const PULL_MAX = 78;     // the cord never stretches beyond this
 
 
 /* The Golden Lamp — a pull-cord lantern fixed to the right edge of
-   the realm. Drag the cord down like an old library lamp: past the
-   trigger point it clicks, the flame ignites, and the whole site is
-   re-forged in Lannister gold. A plain tap also works. */
+   the realm. Drag the cord in any direction like an old library lamp:
+   past the trigger point it clicks, the flame ignites, and the whole
+   site is re-forged in Lannister gold. A plain tap also works. */
 export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
-  const [pull, setPull] = useState(0);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
   const [snapping, setSnapping] = useState(false);
   const [flash, setFlash] = useState(false);
   const dragging = useRef(false);
   const fired = useRef(false);
-  const startY = useRef(0);
+  const start = useRef({ x: 0, y: 0 });
   const firstRender = useRef(true);
 
 
@@ -43,7 +43,7 @@ export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
   const handlePointerDown = (e: React.PointerEvent<HTMLButtonElement>) => {
     dragging.current = true;
     fired.current = false;
-    startY.current = e.clientY - pull;
+    start.current = { x: e.clientX - offset.x, y: e.clientY - offset.y };
     setSnapping(false);
     e.currentTarget.setPointerCapture(e.pointerId);
   };
@@ -51,9 +51,20 @@ export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
 
   const handlePointerMove = (e: React.PointerEvent<HTMLButtonElement>) => {
     if (!dragging.current) return;
-    const next = Math.max(0, Math.min(PULL_MAX, e.clientY - startY.current));
-    setPull(next);
-    if (!fired.current && next >= PULL_TRIGGER) {
+    let x = e.clientX - start.current.x;
+    let y = Math.max(0, e.clientY - start.current.y);
+
+    // Keep the pull inside a tidy radius so the lamp never escapes
+    // the right edge of the page.
+    const distance = Math.hypot(x, y);
+    if (distance > PULL_MAX) {
+      const scale = PULL_MAX / distance;
+      x *= scale;
+      y *= scale;
+    }
+
+    setOffset({ x, y });
+    if (!fired.current && Math.hypot(x, y) >= PULL_TRIGGER) {
       fired.current = true;
       onToggle();
       if (typeof navigator !== 'undefined' && 'vibrate' in navigator) {
@@ -67,7 +78,7 @@ export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
     if (!dragging.current) return;
     dragging.current = false;
     setSnapping(true); // springy release back to resting length
-    setPull(0);
+    setOffset({ x: 0, y: 0 });
   };
 
 
@@ -77,6 +88,11 @@ export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
     if (!fired.current) onToggle();
   };
 
+
+  // The knob hangs at the end of a straight cord that can swing to
+  // either side (the anchor is the hook at the ceiling).
+  const ropeLength = Math.hypot(offset.x, ROPE_BASE + offset.y);
+  const ropeAngle = (Math.atan2(offset.x, ROPE_BASE + offset.y) * 180) / Math.PI;
 
   return (
     <>
@@ -92,13 +108,15 @@ export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
         <div className="lamp-hook" aria-hidden="true" />
         <div
           className={`lamp-cord ${snapping ? 'lamp-cord--snap' : ''} ${goldOn ? 'lamp-cord--lit' : ''}`}
-          style={{ height: `${ROPE_BASE + pull}px` }}
+          style={{ height: `${ropeLength}px`, transform: `rotate(${ropeAngle}deg)` }}
           aria-hidden="true"
         />
         <button
           type="button"
           className={`lamp-pull ${snapping ? 'lamp-pull--snap' : ''} ${goldOn ? 'lamp-pull--lit' : ''}`}
-          style={{ transform: `translateY(${pull}px)` }}
+          style={{
+            transform: `translate(${offset.x}px, ${ROPE_BASE + offset.y}px) translateX(-50%)`,
+          }}
           onPointerDown={handlePointerDown}
           onPointerMove={handlePointerMove}
           onPointerUp={endDrag}

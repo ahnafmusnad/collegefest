@@ -1799,9 +1799,8 @@
   top: 0;
   right: 6px;
   z-index: 45; /* above the navbar (z-40), below modals */
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+  width: 14px;
+  height: 8px;
   pointer-events: none;
 }
 @media (min-width: 768px) {
@@ -1820,9 +1819,14 @@
 }
 
 
-/* the braided cord */
+/* the braided cord — hangs from the hook and swings with the pull */
 .lamp-cord {
+  position: absolute;
+  top: 8px;
+  left: 50%;
   width: 2px;
+  margin-left: -1px;
+  transform-origin: 50% 0%;
   background: repeating-linear-gradient(180deg, #8a8f8f 0 4px, #5a6262 4px 8px);
   box-shadow: 0 0 4px rgba(0, 0, 0, 0.6);
 }
@@ -1830,19 +1834,25 @@
   background: repeating-linear-gradient(180deg, #a8871f 0 4px, #6e5413 4px 8px);
 }
 .lamp-cord--snap {
-  transition: height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition:
+    height 0.55s cubic-bezier(0.34, 1.56, 0.64, 1),
+    transform 0.55s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 
 /* the pull handle — a tiny lantern */
 .lamp-pull {
+  position: absolute;
+  top: 8px;
+  left: 50%;
   pointer-events: auto;
-  margin-top: -1px;
   padding: 0;
   background: none;
   border: 0;
   cursor: grab;
   touch-action: none;
+  user-select: none;
+  transform-origin: 50% 0%;
   -webkit-tap-highlight-color: transparent;
 }
 .lamp-pull:active { cursor: grabbing; }
