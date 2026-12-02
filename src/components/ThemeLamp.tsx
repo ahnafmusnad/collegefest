@@ -92,7 +92,9 @@ export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
   // The knob hangs at the end of a straight cord that can swing to
   // either side (the anchor is the hook at the ceiling).
   const ropeLength = Math.hypot(offset.x, ROPE_BASE + offset.y);
-  const ropeAngle = (Math.atan2(offset.x, ROPE_BASE + offset.y) * 180) / Math.PI;
+  // CSS rotates clockwise, which sends a downward line to the left, so
+  // negate the angle to make the cord follow the lantern's horizontal offset.
+  const ropeAngle = (-Math.atan2(offset.x, ROPE_BASE + offset.y) * 180) / Math.PI;
 
   return (
     <>
