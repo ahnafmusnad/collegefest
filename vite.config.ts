@@ -63,6 +63,17 @@ const SUBROUTE_SEO: RouteSeoSpec[] = [
     imageAlt: "The Iron Bank Vault — Sponsorships at Carnaval da Chittagong College",
   },
   {
+    route: "qna",
+    title: "Q&A — Ask the Organisers | Carnaval da Chittagong College 2026",
+    description:
+      "Confused about registration, segments, venues or schedules? Ask the core organisers of Carnaval da Chittagong College — real answers from the Small Council, published for everyone.",
+    keywords:
+      "CDCC Q&A, Carnaval da Chittagong College Questions, Chittagong College Fest Help, CDCC Registration Help, Ask the Organisers, CDCC FAQ, Fest Queries Chattogram",
+    image: "/images/small-council-chamber.webp",
+    imageAlt:
+      "The Small Council chamber answering questions about Carnaval da Chittagong College",
+  },
+  {
     route: "organizers",
     title: "The Small Council & Organizing Committee | Carnaval da Chittagong College 2026",
     description:

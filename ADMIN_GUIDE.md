@@ -16,12 +16,14 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
 ### Step 2 — Create the tables & security rules
 1. In the Supabase dashboard, open **SQL Editor** → **New query**.
 2. Paste the entire contents of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
-3. It creates: the `site_content` table (the single published content document), the `site-images` public bucket (uploaded photos), and Row Level Security policies — **everyone can read the site; only signed-in committee accounts can change it.**
+3. Open **New query** again, paste [`supabase/qna.sql`](supabase/qna.sql) and press **Run** — this creates the public Q&A board (`qna_questions` + private `qna_contacts`), its Row Level Security policies and realtime updates.
+4. Together they create: the `site_content` table (the single published content document), the `site-images` public bucket (uploaded photos), the Q&A tables, and Row Level Security policies — **everyone can read the site and answered questions; only signed-in committee accounts can change content or answer questions.**
 
 ### Step 3 — Create committee accounts
 1. **Authentication → Users → Add user → Create new user**.
 2. Enter each committee member's email + a password, and tick **Auto Confirm User**.
-3. Hand each person their login. Only trusted committee members should get one — any account can publish the whole site.
+3. Hand each person their login. Only trusted committee members should get one — any account can publish the whole site **and answer Q&A questions**.
+4. In **Authentication → Sign In / Providers → Email**, turn **off “Allow new users to sign up”**. Accounts should only be created by the owner in this step; otherwise a stranger could sign up and gain committee access to the Q&A inbox and the whole site.
 
 ### Step 4 — Connect the site
 1. **Project Settings → API** → copy **Project URL** and the **anon / public** key (NOT `service_role`).
@@ -43,6 +45,7 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
 
 | Section | What you can change |
 | --- | --- |
+| Q&A Inbox | Turn the whole **Q&A service on/off**, read every visitor question, **answer & publish** it to the public board, pin an answer to the top, hide spam, delete a question, edit the ask-form/board wording and the closed notice. Questions arrive live — no publish needed. |
 | Festival Basics | **Registration & Tickify Portal Status** (Not Opened Yet vs. Registration Open — hides all Tickify sections/buttons site-wide while keeping Group Segment Pre-Registration live, or turns everything on with one click), festival name, edition, tagline, dates & venue text, the **countdown target**, the **Tickify registration link**, prize pool, footfall, institutions — plus the top **Announcement Ribbon** |
 | Social Links | Facebook / Instagram / YouTube / … URLs in the footer & menu |
 | The Four Houses | Club names, short names, house names, mottos, sigils, logos, lore, achievements, points, members, links — and each house's **Chronicle** (leaders, portraits, pillars, photo moments) |
@@ -52,7 +55,7 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
 | Small Council | The Chief Patron card + every organizer (name, role, quote, portrait, contact links) |
 | FAQs & Sorting Quiz | The home-page FAQ accordion + the House Sorting quiz questions |
 | Realm Map | Seat names, aliases, blurbs and pin positions on the Menu map |
-| Page Headers | The photo banner (image / eyebrow / headline / intro) on the Clubs, Segments, Sponsorships and Organizers pages |
+| Page Headers | The photo banner (image / eyebrow / headline / intro) on the Clubs, Segments, Sponsorships, Organizers and **Q&A** pages |
 | SEO & Sharing | What Google & social apps show for every page (title, description, keywords, share image) |
 | Theme & Colors | Default snowfall; the site's full accent palette (background, cards, borders, accent teal, silver headings, body text) |
 
@@ -67,6 +70,25 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
    - **Download backup** — a full `.json` snapshot of the site content. Keep one before any big change.
    - **Restore from backup** — loads a snapshot back into the editor (still needs Save & Publish).
    - **Danger zone → Reset to factory defaults** — wipes every edit and restores the original built-in copy.
+
+### The Q&A board (visitors' questions)
+
+The public page lives at **`/qna`** and is linked from the navbar, the menu, the footer and a call-out under the home-page FAQ.
+
+1. **Turn it on/off** — Admin Console → **Q&A Inbox** → the **Q&A Service** switch. On: the link appears everywhere and the ask form is live. Off: the link disappears from the navbar, menu and footer, and `/qna` shows your closed notice instead. The switch is part of the content document, so press **Save & Publish**.
+2. **Answer a question** — open **Q&A Inbox → Needs an answer**, write the answer and press **Answer & publish**. It appears on `/qna` immediately (no publish needed) and a **Published / Updated** toast confirms it. The name under the answer comes from the **“Sign answers as”** field (default *Core Organising Committee*).
+3. **Pin** — the pin button keeps an important answer at the top of the board.
+4. **Hide / delete** — hide spam, duplicates or anything private; the asker's question is never shown publicly until it is answered. Delete removes it and the private contact record for good.
+5. **Privacy** — visitors may leave an optional email. It is stored in `qna_contacts`, which **visitors cannot read**; only signed-in committee accounts see it in the inbox. The email is not sent automatically — reply from your own mail app using the mail link on the card.
+6. **Wording & categories** — expand **Page wording, categories & closed notice** in the Q&A section to edit the ask-card copy, response note, privacy note, board headings, empty state, categories and the closed message. The big photo banner is under **Page Headers → Q&A page header**.
+
+#### Do visitors need an account?
+**No.** Visitors ask as guests — name and email are both optional. Only the committee signs in (to `/admin`) to answer.
+
+#### How does a visitor know their question was answered?
+1. **The Q&A board itself.** Every published answer is listed at `/qna` (newest first, pinned on top). The visitor can refresh that page any time, or use search/filters.
+2. **“Your Ravens” tracker.** After asking, the question is saved in *that browser* and shown in a **Your Ravens** panel on `/qna`, with a reference code and status: *Waiting for an answer* → *Answered*, plus a “Read the Council’s answer” jump-link. No account needed. Clearing browser data or switching device loses this local tracker.
+3. **Direct email (optional).** If the visitor left an email, open the answered card in the admin inbox and press **Email answer** — it opens your mail app with the question, the official answer and the board link prefilled. Automatic “your question was answered” emails are **not** sent by the site today; that needs an email service connected later.
 
 ### Good to know
 - **Multiple editors at once:** if someone else publishes while you're editing, your unsaved draft is never overwritten — but when in doubt, save first, then hard-refresh (`Ctrl+F5`).
@@ -92,5 +114,7 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
 | Can’t sign in (“Invalid login credentials”) | Wrong password or the user wasn’t auto-confirmed — check Authentication → Users. |
 | “row-level security policy violated” on save | You’re signed out or the policies weren't installed — re-run `supabase/schema.sql`, sign in again. |
 | Uploaded image doesn’t appear | Bucket missing/not public — re-run the storage part of `schema.sql`. |
+| Q&A page says “board is not set up yet” | The Q&A tables are missing — run [`supabase/qna.sql`](supabase/qna.sql) in the Supabase SQL Editor. |
+| Askers say they can’t find their answer | Answers are public at `/qna`; the **Your Ravens** tracker only works in the browser that asked. If they left an email, use **Email answer** in the admin inbox. |
 | Site still shows old text | Hard-refresh; check the Publish toast said “Published”; check Supabase table `site_content` has row `published`. |
 | Accidentally deleted everything | PublishSection → Restore from your latest backup `.json`. |

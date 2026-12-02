@@ -172,6 +172,9 @@ export const Footer: React.FC<FooterProps> = ({ onNavigate, onSelectClub }) => {
             <ul className="space-y-2.5 font-sans text-xs">
               <RealmLink href="/" onClick={() => onNavigate('home')}>The Iron Throne (Home)</RealmLink>
               <RealmLink href="/description" onClick={() => onNavigate('description')}>Fest Chronicle &amp; Schedule</RealmLink>
+              {content.qna.enabled && (
+                <RealmLink href="/qna" onClick={() => onNavigate('qna')}>Questions &amp; Answers (Q&amp;A)</RealmLink>
+              )}
               <RealmLink href="/clubs" onClick={() => onNavigate('clubs')}>The 4 Great Houses (Clubs)</RealmLink>
               <RealmLink href="/segments" onClick={() => onNavigate('segments')}>Tourneys &amp; Competitions</RealmLink>
               <RealmLink href="/sponsorships" onClick={() => onNavigate('sponsorships')}>Iron Bank (Sponsorships)</RealmLink>

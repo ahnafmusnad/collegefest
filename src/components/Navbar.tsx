@@ -3,7 +3,7 @@ import { PageType } from '../types';
 import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 import { RealmMapNav } from './RealmMapNav';
-import { CloudSnow, Swords } from 'lucide-react';
+import { CloudSnow, MessageCircleQuestion, Swords } from 'lucide-react';
 
 interface NavbarProps {
   currentPage: PageType;
@@ -24,6 +24,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const { content } = useContent();
   const FEST_METADATA = content.meta;
   const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
+  const qnaEnabled = Boolean(content.qna?.enabled);
   const [isScrolled, setIsScrolled] = useState(false);
   const [mapOpen, setMapOpen] = useState(false);
 
@@ -74,12 +75,35 @@ export const Navbar: React.FC<NavbarProps> = ({
 
             {/* Right Action Icons */}
             <div className="flex items-center gap-2 md:gap-3 shrink-0 mr-2 sm:mr-4">
+              {/* Q&A — always visible while the board is open */}
+              {qnaEnabled && (
+                <a
+                  href="/qna"
+                  onClick={(e) => {
+                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                      e.preventDefault();
+                      handleNavClick('qna');
+                    }
+                  }}
+                  aria-label="Questions & Answers — ask the organisers"
+                  title="Questions & Answers"
+                  className={`inline-flex items-center gap-2 border px-2.5 py-2.5 font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors sm:px-3 ${
+                    currentPage === 'qna'
+                      ? 'border-gold/70 bg-crimson/40 text-white'
+                      : 'border-gold/45 bg-ink-2/60 text-gold-2 hover:border-gold/80 hover:text-white'
+                  }`}
+                >
+                  <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">Q&amp;A</span>
+                </a>
+              )}
+
               {/* Snowfall Intensity Toggle */}
               <button
                 onClick={onToggleSnow}
                 title={`Snow: ${snowMode}`}
                 aria-label={`Snow: ${snowMode}`}
-                className={`flex items-center justify-center w-9 h-9 text-bone-dim hover:text-white transition-colors ${snowMode === 'off' ? 'opacity-40' : ''}`}
+                className={`hidden sm:flex items-center justify-center w-9 h-9 text-bone-dim hover:text-white transition-colors ${snowMode === 'off' ? 'opacity-40' : ''}`}
               >
                 <CloudSnow className="w-4 h-4" />
               </button>

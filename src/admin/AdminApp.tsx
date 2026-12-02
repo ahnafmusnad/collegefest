@@ -31,11 +31,13 @@ import {
   Megaphone,
   Loader2,
   AlertTriangle,
+  MessageCircleQuestion,
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useContent } from '../content/ContentContext';
 import type { SiteContent } from '../content/defaultContent';
 import FestivalSection from './sections/FestivalSection';
+import QnASection from './sections/QnASection';
 import SocialsSection from './sections/SocialsSection';
 import HousesSection from './sections/HousesSection';
 import SegmentsSection from './sections/SegmentsSection';
@@ -51,6 +53,7 @@ import PublishSection from './sections/PublishSection';
 
 type SectionKey =
   | 'basics'
+  | 'qna'
   | 'socials'
   | 'houses'
   | 'segments'
@@ -66,6 +69,7 @@ type SectionKey =
 
 const SECTIONS: { key: SectionKey; label: string; icon: React.ElementType }[] = [
   { key: 'basics', label: 'Festival Basics', icon: Megaphone },
+  { key: 'qna', label: 'Q&A Inbox', icon: MessageCircleQuestion },
   { key: 'socials', label: 'Social Links', icon: Share2 },
   { key: 'houses', label: 'The Four Houses', icon: Castle },
   { key: 'segments', label: 'Segments & Trials', icon: Swords },
@@ -359,6 +363,7 @@ const AdminConsole: React.FC = () => {
 
         <div className="mx-auto w-full max-w-4xl px-4 py-6 sm:px-6">
           {section === 'basics' && <FestivalSection {...sectionProps} />}
+          {section === 'qna' && <QnASection {...sectionProps} />}
           {section === 'socials' && <SocialsSection {...sectionProps} />}
           {section === 'houses' && <HousesSection {...sectionProps} />}
           {section === 'segments' && <SegmentsSection {...sectionProps} />}

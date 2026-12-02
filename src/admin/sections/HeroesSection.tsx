@@ -7,6 +7,7 @@ const HERO_PAGES: { key: PageType; label: string }[] = [
   { key: 'segments', label: 'Segments page header' },
   { key: 'sponsorships', label: 'Sponsorships page header' },
   { key: 'organizers', label: 'Organizers page header' },
+  { key: 'qna', label: 'Q&A page header' },
 ];
 
 /** The big photo banner at the top of each inner page — image, eyebrow, title, intro. */

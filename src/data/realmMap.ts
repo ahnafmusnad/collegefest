@@ -100,6 +100,20 @@ export const REALM_NODES: RealmNode[] = [
     kind: 'sea',
   },
   {
+    page: 'qna',
+    name: 'The Ravenry',
+    alias: 'Questions',
+    blurb:
+      'The rookery tower where ravens are sent to the Small Council. Ask your question here and read the answers pinned to the board.',
+    icon: 'Scroll',
+    x: 66,
+    y: 17.5,
+    lx: 0,
+    ly: -10.5,
+    anchor: 'top',
+    kind: 'land',
+  },
+  {
     page: 'organizers',
     name: 'Dragonstone',
     alias: 'Small Council',
