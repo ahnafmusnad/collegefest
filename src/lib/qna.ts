@@ -50,6 +50,14 @@ export interface AdminQnaItem {
   local?: boolean;
 }
 
+/** A question this browser asked — used to show its status without an account. */
+export interface MyQnaQuestion {
+  id: string;
+  question: string;
+  category: string;
+  created_at: string;
+}
+
 export interface QnaResult<T> {
   ok: boolean;
   data?: T;
@@ -59,6 +67,7 @@ export interface QnaResult<T> {
 
 const LOCAL_KEY = 'cdcc_qna_preview_v1';
 const THROTTLE_KEY = 'cdcc_qna_submissions_v1';
+const MY_QUESTIONS_KEY = 'cdcc_qna_my_questions_v1';
 
 const MIN_QUESTION = 10;
 const MAX_QUESTION = 1200;
@@ -192,6 +201,40 @@ const recordSubmission = (): void => {
   }
 };
 
+/** Questions asked from this browser, newest first. */
+export function readMyQuestions(): MyQnaQuestion[] {
+  try {
+    const raw = localStorage.getItem(MY_QUESTIONS_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? (parsed as MyQnaQuestion[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+const rememberMyQuestion = (item: MyQnaQuestion): void => {
+  try {
+    const existing = readMyQuestions().filter((q) => q.id !== item.id);
+    localStorage.setItem(MY_QUESTIONS_KEY, JSON.stringify([item, ...existing].slice(0, 25)));
+  } catch {
+    /* best effort — tracking is a convenience, not a requirement */
+  }
+};
+
+/** Stop tracking one question on this device. */
+export function forgetMyQuestion(id: string): void {
+  try {
+    const next = readMyQuestions().filter((q) => q.id !== id);
+    localStorage.setItem(MY_QUESTIONS_KEY, JSON.stringify(next));
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Short, human-friendly reference shown after asking, e.g. "A1B2C3D4". */
+export const qnaRef = (id: string): string =>
+  id.replace(/-/g, '').slice(0, 8).toUpperCase() || '—';
+
 const PUBLIC_COLUMNS =
   'id, created_at, question, category, asker_name, answer, answered_at, answered_by_name, is_pinned';
 const ADMIN_COLUMNS =
@@ -254,7 +297,9 @@ export interface AskQuestionInput {
   trap?: string;
 }
 
-export async function askQuestion(input: AskQuestionInput): Promise<QnaResult<{ preview: boolean }>> {
+export async function askQuestion(
+  input: AskQuestionInput
+): Promise<QnaResult<{ preview: boolean; id: string }>> {
   const question = input.question.trim();
   const name = (input.name ?? '').trim().slice(0, 80);
   const email = (input.email ?? '').trim().slice(0, 200);
@@ -262,7 +307,7 @@ export async function askQuestion(input: AskQuestionInput): Promise<QnaResult<{ 
 
   if (input.trap) {
     // Silently accept for bots — nothing is stored.
-    return { ok: true, data: { preview: !isSupabaseConfigured } };
+    return { ok: true, data: { preview: !isSupabaseConfigured, id: '' } };
   }
   if (question.length < MIN_QUESTION) {
     return { ok: false, error: `Please write at least ${MIN_QUESTION} characters so the Council can help.` };
@@ -278,8 +323,9 @@ export async function askQuestion(input: AskQuestionInput): Promise<QnaResult<{ 
 
   if (!isSupabaseConfigured || !supabase) {
     const items = readLocal();
+    const id = newId();
     const item: AdminQnaItem = {
-      id: newId(),
+      id,
       created_at: new Date().toISOString(),
       question,
       category,
@@ -293,11 +339,18 @@ export async function askQuestion(input: AskQuestionInput): Promise<QnaResult<{ 
       local: true,
     };
     writeLocal([item, ...items]);
+    rememberMyQuestion({
+      id,
+      question,
+      category,
+      created_at: item.created_at,
+    });
     recordSubmission();
-    return { ok: true, data: { preview: true }, preview: true };
+    return { ok: true, data: { preview: true, id }, preview: true };
   }
 
   const id = newId();
+  const createdAt = new Date().toISOString();
   try {
     const { error } = await supabase.from('qna_questions').insert({
       id,
@@ -317,8 +370,9 @@ export async function askQuestion(input: AskQuestionInput): Promise<QnaResult<{ 
         console.warn('[cdcc] Q&A contact email was not saved:', contactError.message);
       }
     }
+    rememberMyQuestion({ id, question, category, created_at: createdAt });
     recordSubmission();
-    return { ok: true, data: { preview: false } };
+    return { ok: true, data: { preview: false, id } };
   } catch (err) {
     console.error('[cdcc] Could not submit Q&A question:', err);
     return { ok: false, error: explainError(err) };

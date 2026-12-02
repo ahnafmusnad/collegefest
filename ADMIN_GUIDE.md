@@ -82,6 +82,14 @@ The public page lives at **`/qna`** and is linked from the navbar, the menu, the
 5. **Privacy** — visitors may leave an optional email. It is stored in `qna_contacts`, which **visitors cannot read**; only signed-in committee accounts see it in the inbox. The email is not sent automatically — reply from your own mail app using the mail link on the card.
 6. **Wording & categories** — expand **Page wording, categories & closed notice** in the Q&A section to edit the ask-card copy, response note, privacy note, board headings, empty state, categories and the closed message. The big photo banner is under **Page Headers → Q&A page header**.
 
+#### Do visitors need an account?
+**No.** Visitors ask as guests — name and email are both optional. Only the committee signs in (to `/admin`) to answer.
+
+#### How does a visitor know their question was answered?
+1. **The Q&A board itself.** Every published answer is listed at `/qna` (newest first, pinned on top). The visitor can refresh that page any time, or use search/filters.
+2. **“Your Ravens” tracker.** After asking, the question is saved in *that browser* and shown in a **Your Ravens** panel on `/qna`, with a reference code and status: *Waiting for an answer* → *Answered*, plus a “Read the Council’s answer” jump-link. No account needed. Clearing browser data or switching device loses this local tracker.
+3. **Direct email (optional).** If the visitor left an email, open the answered card in the admin inbox and press **Email answer** — it opens your mail app with the question, the official answer and the board link prefilled. Automatic “your question was answered” emails are **not** sent by the site today; that needs an email service connected later.
+
 ### Good to know
 - **Multiple editors at once:** if someone else publishes while you're editing, your unsaved draft is never overwritten — but when in doubt, save first, then hard-refresh (`Ctrl+F5`).
 - **Password changes:** in Supabase → Authentication → Users → select the user → send a password-reset or set a new one.
@@ -107,5 +115,6 @@ The public page lives at **`/qna`** and is linked from the navbar, the menu, the
 | “row-level security policy violated” on save | You’re signed out or the policies weren't installed — re-run `supabase/schema.sql`, sign in again. |
 | Uploaded image doesn’t appear | Bucket missing/not public — re-run the storage part of `schema.sql`. |
 | Q&A page says “board is not set up yet” | The Q&A tables are missing — run [`supabase/qna.sql`](supabase/qna.sql) in the Supabase SQL Editor. |
+| Askers say they can’t find their answer | Answers are public at `/qna`; the **Your Ravens** tracker only works in the browser that asked. If they left an email, use **Email answer** in the admin inbox. |
 | Site still shows old text | Hard-refresh; check the Publish toast said “Published”; check Supabase table `site_content` has row `published`. |
 | Accidentally deleted everything | PublishSection → Restore from your latest backup `.json`. |

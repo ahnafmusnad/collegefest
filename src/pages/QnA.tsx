@@ -17,6 +17,7 @@ import {
   Send,
   ShieldCheck,
   User,
+  X,
 } from 'lucide-react';
 import { useContent } from '../content/ContentContext';
 import PageHero from '../components/ui/PageHero';
@@ -26,7 +27,11 @@ import GemDivider from '../components/ui/GemDivider';
 import {
   askQuestion,
   fetchPublishedQna,
+  forgetMyQuestion,
   formatQnaDate,
+  qnaRef,
+  readMyQuestions,
+  type MyQnaQuestion,
   type PublicQnaItem,
 } from '../lib/qna';
 import type { PageType } from '../types';
@@ -66,6 +71,8 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
   const [submitting, setSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [submittedRef, setSubmittedRef] = useState('');
+  const [myQuestions, setMyQuestions] = useState<MyQnaQuestion[]>(() => readMyQuestions());
   const formRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
@@ -132,6 +139,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
     setQuestion('');
     setSubmitError(null);
     setSubmitted(false);
+    setSubmittedRef('');
     window.setTimeout(() => {
       const input = document.getElementById('qna-question');
       input?.focus({ preventScroll: true });
@@ -156,9 +164,27 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
       return;
     }
     setSubmitted(true);
+    setSubmittedRef(result.data?.id ? qnaRef(result.data.id) : '');
+    setMyQuestions(readMyQuestions());
     setQuestion('');
     setTrap('');
   };
+
+  const readMyAnswer = (id: string) => {
+    setSearch('');
+    setCategory('All');
+    setOpenIds((prev) => new Set(prev).add(id));
+    window.setTimeout(() => {
+      document.getElementById(`qna-answer-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 120);
+  };
+
+  const stopTracking = (id: string) => {
+    forgetMyQuestion(id);
+    setMyQuestions(readMyQuestions());
+  };
+
+  const myAnsweredIds = useMemo(() => new Set(items.map((item) => item.id)), [items]);
 
   /* ================================================================ */
   /* SERVICE OFF                                                       */
@@ -246,6 +272,10 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                       {qna.formTitle}
                     </h2>
                     <p className="mt-1.5 text-[13px] leading-relaxed text-bone-dim">{qna.formIntro}</p>
+                    <span className="mt-2.5 inline-flex items-center gap-1.5 rounded-full border border-iron bg-ink/60 px-2.5 py-1 font-cinzel text-[9px] font-semibold uppercase tracking-[0.16em] text-bone-dim">
+                      <ShieldCheck className="h-3 w-3 text-gold/80" aria-hidden="true" />
+                      No account or sign-up needed
+                    </span>
                   </div>
                 </div>
 
@@ -264,6 +294,15 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                       {isSupabaseConfigured
                         ? 'The core organising committee has received your question. Once it is answered it will appear publicly on this page.'
                         : 'This preview saved your question in this browser only. Connect Supabase to deliver it to the committee.'}
+                    </p>
+                    {submittedRef && (
+                      <p className="mt-3 inline-flex items-center gap-2 rounded-full border border-iron bg-ink/70 px-3 py-1 font-cinzel text-[9px] uppercase tracking-[0.18em] text-gold-2">
+                        Reference {submittedRef}
+                      </p>
+                    )}
+                    <p className="mx-auto mt-2 max-w-sm text-[11px] leading-relaxed text-ash">
+                      It is saved under <strong className="text-bone-dim">Your Ravens</strong> below, in this browser,
+                      so you can check whether it has been answered — no account needed.
                     </p>
                     <button
                       type="button"
@@ -467,6 +506,104 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
           </div>
         </section>
 
+        {/* ---------------- YOUR RAVENS ---------------- */}
+        {myQuestions.length > 0 && (
+          <section aria-labelledby="qna-mine-title" className="scroll-mt-28">
+            <div className="border-b border-iron/70 pb-5">
+              <p className="flex items-center gap-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.3em] text-gold-2">
+                <User className="h-3.5 w-3.5" aria-hidden="true" />
+                Saved on this device
+              </p>
+              <h2 id="qna-mine-title" className="mt-2 font-cinzel text-2xl font-bold text-white sm:text-3xl">
+                Your Ravens
+              </h2>
+              <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-bone-dim">
+                Follow the questions you sent from this browser. A question is private until an organiser
+                answers it — then it is published on the board below. No account needed. If you left an
+                email, the committee can also reply to you directly.
+              </p>
+            </div>
+
+            <ul className="mt-5 space-y-3">
+              {myQuestions.map((mine) => {
+                const answered = myAnsweredIds.has(mine.id);
+                const unknown = Boolean(loadError);
+                return (
+                  <li
+                    key={mine.id}
+                    className={`rounded-xl border p-4 sm:p-5 ${
+                      answered ? 'border-gold/40 bg-ink-2/70' : 'border-iron/80 bg-ink-2/50'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-start gap-3">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded border border-iron/80 bg-ink px-2 py-0.5 font-cinzel text-[9px] font-semibold uppercase tracking-[0.16em] text-ash">
+                            Ref {qnaRef(mine.id)}
+                          </span>
+                          <span className="rounded-full border border-iron/80 bg-ink px-2 py-0.5 font-cinzel text-[8.5px] font-semibold uppercase tracking-[0.16em] text-gold-2">
+                            {mine.category}
+                          </span>
+                          <span className="text-[10px] uppercase tracking-[0.14em] text-ash">
+                            {formatQnaDate(mine.created_at)}
+                          </span>
+                        </div>
+                        <p className="mt-2 font-cinzel text-[14px] font-bold leading-snug text-bone">
+                          {mine.question}
+                        </p>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {loading ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-iron bg-ink px-2.5 py-1 font-cinzel text-[9px] uppercase tracking-[0.14em] text-bone-dim">
+                            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                            Checking
+                          </span>
+                        ) : unknown ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-iron bg-ink px-2.5 py-1 font-cinzel text-[9px] uppercase tracking-[0.14em] text-bone-dim">
+                            Status unavailable
+                          </span>
+                        ) : answered ? (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-[#2f6b57] bg-[#0c2a22]/80 px-2.5 py-1 font-cinzel text-[9px] font-semibold uppercase tracking-[0.14em] text-[#9fe7c4]">
+                            <CheckCircle2 className="h-3 w-3" aria-hidden="true" />
+                            Answered
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center gap-1.5 rounded-full border border-gold/35 bg-ink px-2.5 py-1 font-cinzel text-[9px] font-semibold uppercase tracking-[0.14em] text-gold-2">
+                            <Clock className="h-3 w-3" aria-hidden="true" />
+                            Waiting for an answer
+                          </span>
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => stopTracking(mine.id)}
+                          aria-label="Stop tracking this question on this device"
+                          title="Stop tracking"
+                          className="rounded-md border border-iron p-1.5 text-ash transition-colors hover:border-[#8a5a5a] hover:text-[#f0b9b9]"
+                        >
+                          <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    </div>
+
+                    {answered && (
+                      <div className="mt-3 border-t border-iron/60 pt-3">
+                        <button
+                          type="button"
+                          onClick={() => readMyAnswer(mine.id)}
+                          className="inline-flex items-center gap-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-2 transition-colors hover:text-white"
+                        >
+                          Read the Council’s answer
+                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                        </button>
+                      </div>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+          </section>
+        )}
+
         {/* ---------------- ANSWERS ---------------- */}
         <section id="answers" aria-labelledby="qna-answers-title" className="scroll-mt-28">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-iron/70 pb-5">
@@ -606,7 +743,8 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                   return (
                     <Reveal key={item.id} direction="up" delay={Math.min(index * 45, 220)}>
                       <article
-                        className={`group overflow-hidden rounded-xl border bg-ink-2/70 transition-colors ${
+                        id={`qna-answer-${item.id}`}
+                        className={`group scroll-mt-28 overflow-hidden rounded-xl border bg-ink-2/70 transition-colors ${
                           open ? 'border-gold/45' : 'border-iron/80 hover:border-iron'
                         }`}
                       >

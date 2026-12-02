@@ -48,6 +48,7 @@ export default function QnASection({ draft, patch }: SectionProps) {
   const qna = draft.qna;
   const enabled = Boolean(qna.enabled);
 
+  const boardUrl = `${(draft.seo?.defaults?.siteUrl || 'https://carnavaldacc.site').replace(/\/+$/, '')}/qna`;
   const [items, setItems] = useState<AdminQnaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -261,8 +262,12 @@ export default function QnASection({ draft, patch }: SectionProps) {
             </h3>
             <p className="mt-0.5 text-[11px] leading-snug text-bone-dim">
               {isSupabaseConfigured
-                ? 'Live questions from visitors. Answers save to the database instantly.'
+                ? 'Live questions from visitors. Answers save to the database instantly and appear on /qna.'
                 : 'Preview mode — questions and answers are kept in this browser only. Run supabase/qna.sql and connect Supabase to go live.'}
+            </p>
+            <p className="mt-1.5 text-[11px] leading-snug text-ash">
+              Visitors never sign up. Their question becomes public once you answer it; if they left an
+              email, use <strong className="text-bone-dim">Email answer</strong> on the card to tell them directly.
             </p>
           </div>
           <button
@@ -431,6 +436,21 @@ export default function QnASection({ draft, patch }: SectionProps) {
                       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                       {item.status === 'answered' ? 'Update answer' : 'Answer & publish'}
                     </button>
+
+                    {item.status === 'answered' && item.asker_email && item.answer && (
+                      <a
+                        href={`mailto:${item.asker_email}?subject=${encodeURIComponent(
+                          'Your question about Carnaval da Chittagong College'
+                        )}&body=${encodeURIComponent(
+                          `You asked:\n${item.question}\n\nOur answer:\n${item.answer}\n\nRead it on the Q&A board: ${boardUrl}\n\n— ${item.answered_by_name || signature}`
+                        )}`}
+                        className="inline-flex items-center gap-2 rounded-lg border border-[#2f6b57] bg-[#0c2a22]/60 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9fe7c4] transition-colors hover:bg-[#133a2f]"
+                        title="Open your mail app with the question and answer prefilled"
+                      >
+                        <Mail className="h-3.5 w-3.5" />
+                        Email answer
+                      </a>
+                    )}
 
                     {item.status === 'answered' && (
                       <button

@@ -236,8 +236,9 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
     'The organisers have closed the Q&A board for now. Please check the FAQs on the Fest Chronicle page, or reach us at carnavaldactgclg@gmail.com.',
   formTitle: 'Send a Raven',
   formIntro:
-    'Write your question below. The core organising committee reads every raven and publishes the answer on this page.',
-  responseNote: 'Answers are usually published within 24–48 hours. Urgent? Email carnavaldactgclg@gmail.com.',
+    'No account needed — write your question below. The core organising committee reads every raven and publishes the answer on this page.',
+  responseNote:
+    'Answers are usually published within 24–48 hours. Leave an email only if you would also like a direct reply.',
   privacyNote:
     'Your name and email are optional. A name you enter is shown beside the question on the public board; your email is only for the committee and is never shown publicly.',
   boardTitle: 'Answers from the Council',
