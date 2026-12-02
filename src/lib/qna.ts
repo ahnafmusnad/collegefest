@@ -63,6 +63,7 @@ export interface QnaResult<T> {
 const LOCAL_KEY = 'cdcc_qna_preview_v1';
 const THROTTLE_KEY = 'cdcc_qna_submissions_v1';
 const MY_QUESTIONS_KEY = 'cdcc_qna_my_questions_v1';
+const NOTIFIED_KEY = 'cdcc_qna_notified_v1';
 
 const MIN_QUESTION = 10;
 const MAX_QUESTION = 1200;
@@ -201,6 +202,60 @@ export function readMyQuestions(): MyQnaQuestion[] {
   }
 }
 
+/** Questions whose answer has already been announced in this browser. */
+const readNotifiedIds = (): string[] => {
+  try {
+    const raw = localStorage.getItem(NOTIFIED_KEY);
+    const parsed = raw ? JSON.parse(raw) : [];
+    return Array.isArray(parsed) ? parsed.filter((id): id is string => typeof id === 'string') : [];
+  } catch {
+    return [];
+  }
+};
+
+/** Remember that these answers have been shown, so the raven doesn't return twice. */
+export function markRavensNotified(ids: string[]): void {
+  if (ids.length === 0) return;
+  try {
+    const next = Array.from(new Set([...ids, ...readNotifiedIds()])).slice(0, 50);
+    localStorage.setItem(NOTIFIED_KEY, JSON.stringify(next));
+  } catch {
+    /* notification bookkeeping is best-effort */
+  }
+}
+
+/** A published answer to a question this browser asked. */
+export interface AnsweredRaven {
+  id: string;
+  question: string;
+  answered_at: string;
+}
+
+/**
+ * Find answers that appeared for questions asked from this browser and
+ * have not been announced yet. The visitor needs no account — the tracker
+ * is entirely local.
+ */
+export async function fetchNewAnsweredRavens(): Promise<QnaResult<AnsweredRaven[]>> {
+  const mine = readMyQuestions();
+  if (mine.length === 0) return { ok: true, data: [] };
+
+  const result = await fetchPublishedQna();
+  if (!result.ok) return { ok: false, data: [], error: result.error };
+
+  const mineIds = new Set(mine.map((q) => q.id));
+  const announced = new Set(readNotifiedIds());
+  const data = (result.data ?? [])
+    .filter((item) => mineIds.has(item.id) && item.answer.trim().length > 0 && !announced.has(item.id))
+    .map(({ id, question, answered_at }) => ({
+      id,
+      question,
+      answered_at: answered_at ?? '',
+    }));
+
+  return { ok: true, data };
+}
+
 const rememberMyQuestion = (item: MyQnaQuestion): void => {
   try {
     const existing = readMyQuestions().filter((q) => q.id !== item.id);
@@ -215,6 +270,8 @@ export function forgetMyQuestion(id: string): void {
   try {
     const next = readMyQuestions().filter((q) => q.id !== id);
     localStorage.setItem(MY_QUESTIONS_KEY, JSON.stringify(next));
+    const announced = readNotifiedIds().filter((shown) => shown !== id);
+    localStorage.setItem(NOTIFIED_KEY, JSON.stringify(announced));
   } catch {
     /* ignore */
   }

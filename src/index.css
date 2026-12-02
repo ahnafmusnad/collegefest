@@ -1984,6 +1984,172 @@
 }
 
 
+/* ============================================================
+   THE RAVEN RETURNS — answered-question notification
+   A local tracker, shown to the browser that asked.
+   ============================================================ */
+.raven-toast {
+  position: fixed;
+  right: 1rem;
+  bottom: 5.25rem; /* stays clear of the back-to-top button */
+  z-index: 55;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 0.85rem;
+  width: min(24rem, calc(100vw - 2rem));
+  padding: 0.95rem 1rem 1.05rem;
+  overflow: hidden;
+  border: 1px solid rgba(212, 175, 55, 0.5);
+  border-radius: 10px;
+  background:
+    radial-gradient(circle at 12% 0%, rgba(212, 175, 55, 0.14), transparent 46%),
+    linear-gradient(145deg, rgba(20, 26, 27, 0.98), rgba(6, 11, 12, 0.99));
+  box-shadow:
+    0 18px 48px -10px rgba(0, 0, 0, 0.85),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.03);
+  animation: ravenToastIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.raven-toast--out {
+  animation: ravenToastOut 0.28s ease forwards;
+}
+@keyframes ravenToastIn {
+  from { opacity: 0; transform: translateY(14px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes ravenToastOut {
+  to { opacity: 0; transform: translateY(10px) scale(0.98); }
+}
+
+.raven-toast__seal {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.55rem;
+  height: 2.55rem;
+  margin-top: 1px;
+  flex: 0 0 auto;
+  color: #f4da9c;
+  border: 1px solid rgba(212, 175, 55, 0.55);
+  border-radius: 9999px;
+  background: radial-gradient(circle at 50% 35%, rgba(212, 175, 55, 0.22), rgba(8, 13, 14, 0.9) 70%);
+  box-shadow: 0 0 18px rgba(212, 175, 55, 0.14);
+}
+
+.raven-toast__copy {
+  min-width: 0;
+}
+
+.raven-toast__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.raven-toast__eyebrow {
+  margin: 0;
+  font-family: 'Cinzel', serif;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: #f4da9c;
+}
+
+.raven-toast__close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: -0.2rem -0.25rem 0 0;
+  padding: 0;
+  color: rgba(231, 227, 216, 0.6);
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+.raven-toast__close:hover { color: #fff; }
+
+.raven-toast__title {
+  margin: 0.35rem 0 0;
+  font-family: 'Cinzel', serif;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1.35;
+  color: #fff;
+}
+
+.raven-toast__question {
+  display: -webkit-box;
+  margin: 0.3rem 0 0;
+  overflow: hidden;
+  font-family: 'EB Garamond', Georgia, serif;
+  font-size: 13px;
+  font-style: italic;
+  line-height: 1.45;
+  color: rgba(231, 227, 216, 0.72);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.raven-toast__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.7rem;
+  padding: 0.45rem 0.7rem;
+  font-family: 'Cinzel', serif;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f4da9c;
+  background: transparent;
+  border: 1px solid rgba(212, 175, 55, 0.42);
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.raven-toast__action:hover {
+  color: #fff;
+  border-color: rgba(212, 175, 55, 0.85);
+  background: rgba(158, 42, 43, 0.28);
+}
+
+.raven-toast__timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #f4da9c, #8f7134);
+  transform-origin: left center;
+  animation: ravenToastTimer 12s linear forwards;
+  opacity: 0.8;
+}
+@keyframes ravenToastTimer {
+  from { transform: scaleX(1); }
+  to { transform: scaleX(0); }
+}
+
+@media (max-width: 480px) {
+  .raven-toast {
+    right: 0.75rem;
+    bottom: 5.25rem;
+    left: 0.75rem;
+    width: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .raven-toast { animation: none; }
+  .raven-toast--out { animation: none; opacity: 0; }
+  .raven-toast__timer { animation: none; transform: scaleX(0); }
+}
+
+
 .st-ribbon {
   padding: 1px;
   background: linear-gradient(180deg, rgba(248, 248, 248, 0.75), rgba(47, 85, 87, 0.6));
