@@ -45,9 +45,13 @@ const labelClass =
 interface QnAProps {
   /** SPA navigation — used by the closed-state and end-of-page buttons. */
   onNavigate?: (page: PageType) => void;
+  /** Answer to open and scroll to (set by the “raven returns” notification). */
+  focusAnswer?: { id: string; token: number } | null;
+  /** Called once the focused answer has been scrolled to. */
+  onFocusConsumed?: () => void;
 }
 
-const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
+const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) => {
   const { content } = useContent();
   const qna = content.qna;
   const hero = content.pageHeroes.qna;
@@ -105,6 +109,31 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
         item.answer.toLowerCase().includes(term)
     );
   }, [items, search]);
+
+  // A raven notification can ask the page to reveal one specific answer.
+  useEffect(() => {
+    if (!focusAnswer) return;
+    setOpenIds((prev) => new Set(prev).add(focusAnswer.id));
+
+    let attempts = 0;
+    let timer = 0;
+    const reveal = () => {
+      const el = document.getElementById(`qna-answer-${focusAnswer.id}`);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        onFocusConsumed?.();
+        return;
+      }
+      if (attempts < 60) {
+        attempts += 1;
+        timer = window.setTimeout(reveal, 150);
+      } else {
+        onFocusConsumed?.();
+      }
+    };
+    timer = window.setTimeout(reveal, 260);
+    return () => window.clearTimeout(timer);
+  }, [focusAnswer, onFocusConsumed]);
 
   const toggleOpen = (id: string) => {
     setOpenIds((prev) => {

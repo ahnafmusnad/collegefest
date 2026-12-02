@@ -87,8 +87,9 @@ The public page lives at **`/qna`** and is linked from the navbar, the menu, the
 #### How does a visitor know their question was answered?
 1. **The Q&A board itself.** Every published answer is listed at `/qna` (newest first, pinned on top). The visitor can refresh that page any time, or search the answers.
 2. **“Your Ravens” tracker.** After asking, the question is saved in *that browser* and shown in a **Your Ravens** panel on `/qna`, with a reference code and status: *Waiting for an answer* → *Answered*, plus a “Read the Council’s answer” jump-link. No account needed. Clearing browser data or switching device loses this local tracker.
+3. **“A raven returns” notice.** When the visitor comes back to the site in the same browser, a themed notification appears for newly published answers — “Your question has been answered” — with a **View answer** button that jumps straight to the answer. It fades after about 12 seconds and is shown only once per answer.
 
-There is no automatic notification and no email is collected — the public board and the local tracker are the only follow-up paths.
+There is no automatic email — the board, the local tracker and the returning-raven notice are the only follow-up paths. No contact details are collected.
 
 ### Good to know
 - **Multiple editors at once:** if someone else publishes while you're editing, your unsaved draft is never overwritten — but when in doubt, save first, then hard-refresh (`Ctrl+F5`).

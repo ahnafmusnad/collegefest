@@ -5,6 +5,7 @@ import { Megaphone, X as CloseIcon } from 'lucide-react';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ThemeLamp } from './components/ThemeLamp';
+import { RavenAnswerToast } from './components/RavenAnswerToast';
 import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { LoadingScreen } from './components/LoadingScreen';
 import { SortingQuizModal } from './components/SortingQuizModal';
@@ -136,6 +137,8 @@ export function App() {
 
   // Segment group banner to scroll to on the Segments page (set from the
   // home page's "Pre-Register for Group Segments" button or a URL hash).
+  // Answer the visitor tapped in the raven notification (consumed by QnA).
+  const [qnaFocus, setQnaFocus] = useState<{ id: string; token: number } | null>(null);
   const [focusSegmentGroup, setFocusSegmentGroup] = useState<{
     key: SegmentGroupKey;
     token: number;
@@ -269,6 +272,14 @@ export function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, [currentPage]);
 
+  // Jump from the raven notification straight to the published answer.
+  const handleViewRavenAnswer = useCallback((id: string) => {
+    setQnaFocus({ id, token: Date.now() });
+    handleNavigate('qna');
+  }, [handleNavigate]);
+
+  const handleQnaFocusConsumed = useCallback(() => setQnaFocus(null), []);
+
   // Navigate straight to the Segments page and scroll to the Group Segments section
   const handleNavigateToGroupSegments = useCallback(() => {
     const url = `${pageToPath('segments')}#group-segments`;
@@ -362,6 +373,9 @@ export function App() {
       {/* Golden Lamp — pull-rope theme switcher, right edge */}
       <ThemeLamp goldOn={goldTheme} onToggle={handleToggleTheme} />
 
+      {/* A raven returns when an answer to a locally tracked question appears */}
+      <RavenAnswerToast onView={handleViewRavenAnswer} ready={!isLoading} />
+
       {/* Cinematic Winter Loading Screen */}
       <LoadingScreen
         isLoading={isLoading}
@@ -452,7 +466,11 @@ export function App() {
           )}
 
           {currentPage === 'qna' && (
-            <QnA onNavigate={handleNavigate} />
+            <QnA
+              onNavigate={handleNavigate}
+              focusAnswer={qnaFocus}
+              onFocusConsumed={handleQnaFocusConsumed}
+            />
           )}
         </Suspense>
         </ErrorBoundary>
