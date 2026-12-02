@@ -24,6 +24,7 @@ const Clubs = lazy(() => import('./pages/Clubs'));
 const Segments = lazy(() => import('./pages/Segments'));
 const Sponsorships = lazy(() => import('./pages/Sponsorships'));
 const Organizers = lazy(() => import('./pages/Organizers'));
+const QnA = lazy(() => import('./pages/QnA'));
 
 const PAGE_TYPES: PageType[] = [
   'home',
@@ -32,6 +33,7 @@ const PAGE_TYPES: PageType[] = [
   'segments',
   'sponsorships',
   'organizers',
+  'qna',
 ];
 
 const pageToPath = (page: PageType): string => (page === 'home' ? '/' : `/${page}`);
@@ -335,6 +337,7 @@ export function App() {
       case 'segments': return 'The Tournament Arenas';
       case 'sponsorships': return 'The Iron Bank Vault';
       case 'organizers': return 'The Small Council Chamber';
+      case 'qna': return 'The Raven’s Court';
       default: return 'The Citadel';
     }
   };
@@ -446,6 +449,10 @@ export function App() {
 
           {currentPage === 'organizers' && (
             <Organizers />
+          )}
+
+          {currentPage === 'qna' && (
+            <QnA onNavigate={handleNavigate} />
           )}
         </Suspense>
         </ErrorBoundary>

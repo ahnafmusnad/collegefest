@@ -9,8 +9,9 @@ const PAGE_LABELS: Record<PageType, string> = {
   segments: 'Segments',
   sponsorships: 'Sponsorships',
   organizers: 'Organizers',
+  qna: 'Questions & Answers',
 };
-const PAGE_ORDER: PageType[] = ['home', 'description', 'clubs', 'segments', 'sponsorships', 'organizers'];
+const PAGE_ORDER: PageType[] = ['home', 'description', 'clubs', 'segments', 'sponsorships', 'organizers', 'qna'];
 
 /** Search & social sharing — what Google and Facebook show for each page. */
 export default function SeoSection({ draft, patch }: SectionProps) {

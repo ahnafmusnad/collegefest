@@ -10,6 +10,8 @@ import {
   MapPin,
   Coins,
   Users,
+  MessageCircleQuestion,
+  ArrowRight,
 } from 'lucide-react';
 import ResponsiveImg from './ui/ResponsiveImg';
 import { PageType } from '../types';
@@ -47,6 +49,7 @@ const REAL_LABELS: Record<PageType, string> = {
   segments: 'Segments & Competitions',
   sponsorships: 'Sponsorship Details',
   organizers: 'Organizers',
+  qna: 'Questions & Answers',
 };
 /** List-only ordering: the Small Council sits where the Iron Bank used
     to be, and the Iron Bank closes the roll. The map keeps its own
@@ -79,7 +82,9 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
   onNavigate,
 }) => {
   const { content } = useContent();
-  const REALM_NODES = content.realmNodes;
+  const qnaEnabled = Boolean(content.qna?.enabled);
+  // The Ravenry seat disappears from the chart while the Q&A board is closed.
+  const REALM_NODES = content.realmNodes.filter((n) => n.page !== 'qna' || qnaEnabled);
   const FEST_METADATA = content.meta;
   const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   /** Menu socials — YouTube removed from the list view. */
@@ -554,6 +559,43 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
               <div className="grid flex-1 items-start gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:gap-16 xl:grid-cols-[minmax(0,1fr)_360px]">
                 {/* ------------------- THE GREAT LIST ------------------- */}
                 <nav aria-label="Primary">
+                  {qnaEnabled && (
+                    <button
+                      type="button"
+                      onClick={() => travel('qna')}
+                      style={{ animationDelay: '90ms' }}
+                      aria-current={currentPage === 'qna' ? 'page' : undefined}
+                      className={`menu-qna-cta animate-fade-up group mb-6 flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-colors sm:p-5 ${
+                        currentPage === 'qna'
+                          ? 'border-gold/70 bg-crimson/35'
+                          : 'border-gold/35 bg-gradient-to-r from-ink-2/95 via-ink-2/80 to-crimson/20 hover:border-gold/70'
+                      }`}
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-ink text-gold-2">
+                        <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1">
+                        <span className="flex flex-wrap items-center gap-2">
+                          <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.28em] text-gold-2">
+                            Confused about the fest?
+                          </span>
+                          <span className="rounded-full border border-gold/40 px-2 py-0.5 font-cinzel text-[8px] uppercase tracking-[0.18em] text-[#f4da9c]">
+                            New
+                          </span>
+                        </span>
+                        <span className="mt-1 block font-cinzel-dec text-base font-bold leading-tight text-white sm:text-lg">
+                          Ask the Small Council
+                        </span>
+                        <span className="mt-0.5 block text-[11.5px] leading-snug text-bone-dim">
+                          Send a question — the core organisers answer it publicly on the Q&amp;A board.
+                        </span>
+                      </span>
+                      <ArrowRight
+                        className="h-4 w-4 shrink-0 text-gold-2 transition-transform duration-300 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </button>
+                  )}
                   <ul>
                     {LIST_ORDER.map((page, index) => {
                       const item = nodeByPage(page);
@@ -803,7 +845,7 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
                 {view === 'list' ? "The King's Menu" : 'The Royal Map'}
               </p>
               <p className="mt-1 font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.3em] text-bone-dim truncate">
-                {view === 'list' ? 'Six realms · one crown · choose thy road' : 'Chart your course through Carnaval'}
+                {view === 'list' ? 'Seven paths · one crown · choose thy road' : 'Chart your course through Carnaval'}
               </p>
             </div>
           </div>

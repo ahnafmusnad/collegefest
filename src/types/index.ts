@@ -4,7 +4,8 @@ export type PageType =
   | 'clubs' 
   | 'segments' 
   | 'sponsorships' 
-  | 'organizers';
+  | 'organizers'
+  | 'qna';
 
 export interface ClubHouse {
   id: string;

@@ -100,8 +100,36 @@ export interface PageHeroContent {
   description: string;
 }
 
-/** Per-page header banners (Clubs, Segments, Sponsorships, Organizers). */
+/** Per-page header banners (Clubs, Segments, Sponsorships, Organizers, Q&A). */
 export type PageHeroesContent = Partial<Record<PageType, PageHeroContent>>;
+
+/**
+ * THE Q&A BOARD — settings for the public "Ask the Council" page.
+ * Questions and answers themselves live in the `qna_questions` Supabase
+ * table (see supabase/qna.sql) so visitors can write to them without
+ * touching the published content document.
+ */
+export interface QnaSettings {
+  /** Master switch: off hides the Q&A page from the navbar/menu/footer. */
+  enabled: boolean;
+  /** Shown when the master switch is off (or the board is paused). */
+  closedTitle: string;
+  closedMessage: string;
+  /** The ask form card. */
+  formTitle: string;
+  formIntro: string;
+  /** Note under the form — how long answers take. */
+  responseNote: string;
+  /** Privacy note about the optional email field. */
+  privacyNote: string;
+  /** Heading/intro above the published answers. */
+  boardTitle: string;
+  boardIntro: string;
+  /** Shown when no question has been published yet. */
+  emptyState: string;
+  /** Category chips offered to the asker. */
+  categories: string[];
+}
 
 export type SnowMode = 'gentle' | 'blizzard' | 'off';
 
@@ -148,6 +176,7 @@ export interface SiteContent {
   seo: SeoContent;
   theme: ThemeSettings;
   announcement: AnnouncementSettings;
+  qna: QnaSettings;
 }
 
 export const EMPTY_THEME_COLORS: ThemeColors = {
@@ -191,6 +220,32 @@ const DEFAULT_PAGE_HEROES: PageHeroesContent = {
     description:
       'Meet the architects, marshals, and visionaries steering Carnaval da Chittagong College. Bound by honor and tireless dedication, they ensure the Citadel stands proud.',
   },
+  qna: {
+    image: '/images/small-council-chamber.webp',
+    eyebrow: 'The Raven’s Court',
+    title: 'Ask the Small Council',
+    description:
+      'Confused about registration, rules, venues or the schedule? Send your question to the core organisers — every answer is published here for the whole realm.',
+  },
+};
+
+const DEFAULT_QNA_SETTINGS: QnaSettings = {
+  enabled: true,
+  closedTitle: 'The Raven’s Court is closed',
+  closedMessage:
+    'The organisers have closed the Q&A board for now. Please check the FAQs on the Fest Chronicle page, or reach us at carnavaldactgclg@gmail.com.',
+  formTitle: 'Send a Raven',
+  formIntro:
+    'Write your question below. The core organising committee reads every raven and publishes the answer on this page.',
+  responseNote: 'Answers are usually published within 24–48 hours. Urgent? Email carnavaldactgclg@gmail.com.',
+  privacyNote:
+    'Your name and email are optional. A name you enter is shown beside the question on the public board; your email is only for the committee and is never shown publicly.',
+  boardTitle: 'Answers from the Council',
+  boardIntro:
+    'Every question the committee has answered in public. Search below, or filter by category.',
+  emptyState:
+    'No answers have been published yet. Be the first to send a raven — the Council will answer it here.',
+  categories: ['General', 'Registration', 'Segments & Rules', 'Schedule & Venue', 'Sponsorship', 'Other'],
 };
 
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
@@ -219,6 +274,7 @@ export function buildDefaultContent(): SiteContent {
       colors: { ...EMPTY_THEME_COLORS },
     },
     announcement: { show: false, text: '' },
+    qna: structuredClone(DEFAULT_QNA_SETTINGS),
   };
   return structuredClone(defaults);
 }
@@ -315,6 +371,21 @@ const syncSegmentCountInText = (text: string, count: number): string => {
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
+
+  // Q&A settings introduced after the first launch — fill any gap so the
+  // page, navbar and admin console always have something valid to render.
+  out.qna = { ...DEFAULT_QNA_SETTINGS, ...(out.qna ?? {}) };
+  out.qna.enabled = Boolean(out.qna.enabled);
+  if (!Array.isArray(out.qna.categories) || out.qna.categories.length === 0) {
+    out.qna.categories = [...DEFAULT_QNA_SETTINGS.categories];
+  }
+  // The Q&A seat was added to the realm map later: a previously published
+  // snapshot replaces the array wholesale, so make sure the seat exists.
+  if (!Array.isArray(out.realmNodes)) out.realmNodes = structuredClone(REALM_NODES);
+  if (!out.realmNodes.some((n) => n.page === 'qna')) {
+    const qnaNode = REALM_NODES.find((n) => n.page === 'qna');
+    if (qnaNode) out.realmNodes = [...out.realmNodes, structuredClone(qnaNode)];
+  }
 
   const HOUSE_ID_MIGRATIONS: Record<string, string> = {
     'house-arcanum': 'ccpac',

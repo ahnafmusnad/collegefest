@@ -36,6 +36,17 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     imageAlt: 'The Iron Throne Room — Carnaval da Chittagong College 2026',
     breadcrumbName: 'Home',
   },
+  qna: {
+    path: '/qna',
+    title: 'Q&A — Ask the Organisers | Carnaval da Chittagong College 2026',
+    description:
+      'Confused about registration, segments, venues or schedules? Ask the core organisers of Carnaval da Chittagong College — real answers from the Small Council, published for everyone.',
+    keywords:
+      'CDCC Q&A, Carnaval da Chittagong College Questions, Chittagong College Fest Help, CDCC Registration Help, Ask the Organisers, CDCC FAQ, Fest Queries Chattogram',
+    image: '/images/small-council-chamber.webp',
+    imageAlt: 'The Small Council chamber answering questions about Carnaval da Chittagong College',
+    breadcrumbName: 'Questions & Answers',
+  },
   description: {
     path: '/description',
     title: 'Fest Chronicle, Schedule & Campus Map | Carnaval da Chittagong College 2026',

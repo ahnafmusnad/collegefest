@@ -8,6 +8,7 @@ const PAGE_LABELS: Record<string, string> = {
   segments: 'Segments',
   sponsorships: 'Sponsorships',
   organizers: 'Organizers',
+  qna: 'Questions & Answers',
 };
 
 const ANCHOR_OPTIONS = [

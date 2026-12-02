@@ -19,6 +19,7 @@ import {
   Crown, 
   Ticket, 
   HelpCircle,
+  MessageCircleQuestion,
   ChevronUp,
   ChevronDown,
 } from 'lucide-react';
@@ -539,6 +540,46 @@ export const Home: React.FC<HomeProps> = ({
           })}
         </div>
       </section>
+
+      {/* ========================================================
+          THE RAVENRY — hand unanswered questions to the organisers
+      ======================================================== */}
+      {content.qna.enabled && (
+        <section className="relative px-4 pb-24 max-w-5xl mx-auto">
+          <Reveal direction="up">
+            <div className="frost-card relative overflow-hidden p-7 sm:p-9">
+              <span className="pointer-events-none absolute left-2 top-2 h-4 w-4 border-l border-t border-gold/40" aria-hidden="true" />
+              <span className="pointer-events-none absolute right-2 top-2 h-4 w-4 border-r border-t border-gold/40" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-2 left-2 h-4 w-4 border-b border-l border-gold/40" aria-hidden="true" />
+              <span className="pointer-events-none absolute bottom-2 right-2 h-4 w-4 border-b border-r border-gold/40" aria-hidden="true" />
+
+              <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
+                <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full border border-gold/50 bg-ink-3 text-gold-2">
+                  <MessageCircleQuestion className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-cinzel text-[9.5px] font-semibold uppercase tracking-[0.3em] text-gold-2">
+                    Still have a question?
+                  </p>
+                  <h3 className="mt-1.5 font-cinzel text-xl font-bold text-white sm:text-2xl">
+                    Ask the Small Council
+                  </h3>
+                  <p className="mt-2 max-w-xl text-[13px] leading-relaxed text-bone-dim">
+                    The FAQ does not cover everything. Send your question to the core organisers — every
+                    answer is published on the public Q&amp;A board for everyone to read.
+                  </p>
+                </div>
+                <div className="flex shrink-0 flex-wrap gap-3">
+                  <Button onClick={() => onNavigate('qna')}>Ask a Question</Button>
+                  <Button variant="secondary" onClick={() => onNavigate('qna')}>
+                    Read Answers
+                  </Button>
+                </div>
+              </div>
+            </div>
+          </Reveal>
+        </section>
+      )}
 
     </div>
   );
