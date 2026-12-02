@@ -88,6 +88,18 @@ export const Home: React.FC<HomeProps> = ({
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
 
+  // Deep link support for the FAQ block at the bottom of the page.
+  React.useEffect(() => {
+    if (window.location.hash !== '#faq') return;
+    const el = document.getElementById('faq');
+    if (!el) return;
+    const timer = window.setTimeout(
+      () => el.scrollIntoView({ behavior: 'smooth', block: 'start' }),
+      150
+    );
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <div className="relative text-bone">
       
@@ -461,7 +473,7 @@ export const Home: React.FC<HomeProps> = ({
       {/* ========================================================
           ROYAL FAQ ACCORDION — ravens of inquiry
       ======================================================== */}
-      <section className="relative py-24 md:py-28 px-4 max-w-5xl mx-auto space-y-10">
+      <section id="faq" className="relative scroll-mt-24 py-24 md:py-28 px-4 max-w-5xl mx-auto space-y-10">
         <Reveal className="mx-auto max-w-2xl text-center">
           <div className="inline-flex items-center gap-2 border border-[#5bc9d6]/40 bg-ink-2/80 px-4 py-1.5 font-cinzel text-[10px] uppercase tracking-[0.3em] text-[#8ce8f2] sm:text-xs">
             <HelpCircle className="w-3.5 h-3.5" />

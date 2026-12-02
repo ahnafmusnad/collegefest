@@ -43,7 +43,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
       'Confused about registration, segments, venues or schedules? Ask the core organisers of Carnaval da Chittagong College — real answers from the Small Council, published for everyone.',
     keywords:
       'CDCC Q&A, Carnaval da Chittagong College Questions, Chittagong College Fest Help, CDCC Registration Help, Ask the Organisers, CDCC FAQ, Fest Queries Chattogram',
-    image: '/images/small-council-chamber.webp',
+    image: '/images/qna-hall.webp',
     imageAlt: 'The Small Council chamber answering questions about Carnaval da Chittagong College',
     breadcrumbName: 'Questions & Answers',
   },

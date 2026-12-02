@@ -120,15 +120,11 @@ export interface QnaSettings {
   formIntro: string;
   /** Note under the form — how long answers take. */
   responseNote: string;
-  /** Privacy note about the optional email field. */
-  privacyNote: string;
   /** Heading/intro above the published answers. */
   boardTitle: string;
   boardIntro: string;
   /** Shown when no question has been published yet. */
   emptyState: string;
-  /** Category chips offered to the asker. */
-  categories: string[];
 }
 
 export type SnowMode = 'gentle' | 'blizzard' | 'off';
@@ -221,7 +217,7 @@ const DEFAULT_PAGE_HEROES: PageHeroesContent = {
       'Meet the architects, marshals, and visionaries steering Carnaval da Chittagong College. Bound by honor and tireless dedication, they ensure the Citadel stands proud.',
   },
   qna: {
-    image: '/images/small-council-chamber.webp',
+    image: '/images/qna-hall.webp',
     eyebrow: 'The Raven’s Court',
     title: 'Ask the Small Council',
     description:
@@ -233,20 +229,14 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
   enabled: true,
   closedTitle: 'The Raven’s Court is closed',
   closedMessage:
-    'The organisers have closed the Q&A board for now. Please check the FAQs on the Fest Chronicle page, or reach us at carnavaldactgclg@gmail.com.',
+    'The organisers have closed the Q&A board for now. Please check the FAQs at the bottom of the home page, or reach us at carnavaldactgclg@gmail.com.',
   formTitle: 'Send a Raven',
-  formIntro:
-    'No account needed — write your question below. The core organising committee reads every raven and publishes the answer on this page.',
-  responseNote:
-    'Answers are usually published within 24–48 hours. Leave an email only if you would also like a direct reply.',
-  privacyNote:
-    'Your name and email are optional. A name you enter is shown beside the question on the public board; your email is only for the committee and is never shown publicly.',
+  formIntro: 'Ask a question about anything.',
+  responseNote: 'Answers are usually published within 24–48 hours.',
   boardTitle: 'Answers from the Council',
-  boardIntro:
-    'Every question the committee has answered in public. Search below, or filter by category.',
+  boardIntro: 'Every question the committee has answered in public. Search below.',
   emptyState:
     'No answers have been published yet. Be the first to send a raven — the Council will answer it here.',
-  categories: ['General', 'Registration', 'Segments & Rules', 'Schedule & Venue', 'Sponsorship', 'Other'],
 };
 
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
@@ -377,8 +367,26 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   // page, navbar and admin console always have something valid to render.
   out.qna = { ...DEFAULT_QNA_SETTINGS, ...(out.qna ?? {}) };
   out.qna.enabled = Boolean(out.qna.enabled);
-  if (!Array.isArray(out.qna.categories) || out.qna.categories.length === 0) {
-    out.qna.categories = [...DEFAULT_QNA_SETTINGS.categories];
+  // Copy upgrades: snapshots published before the form was simplified keep
+  // the old explanatory paragraph unless we migrate it here.
+  const LEGACY_QNA_INTROS = [
+    'No account needed — write your question below. The core organising committee reads every raven and publishes the answer on this page.',
+    'Write your question below. The core organising committee reads every raven and publishes the answer on this page.',
+  ];
+  if (LEGACY_QNA_INTROS.includes(out.qna.formIntro)) {
+    out.qna.formIntro = DEFAULT_QNA_SETTINGS.formIntro;
+  }
+  if (/Leave an email only if you would also like a direct reply/i.test(out.qna.responseNote)) {
+    out.qna.responseNote = DEFAULT_QNA_SETTINGS.responseNote;
+  }
+  // Retired Q&A fields from earlier snapshots — the form no longer has
+  // categories or an email/privacy note.
+  const legacyQna = out.qna as typeof out.qna & { privacyNote?: string; categories?: string[] };
+  delete legacyQna.privacyNote;
+  delete legacyQna.categories;
+  // The Q&A banner was swapped for the small-council hall still.
+  if (out.pageHeroes?.qna?.image === '/images/small-council-chamber.webp') {
+    out.pageHeroes.qna.image = '/images/qna-hall.webp';
   }
   // The Q&A seat was added to the realm map later: a previously published
   // snapshot replaces the array wholesale, so make sure the seat exists.

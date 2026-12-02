@@ -6,15 +6,14 @@
 --
 -- What it creates
 --   • qna_questions — the public board (question, answer, status, pin)
---   • qna_contacts  — the asker's optional email, private side table
 --   • Row Level Security:
 --       anon          → may ask a question (always pending, unanswered)
 --       anon          → may read ONLY answered questions
 --       authenticated → may read everything, answer, pin, hide, delete
 --   • Realtime, so the admin inbox updates the moment a raven arrives
 --
--- The email never leaks: it lives in qna_contacts, which has NO public
--- read policy, and the public board query never touches that table.
+-- No visitor accounts and no contact details: questions are asked with
+-- just the question (and an optional display name).
 --
 -- IMPORTANT: "authenticated" means a committee account, so make sure
 -- public sign-ups are disabled in Supabase:
@@ -28,7 +27,6 @@ create table if not exists public.qna_questions (
   id               uuid primary key default gen_random_uuid(),
   created_at       timestamptz not null default now(),
   question         text not null,
-  category         text not null default 'General',
   asker_name       text,
   status           text not null default 'pending',
   answer           text,
@@ -37,7 +35,6 @@ create table if not exists public.qna_questions (
   answered_by_name text,
   is_pinned        boolean not null default false,
   constraint qna_question_length check (char_length(btrim(question)) between 10 and 1200),
-  constraint qna_category_length check (char_length(btrim(category)) between 1 and 60),
   constraint qna_asker_name_length check (asker_name is null or char_length(btrim(asker_name)) <= 80),
   constraint qna_answer_length check (answer is null or char_length(answer) <= 6000),
   constraint qna_answered_by_name_length check (answered_by_name is null or char_length(btrim(answered_by_name)) <= 80),
@@ -94,58 +91,13 @@ create policy "Committee can delete questions"
   to authenticated
   using (true);
 
--- ---------- 2. PRIVATE CONTACT DETAILS ----------------------
-create table if not exists public.qna_contacts (
-  question_id        uuid primary key references public.qna_questions (id) on delete cascade,
-  created_at         timestamptz not null default now(),
-  email              text,
-  notify_when_answered boolean not null default true,
-  -- set by the qna-notify Edge Function after a "your question was answered" email goes out
-  notified_at        timestamptz,
-  constraint qna_email_length check (email is null or char_length(btrim(email)) <= 200)
-);
-
--- Running qna.sql again upgrades projects created before automatic emails existed.
-alter table public.qna_contacts add column if not exists notified_at timestamptz;
-
-alter table public.qna_contacts enable row level security;
-
--- A visitor may leave contact details for their own newly created question.
-drop policy if exists "Visitors can leave contact details" on public.qna_contacts;
-create policy "Visitors can leave contact details"
-  on public.qna_contacts for insert
-  to anon
-  with check (notified_at is null);
-
--- Only the committee can read / update / remove contact details.
-drop policy if exists "Committee can read contact details" on public.qna_contacts;
-create policy "Committee can read contact details"
-  on public.qna_contacts for select
-  to authenticated
-  using (true);
-
-drop policy if exists "Committee can update contact details" on public.qna_contacts;
-create policy "Committee can update contact details"
-  on public.qna_contacts for update
-  to authenticated
-  using (true)
-  with check (true);
-
-drop policy if exists "Committee can delete contact details" on public.qna_contacts;
-create policy "Committee can delete contact details"
-  on public.qna_contacts for delete
-  to authenticated
-  using (true);
-
--- ---------- 3. GRANTS ---------------------------------------
+-- ---------- 2. GRANTS ---------------------------------------
 -- Supabase normally grants these automatically; listing them keeps the
 -- board working on projects with tightened default privileges.
 grant select, insert on public.qna_questions to anon;
-grant select, insert on public.qna_contacts to anon;
 grant select, insert, update, delete on public.qna_questions to authenticated;
-grant select, insert, update, delete on public.qna_contacts to authenticated;
 
--- ---------- 4. REALTIME -------------------------------------
+-- ---------- 3. REALTIME -------------------------------------
 -- New ravens appear in the admin inbox without a refresh.
 do $$
 begin
@@ -154,6 +106,11 @@ exception
   when duplicate_object then null;
   when undefined_object then null;
 end $$;
+
+-- Older projects created with a previous version may still have a
+-- public.qna_contacts table. It is no longer used by the app; drop it if
+-- you want to tidy up:
+--   drop table if exists public.qna_contacts;
 
 -- ============================================================
 -- DONE. Open /admin → Q&A Inbox. The public page lives at /qna.
