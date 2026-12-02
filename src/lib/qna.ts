@@ -2,13 +2,12 @@
  * Q&A BOARD — data access
  * -----------------------
  * Visitors ask questions and the core organisers answer them from the
- * Admin Console. The questions live in the `qna_questions` table and the
- * (private) contact email in `qna_contacts` — see supabase/qna.sql.
+ * Admin Console. The questions live in the `qna_questions` table — see
+ * supabase/qna.sql.
  *
  * Security model:
  *   • anyone may INSERT a question (always created as `pending`, unanswered)
- *   • anyone may READ only `answered` rows — the asker's email is stored in
- *     a separate table that has no public read policy, so it never leaks
+ *   • anyone may READ only `answered` rows
  *   • only signed-in committee accounts may read everything, answer, hide,
  *     pin or delete
  *
@@ -25,7 +24,6 @@ export interface PublicQnaItem {
   id: string;
   created_at: string;
   question: string;
-  category: string;
   asker_name: string | null;
   answer: string;
   answered_at: string | null;
@@ -38,9 +36,7 @@ export interface AdminQnaItem {
   id: string;
   created_at: string;
   question: string;
-  category: string;
   asker_name: string | null;
-  asker_email: string | null;
   status: QnaStatus;
   answer: string | null;
   answered_at: string | null;
@@ -54,7 +50,6 @@ export interface AdminQnaItem {
 export interface MyQnaQuestion {
   id: string;
   question: string;
-  category: string;
   created_at: string;
 }
 
@@ -109,8 +104,6 @@ export const newId = (): string => {
   return `${rnd()}${rnd()}-${rnd()}-4${rnd().slice(1)}-a${rnd().slice(1)}-${rnd()}${rnd()}${rnd()}`;
 };
 
-const isValidEmail = (email: string): boolean => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
-
 const readLocal = (): AdminQnaItem[] => {
   try {
     const raw = localStorage.getItem(LOCAL_KEY);
@@ -138,9 +131,7 @@ const seedLocal = (): AdminQnaItem[] => {
       id: 'preview-q-1',
       created_at: new Date(now - 1000 * 60 * 60 * 26).toISOString(),
       question: 'Is registration on Tickify open yet, and do I need a pass to watch the segments?',
-      category: 'Registration',
       asker_name: 'A visitor from Chattogram',
-      asker_email: null,
       status: 'answered',
       answer:
         'Official Tickify registration opens soon — the “Register Now” button in the navigation bar turns on the moment it does. Group Segment pre-registration is already live on the Segments page. Watching the public segments on campus is free; only competitors need a pass.',
@@ -153,9 +144,7 @@ const seedLocal = (): AdminQnaItem[] => {
       id: 'preview-q-2',
       created_at: new Date(now - 1000 * 60 * 60 * 9).toISOString(),
       question: 'Can students from other colleges take part in the solo segments?',
-      category: 'Segments & Rules',
       asker_name: null,
-      asker_email: null,
       status: 'answered',
       answer:
         'Yes. Carnaval is a national festival — college and university students from any institution may enter the solo and group segments. Bring your student ID for verification at the registration desk.',
@@ -236,9 +225,9 @@ export const qnaRef = (id: string): string =>
   id.replace(/-/g, '').slice(0, 8).toUpperCase() || '—';
 
 const PUBLIC_COLUMNS =
-  'id, created_at, question, category, asker_name, answer, answered_at, answered_by_name, is_pinned';
+  'id, created_at, question, asker_name, answer, answered_at, answered_by_name, is_pinned';
 const ADMIN_COLUMNS =
-  'id, created_at, question, category, asker_name, status, answer, answered_at, answered_by_name, is_pinned';
+  'id, created_at, question, asker_name, status, answer, answered_at, answered_by_name, is_pinned';
 
 /* ------------------------------------------------------------------ */
 /* Public reads                                                        */
@@ -254,11 +243,10 @@ export async function fetchPublishedQna(): Promise<QnaResult<PublicQnaItem[]>> {
           new Date(b.answered_at ?? b.created_at).getTime() -
             new Date(a.answered_at ?? a.created_at).getTime()
       )
-      .map(({ id, created_at, question, category, asker_name, answer, answered_at, answered_by_name, is_pinned }) => ({
+      .map(({ id, created_at, question, asker_name, answer, answered_at, answered_by_name, is_pinned }) => ({
         id,
         created_at,
         question,
-        category,
         asker_name,
         answer: answer ?? '',
         answered_at,
@@ -290,9 +278,7 @@ export async function fetchPublishedQna(): Promise<QnaResult<PublicQnaItem[]>> {
 
 export interface AskQuestionInput {
   question: string;
-  category: string;
   name?: string;
-  email?: string;
   /** Honeypot — bots fill this, humans never see it. */
   trap?: string;
 }
@@ -302,8 +288,6 @@ export async function askQuestion(
 ): Promise<QnaResult<{ preview: boolean; id: string }>> {
   const question = input.question.trim();
   const name = (input.name ?? '').trim().slice(0, 80);
-  const email = (input.email ?? '').trim().slice(0, 200);
-  const category = (input.category ?? '').trim() || 'General';
 
   if (input.trap) {
     // Silently accept for bots — nothing is stored.
@@ -315,9 +299,6 @@ export async function askQuestion(
   if (question.length > MAX_QUESTION) {
     return { ok: false, error: `Please keep your question under ${MAX_QUESTION} characters.` };
   }
-  if (email && !isValidEmail(email)) {
-    return { ok: false, error: 'That email address does not look right. Leave it empty if you prefer.' };
-  }
   const throttled = checkThrottle();
   if (throttled) return { ok: false, error: throttled };
 
@@ -328,9 +309,7 @@ export async function askQuestion(
       id,
       created_at: new Date().toISOString(),
       question,
-      category,
       asker_name: name || null,
-      asker_email: email || null,
       status: 'pending',
       answer: null,
       answered_at: null,
@@ -339,12 +318,7 @@ export async function askQuestion(
       local: true,
     };
     writeLocal([item, ...items]);
-    rememberMyQuestion({
-      id,
-      question,
-      category,
-      created_at: item.created_at,
-    });
+    rememberMyQuestion({ id, question, created_at: item.created_at });
     recordSubmission();
     return { ok: true, data: { preview: true, id }, preview: true };
   }
@@ -355,22 +329,11 @@ export async function askQuestion(
     const { error } = await supabase.from('qna_questions').insert({
       id,
       question,
-      category,
       asker_name: name || null,
       status: 'pending',
     });
     if (error) throw error;
-
-    // Private contact row — best effort: the question is already saved.
-    if (email) {
-      const { error: contactError } = await supabase
-        .from('qna_contacts')
-        .insert({ question_id: id, email });
-      if (contactError) {
-        console.warn('[cdcc] Q&A contact email was not saved:', contactError.message);
-      }
-    }
-    rememberMyQuestion({ id, question, category, created_at: createdAt });
+    rememberMyQuestion({ id, question, created_at: createdAt });
     recordSubmission();
     return { ok: true, data: { preview: false, id } };
   } catch (err) {
@@ -399,24 +362,7 @@ export async function fetchAllQna(): Promise<QnaResult<AdminQnaItem[]>> {
       .limit(500);
     if (error) throw error;
 
-    const rows = (data ?? []) as Omit<AdminQnaItem, 'asker_email'>[];
-    const ids = rows.map((r) => r.id);
-    const emails: Record<string, string | null> = {};
-    // Chunk the ids so the request URL stays well inside PostgREST limits.
-    for (let i = 0; i < ids.length; i += 100) {
-      const chunk = ids.slice(i, i + 100);
-      const { data: contacts } = await supabase
-        .from('qna_contacts')
-        .select('question_id, email')
-        .in('question_id', chunk);
-      (contacts ?? []).forEach((c: { question_id: string; email: string | null }) => {
-        emails[c.question_id] = c.email;
-      });
-    }
-    return {
-      ok: true,
-      data: rows.map((r) => ({ ...r, asker_email: emails[r.id] ?? null })),
-    };
+    return { ok: true, data: (data ?? []) as AdminQnaItem[] };
   } catch (err) {
     console.error('[cdcc] Could not load the Q&A inbox:', err);
     return { ok: false, data: [], error: explainError(err) };
@@ -469,71 +415,6 @@ export async function publishAnswer(id: string, input: AnswerInput): Promise<Qna
   } catch (err) {
     console.error('[cdcc] Could not publish Q&A answer:', err);
     return { ok: false, error: explainError(err) };
-  }
-}
-
-export interface NotifyOutcome {
-  sent: boolean;
-  reason?:
-    | 'not-answered'
-    | 'no-email'
-    | 'already-sent'
-    | 'not-configured'
-    | 'opted-out'
-    | 'not-found'
-    | 'error';
-  message?: string;
-}
-
-/**
- * Ask the qna-notify Edge Function to email the asker that their answer is
- * published. Optional: if the function/secrets are not deployed the admin
- * console simply falls back to the manual “Email answer” button.
- */
-export async function notifyAsker(
-  questionId: string,
-  opts?: { resend?: boolean }
-): Promise<QnaResult<NotifyOutcome>> {
-  if (!isSupabaseConfigured || !supabase) {
-    return {
-      ok: false,
-      error: 'Automatic email needs Supabase. In preview mode use “Email answer” to reply manually.',
-      preview: true,
-    };
-  }
-  try {
-    const { data, error } = await supabase.functions.invoke('qna-notify', {
-      body: { questionId, resend: Boolean(opts?.resend) },
-    });
-    if (error) {
-      const context = (error as { context?: Response }).context;
-      if (context?.status === 404) {
-        return {
-          ok: false,
-          error:
-            'Automatic email is not set up yet. Deploy the qna-notify function (see ADMIN_GUIDE) or use “Email answer”.',
-        };
-      }
-      if (context && typeof context.json === 'function') {
-        try {
-          const body = (await context.json()) as { message?: string; error?: string };
-          if (body?.message || body?.error) {
-            return { ok: false, error: String(body.message ?? body.error) };
-          }
-        } catch {
-          /* fall through to the generic message */
-        }
-      }
-      throw error;
-    }
-    if (data?.error) return { ok: false, error: String(data.error) };
-    return { ok: true, data: data as NotifyOutcome };
-  } catch (err) {
-    console.error('[cdcc] Could not send the Q&A notification email:', err);
-    return {
-      ok: false,
-      error: 'Could not reach the email service. Use “Email answer” to reply manually.',
-    };
   }
 }
 

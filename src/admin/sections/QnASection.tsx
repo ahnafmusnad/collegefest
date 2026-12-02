@@ -7,7 +7,6 @@ import {
   EyeOff,
   Inbox,
   Loader2,
-  Mail,
   MessageCircleQuestion,
   Pin,
   PinOff,
@@ -21,7 +20,6 @@ import {
   deleteQuestion,
   fetchAllQna,
   formatQnaDate,
-  notifyAsker,
   publishAnswer,
   setPinned,
   setQuestionStatus,
@@ -29,7 +27,7 @@ import {
   type AdminQnaItem,
 } from '../../lib/qna';
 import { isSupabaseConfigured } from '../../lib/supabase';
-import { Area, Card, Field, SectionHeader, StringList, Text } from '../fields';
+import { Area, Card, Field, SectionHeader, Text } from '../fields';
 import type { SectionProps } from '../types';
 
 type InboxTab = 'pending' | 'answered' | 'hidden';
@@ -49,7 +47,6 @@ export default function QnASection({ draft, patch }: SectionProps) {
   const qna = draft.qna;
   const enabled = Boolean(qna.enabled);
 
-  const boardUrl = `${(draft.seo?.defaults?.siteUrl || 'https://carnavaldacc.site').replace(/\/+$/, '')}/qna`;
   const [items, setItems] = useState<AdminQnaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -113,9 +110,7 @@ export default function QnASection({ draft, patch }: SectionProps) {
         return (
           q.question.toLowerCase().includes(term) ||
           (q.answer ?? '').toLowerCase().includes(term) ||
-          q.category.toLowerCase().includes(term) ||
-          (q.asker_name ?? '').toLowerCase().includes(term) ||
-          (q.asker_email ?? '').toLowerCase().includes(term)
+          (q.asker_name ?? '').toLowerCase().includes(term)
         );
       });
   }, [items, tab, query]);
@@ -149,56 +144,14 @@ export default function QnASection({ draft, patch }: SectionProps) {
       return next;
     });
 
-    // If the visitor left an email, try the optional automatic notification.
-    let emailNote = '';
-    if (item.asker_email) {
-      const notified = await notifyAsker(item.id);
-      if (notified.ok && notified.data?.sent) {
-        emailNote = ' The asker has been emailed.';
-      } else if (notified.ok && notified.data?.reason === 'already-sent') {
-        emailNote = ' The asker was already emailed about this answer.';
-      } else if (notified.ok && notified.data?.reason === 'not-configured') {
-        emailNote = ' Automatic email is not configured — use “Email answer” to notify them.';
-      } else {
-        emailNote = ' Email was not sent — use “Email answer” to reply manually.';
-      }
-    }
-
     setBusyId(null);
     flash(
-      (item.status === 'answered'
+      item.status === 'answered'
         ? 'Answer updated — the board is live.'
-        : 'Answer published to the Q&A board.') + emailNote
+        : 'Answer published to the Q&A board.'
     );
     await refresh();
     if (item.status !== 'answered') setTab('answered');
-  };
-
-  const handleNotify = async (item: AdminQnaItem) => {
-    setBusyId(item.id);
-    setError(null);
-    const result = await notifyAsker(item.id);
-    setBusyId(null);
-    if (!result.ok) {
-      setError(result.error ?? 'Could not send the email.');
-      return;
-    }
-    const outcome = result.data;
-    if (outcome?.sent) {
-      flash('Email sent to the asker.');
-    } else if (outcome?.reason === 'already-sent') {
-      flash('That asker was already emailed about this answer. Use “Email answer” to reply again manually.');
-    } else if (outcome?.reason === 'not-configured') {
-      setError(
-        'Automatic email is not set up yet. See ADMIN_GUIDE → “Automatic answered emails”, or use “Email answer”.'
-      );
-    } else if (outcome?.reason === 'no-email') {
-      setError('This visitor did not leave an email address.');
-    } else if (outcome?.reason === 'not-answered') {
-      setError('Publish the answer first, then notify the asker.');
-    } else {
-      flash('No email was sent.');
-    }
   };
 
   const handleStatus = async (item: AdminQnaItem, status: 'pending' | 'answered' | 'hidden') => {
@@ -315,10 +268,8 @@ export default function QnASection({ draft, patch }: SectionProps) {
                 : 'Preview mode — questions and answers are kept in this browser only. Run supabase/qna.sql and connect Supabase to go live.'}
             </p>
             <p className="mt-1.5 text-[11px] leading-snug text-ash">
-              Visitors never sign up. Their question becomes public once you answer it; if they left an
-              email, <strong className="text-bone-dim">Notify asker</strong> emails them automatically once the
-              optional <code>qna-notify</code> function is deployed — otherwise use{' '}
-              <strong className="text-bone-dim">Email answer</strong> for a manual reply.
+              Visitors never sign up and leave no contact details. Their question becomes public on the
+              board below as soon as you answer it.
             </p>
           </div>
           <button
@@ -363,7 +314,7 @@ export default function QnASection({ draft, patch }: SectionProps) {
           <input
             type="search"
             className={`${fieldClass} pl-9`}
-            placeholder="Search by question, answer, name or email…"
+            placeholder="Search by question, answer or name…"
             aria-label="Search the Q&A inbox"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -437,27 +388,13 @@ export default function QnASection({ draft, patch }: SectionProps) {
                 <Card
                   key={item.id}
                   title={item.question}
-                  subtitle={`${item.category} · ${formatQnaDate(item.created_at)}${item.local ? ' · preview' : ''}`}
+                  subtitle={`${formatQnaDate(item.created_at)}${item.local ? ' · preview' : ''}`}
                 >
                   <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-bone-dim">
                     <span className="inline-flex items-center gap-1.5">
                       <User className="h-3.5 w-3.5 text-ash" aria-hidden="true" />
                       {item.asker_name || 'Anonymous'}
                     </span>
-                    {item.asker_email ? (
-                      <a
-                        href={`mailto:${item.asker_email}`}
-                        className="inline-flex items-center gap-1.5 text-gold-2 underline decoration-gold/40 underline-offset-2 hover:text-white"
-                      >
-                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                        {item.asker_email}
-                      </a>
-                    ) : (
-                      <span className="inline-flex items-center gap-1.5 text-ash">
-                        <Mail className="h-3.5 w-3.5" aria-hidden="true" />
-                        No email left
-                      </span>
-                    )}
                     {item.is_pinned && (
                       <span className="inline-flex items-center gap-1 rounded-full border border-[#8a6a2a]/70 bg-[#3a2a0e]/60 px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.14em] text-[#f4da9c]">
                         <Pin className="h-2.5 w-2.5" aria-hidden="true" /> Pinned
@@ -487,34 +424,6 @@ export default function QnASection({ draft, patch }: SectionProps) {
                       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
                       {item.status === 'answered' ? 'Update answer' : 'Answer & publish'}
                     </button>
-
-                    {item.status === 'answered' && item.asker_email && (
-                      <button
-                        type="button"
-                        disabled={busy}
-                        onClick={() => void handleNotify(item)}
-                        className="inline-flex items-center gap-2 rounded-lg border border-crimson-2/60 bg-crimson/30 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-gold-2 transition-colors hover:bg-crimson/50 disabled:opacity-50"
-                        title="Email the asker automatically"
-                      >
-                        {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-                        Notify asker
-                      </button>
-                    )}
-
-                    {item.status === 'answered' && item.asker_email && item.answer && (
-                      <a
-                        href={`mailto:${item.asker_email}?subject=${encodeURIComponent(
-                          'Your question about Carnaval da Chittagong College'
-                        )}&body=${encodeURIComponent(
-                          `You asked:\n${item.question}\n\nOur answer:\n${item.answer}\n\nRead it on the Q&A board: ${boardUrl}\n\n— ${item.answered_by_name || signature}`
-                        )}`}
-                        className="inline-flex items-center gap-2 rounded-lg border border-[#2f6b57] bg-[#0c2a22]/60 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#9fe7c4] transition-colors hover:bg-[#133a2f]"
-                        title="Open your mail app with the question and answer prefilled"
-                      >
-                        <Mail className="h-3.5 w-3.5" />
-                        Email answer
-                      </a>
-                    )}
 
                     {item.status === 'answered' && (
                       <button
@@ -588,7 +497,7 @@ export default function QnASection({ draft, patch }: SectionProps) {
       {/* ---------------- page wording ---------------- */}
       <details className="group mt-6 rounded-xl border border-iron bg-ink-2/80">
         <summary className="cursor-pointer select-none px-4 py-3 font-cinzel text-[14px] font-bold text-bone transition-colors hover:text-gold-2 sm:px-5">
-          Page wording, categories &amp; closed notice
+          Page wording &amp; closed notice
           <span className="ml-3 font-sans text-[10px] font-normal uppercase tracking-[0.2em] text-ash">
             optional
           </span>
@@ -610,18 +519,6 @@ export default function QnASection({ draft, patch }: SectionProps) {
           <Field label="Response-time note" hint="Shown under the submit button.">
             <Text value={qna.responseNote} onChange={(v) => patch((d) => { d.qna.responseNote = v; })} />
           </Field>
-          <Field label="Privacy note" hint="Explains the optional email field.">
-            <Area rows={2} value={qna.privacyNote} onChange={(v) => patch((d) => { d.qna.privacyNote = v; })} />
-          </Field>
-          <Field label="Category options" hint="The chips a visitor chooses from. Keep them short.">
-            <StringList
-              values={qna.categories}
-              onChange={(v) => patch((d) => { d.qna.categories = v; })}
-              placeholder="e.g. Registration"
-              addLabel="Add category"
-            />
-          </Field>
-
           <div className="border-t border-iron/60 pt-4">
             <div className="grid gap-3 md:grid-cols-2">
               <Field label="Answers section heading">
@@ -655,8 +552,8 @@ export default function QnASection({ draft, patch }: SectionProps) {
       </details>
 
       <p className="mt-5 text-[11px] leading-snug text-ash">
-        Tip: questions and answers are stored in the <code>qna_questions</code> table. The asker’s email is stored
-        separately in <code>qna_contacts</code> and is never readable by visitors.
+        Tip: questions and answers are stored in the <code>qna_questions</code> table. Visitors never need an
+        account, and no contact details are collected.
       </p>
     </div>
   );

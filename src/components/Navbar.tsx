@@ -70,34 +70,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               className="flex items-center gap-1.5 sm:gap-3 text-left shrink-0 focus:outline-none"
             >
               <img src="/images/college-crest.webp" alt="Chittagong College crest" className="h-9 md:h-10 w-auto" />
-              <span className="brand-sigil font-cinzel-dec text-sm sm:text-base md:text-lg tracking-wide">CARNAVAL</span>
+              <span className="brand-sigil font-cinzel-dec text-xs tracking-wide min-[380px]:text-sm sm:text-base md:text-lg">
+                CARNAVAL
+              </span>
             </a>
 
             {/* Right Action Icons */}
             <div className="flex items-center gap-2 md:gap-3 shrink-0 mr-2 sm:mr-4">
-              {/* Q&A — always visible while the board is open */}
-              {qnaEnabled && (
-                <a
-                  href="/qna"
-                  onClick={(e) => {
-                    if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
-                      e.preventDefault();
-                      handleNavClick('qna');
-                    }
-                  }}
-                  aria-label="Questions & Answers — ask the organisers"
-                  title="Questions & Answers"
-                  className={`inline-flex items-center gap-2 border px-2.5 py-2.5 font-cinzel text-[11px] font-semibold uppercase tracking-[0.16em] transition-colors sm:px-3 ${
-                    currentPage === 'qna'
-                      ? 'border-gold/70 bg-crimson/40 text-white'
-                      : 'border-gold/45 bg-ink-2/60 text-gold-2 hover:border-gold/80 hover:text-white'
-                  }`}
-                >
-                  <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">Q&amp;A</span>
-                </a>
-              )}
-
               {/* Snowfall Intensity Toggle */}
               <button
                 onClick={onToggleSnow}
@@ -107,6 +86,24 @@ export const Navbar: React.FC<NavbarProps> = ({
               >
                 <CloudSnow className="w-4 h-4" />
               </button>
+
+              {/* Q&A — a proper button, matching the menu trigger */}
+              {qnaEnabled && (
+                <button
+                  type="button"
+                  onClick={() => handleNavClick('qna')}
+                  aria-label="Questions and Answers — ask the organisers"
+                  title="Questions & Answers"
+                  className={`ghost-btn round-btn group relative flex items-center gap-1.5 border px-2.5 py-2.5 text-gold-2 sm:gap-2.5 sm:px-3 ${
+                    currentPage === 'qna' ? 'border-gold/80 text-white' : 'border-gold/40'
+                  }`}
+                >
+                  <MessageCircleQuestion className="h-4 w-4" aria-hidden="true" />
+                  <span className="font-cinzel text-[10px] font-semibold uppercase tracking-[0.16em] sm:text-[11px]">
+                    Q&amp;A
+                  </span>
+                </button>
+              )}
 
               {/* REGISTER (TICKIFY) CTA — or Opening Soon status badge when portal is closed */}
               {registrationOpen ? (

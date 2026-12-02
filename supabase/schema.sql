@@ -90,6 +90,6 @@ end $$;
 
 -- ---------- 5. Q&A BOARD -------------------------------------
 -- The public Q&A service has its own file: run supabase/qna.sql too.
--- It creates qna_questions (public board) + qna_contacts (private emails),
--- with policies that let visitors ask and read answered questions only,
--- while signed-in committee accounts answer from /admin → Q&A Inbox.
+-- It creates qna_questions (public board) with policies that let visitors
+-- ask and read answered questions only, while signed-in committee accounts
+-- answer from /admin → Q&A Inbox.

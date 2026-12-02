@@ -16,8 +16,8 @@ Git, no rebuild — press **Save & Publish** and the whole site updates live.
 ### Step 2 — Create the tables & security rules
 1. In the Supabase dashboard, open **SQL Editor** → **New query**.
 2. Paste the entire contents of [`supabase/schema.sql`](supabase/schema.sql) and press **Run**.
-3. Open **New query** again, paste [`supabase/qna.sql`](supabase/qna.sql) and press **Run** — this creates the public Q&A board (`qna_questions` + private `qna_contacts`), its Row Level Security policies and realtime updates.
-4. Together they create: the `site_content` table (the single published content document), the `site-images` public bucket (uploaded photos), the Q&A tables, and Row Level Security policies — **everyone can read the site and answered questions; only signed-in committee accounts can change content or answer questions.**
+3. Open **New query** again, paste [`supabase/qna.sql`](supabase/qna.sql) and press **Run** — this creates the public Q&A board (`qna_questions`), its Row Level Security policies and realtime updates.
+4. Together they create: the `site_content` table (the single published content document), the `site-images` public bucket (uploaded photos), the Q&A board, and Row Level Security policies — **everyone can read the site and answered questions; only signed-in committee accounts can change content or answer questions.**
 
 ### Step 3 — Create committee accounts
 1. **Authentication → Users → Add user → Create new user**.
@@ -78,42 +78,17 @@ The public page lives at **`/qna`** and is linked from the navbar, the menu, the
 1. **Turn it on/off** — Admin Console → **Q&A Inbox** → the **Q&A Service** switch. On: the link appears everywhere and the ask form is live. Off: the link disappears from the navbar, menu and footer, and `/qna` shows your closed notice instead. The switch is part of the content document, so press **Save & Publish**.
 2. **Answer a question** — open **Q&A Inbox → Needs an answer**, write the answer and press **Answer & publish**. It appears on `/qna` immediately (no publish needed) and a **Published / Updated** toast confirms it. The name under the answer comes from the **“Sign answers as”** field (default *Core Organising Committee*).
 3. **Pin** — the pin button keeps an important answer at the top of the board.
-4. **Hide / delete** — hide spam, duplicates or anything private; the asker's question is never shown publicly until it is answered. Delete removes it and the private contact record for good.
-5. **Privacy** — visitors may leave an optional email. It is stored in `qna_contacts`, which **visitors cannot read**; only signed-in committee accounts see it in the inbox. The email is not sent automatically — reply from your own mail app using the mail link on the card.
-6. **Wording & categories** — expand **Page wording, categories & closed notice** in the Q&A section to edit the ask-card copy, response note, privacy note, board headings, empty state, categories and the closed message. The big photo banner is under **Page Headers → Q&A page header**.
+4. **Hide / delete** — hide spam, duplicates or anything private; the asker's question is never shown publicly until it is answered. Delete removes it for good.
+5. **Wording** — expand **Page wording & closed notice** in the Q&A section to edit the ask-card copy, response note, board headings, empty state and the closed message. The big photo banner is under **Page Headers → Q&A page header**.
 
 #### Do visitors need an account?
-**No.** Visitors ask as guests — name and email are both optional. Only the committee signs in (to `/admin`) to answer.
+**No.** Visitors ask as guests, and the only detail they can leave is an optional display name. No email or account is ever requested. Only the committee signs in (to `/admin`) to answer.
 
 #### How does a visitor know their question was answered?
-1. **The Q&A board itself.** Every published answer is listed at `/qna` (newest first, pinned on top). The visitor can refresh that page any time, or use search/filters.
+1. **The Q&A board itself.** Every published answer is listed at `/qna` (newest first, pinned on top). The visitor can refresh that page any time, or search the answers.
 2. **“Your Ravens” tracker.** After asking, the question is saved in *that browser* and shown in a **Your Ravens** panel on `/qna`, with a reference code and status: *Waiting for an answer* → *Answered*, plus a “Read the Council’s answer” jump-link. No account needed. Clearing browser data or switching device loses this local tracker.
-3. **Direct email (optional).** If the visitor left an email, open the answered card in the admin inbox and either press **Notify asker** (automatic email — needs the one-time setup below) or **Email answer** (opens your mail app with the question, official answer and board link prefilled).
 
-#### Optional: automatic “your question was answered” emails
-
-Out of the box the email is only stored for the committee — nothing is sent automatically. To turn on automatic emails:
-
-1. **Re-run [`supabase/qna.sql`](supabase/qna.sql)** — it adds the `notified_at` column used to avoid duplicate sends.
-2. Create a free account at [resend.com](https://resend.com), add and verify the **`carnavaldacc.site`** domain (DNS records), then create an **API key**.
-3. Install the [Supabase CLI](https://supabase.com/docs/guides/cli), then from this repository:
-   ```bash
-   supabase login
-   supabase link --project-ref YOUR_PROJECT_REF
-   supabase functions deploy qna-notify
-   supabase secrets set \
-     RESEND_API_KEY=re_your_key \
-     QNA_FROM_EMAIL="Carnaval Q&A <qna@carnavaldacc.site>" \
-     QNA_REPLY_TO="carnavaldactgclg@gmail.com" \
-     QNA_SITE_URL="https://carnavaldacc.site"
-   ```
-4. Ask a test question on `/qna` with your own email, answer it from **Q&A Inbox**, and check your inbox. The card should show **Notify asker** for automatic sends and **Email answer** as the manual fallback.
-
-Notes:
-- Only **`RESEND_API_KEY`** is strictly required at send time; `QNA_FROM_EMAIL` must be an address on the verified domain (Resend rejects unverified senders).
-- Without these secrets the site keeps working: publishing an answer just reports that automatic email isn’t configured.
-- `notified_at` stops the same answer being emailed twice. The **Notify asker** button will say the asker was already emailed; use **Email answer** if you need to reply again.
-- Resend’s free tier (100 emails/day) is plenty for a festival. Any other provider can be used by editing `supabase/functions/qna-notify/index.ts`.
+There is no automatic notification and no email is collected — the public board and the local tracker are the only follow-up paths.
 
 ### Good to know
 - **Multiple editors at once:** if someone else publishes while you're editing, your unsaved draft is never overwritten — but when in doubt, save first, then hard-refresh (`Ctrl+F5`).
@@ -140,7 +115,6 @@ Notes:
 | “row-level security policy violated” on save | You’re signed out or the policies weren't installed — re-run `supabase/schema.sql`, sign in again. |
 | Uploaded image doesn’t appear | Bucket missing/not public — re-run the storage part of `schema.sql`. |
 | Q&A page says “board is not set up yet” | The Q&A tables are missing — run [`supabase/qna.sql`](supabase/qna.sql) in the Supabase SQL Editor. |
-| Askers say they can’t find their answer | Answers are public at `/qna`; the **Your Ravens** tracker only works in the browser that asked. If they left an email, use **Notify asker** / **Email answer** in the admin inbox. |
-| “Automatic email is not set up yet” | Enable the optional `qna-notify` function — see **Q&A → Optional: automatic answered emails**. Until then, **Email answer** works. |
+| Askers say they can’t find their answer | Answers are public at `/qna`; the **Your Ravens** tracker only works in the browser that asked. |
 | Site still shows old text | Hard-refresh; check the Publish toast said “Published”; check Supabase table `site_content` has row `published`. |
 | Accidentally deleted everything | PublishSection → Restore from your latest backup `.json`. |

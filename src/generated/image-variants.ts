@@ -145,6 +145,11 @@ export const IMAGE_VARIANTS: Record<string, number[]> = {
     480,
     800
   ],
+  "/qna-hall.webp": [
+    480,
+    800,
+    1200
+  ],
   "/realm-map.webp": [
     480,
     800,

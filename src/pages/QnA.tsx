@@ -9,7 +9,6 @@ import {
   Inbox,
   Loader2,
   Lock,
-  Mail,
   MessageCircleQuestion,
   Pin,
   RefreshCw,
@@ -58,14 +57,11 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
-  const [category, setCategory] = useState('All');
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [refreshToken, setRefreshToken] = useState(0);
 
   /* ---------------- form state ---------------- */
   const [name, setName] = useState('');
-  const [email, setEmail] = useState('');
-  const [formCategory, setFormCategory] = useState(qna.categories[0] ?? 'General');
   const [question, setQuestion] = useState('');
   const [trap, setTrap] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -100,23 +96,15 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [items]);
 
-  const categories = useMemo(() => {
-    const extras = items.map((i) => i.category).filter(Boolean);
-    return ['All', ...Array.from(new Set([...qna.categories, ...extras]))];
-  }, [items, qna.categories]);
-
   const filtered = useMemo(() => {
     const term = search.trim().toLowerCase();
-    return items.filter((item) => {
-      if (category !== 'All' && item.category !== category) return false;
-      if (!term) return true;
-      return (
+    if (!term) return items;
+    return items.filter(
+      (item) =>
         item.question.toLowerCase().includes(term) ||
-        item.answer.toLowerCase().includes(term) ||
-        item.category.toLowerCase().includes(term)
-      );
-    });
-  }, [items, search, category]);
+        item.answer.toLowerCase().includes(term)
+    );
+  }, [items, search]);
 
   const toggleOpen = (id: string) => {
     setOpenIds((prev) => {
@@ -135,6 +123,25 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
     }, 500);
   };
 
+  // The FAQ lives at the bottom of the home page — take visitors there,
+  // not to the Chronicle page.
+  const goToFaq = () => {
+    if (!onNavigate) {
+      window.location.href = '/#faq';
+      return;
+    }
+    onNavigate('home');
+    const scroll = (attempt = 0) => {
+      const el = document.getElementById('faq');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        return;
+      }
+      if (attempt < 12) window.setTimeout(() => scroll(attempt + 1), 120);
+    };
+    window.setTimeout(scroll, 220);
+  };
+
   const resetForm = () => {
     setQuestion('');
     setSubmitError(null);
@@ -151,13 +158,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
     if (submitting) return;
     setSubmitting(true);
     setSubmitError(null);
-    const result = await askQuestion({
-      question,
-      category: formCategory,
-      name,
-      email,
-      trap,
-    });
+    const result = await askQuestion({ question, name, trap });
     setSubmitting(false);
     if (!result.ok) {
       setSubmitError(result.error ?? 'Could not send your question. Please try again.');
@@ -172,7 +173,6 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
 
   const readMyAnswer = (id: string) => {
     setSearch('');
-    setCategory('All');
     setOpenIds((prev) => new Set(prev).add(id));
     window.setTimeout(() => {
       document.getElementById(`qna-answer-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -194,7 +194,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
       <div className="pt-24 pb-24 px-4 text-bone">
         <div className="mx-auto max-w-7xl">
           <PageHero
-            image={hero?.image ?? '/images/small-council-chamber.webp'}
+            image={hero?.image ?? '/images/qna-hall.webp'}
             eyebrow={hero?.eyebrow ?? 'The Raven’s Court'}
             title={hero?.title ?? 'Ask the Small Council'}
             description={hero?.description ?? ''}
@@ -210,9 +210,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
               {qna.closedMessage}
             </p>
             <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
-              <Button onClick={() => (onNavigate ? onNavigate('description') : (window.location.href = '/description'))}>
-                Read the Fest Chronicle
-              </Button>
+              <Button onClick={goToFaq}>Read the FAQ</Button>
               <Button
                 variant="secondary"
                 onClick={() => (onNavigate ? onNavigate('home') : (window.location.href = '/'))}
@@ -233,7 +231,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
     <div className="pt-24 pb-24 text-bone">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <PageHero
-          image={hero?.image ?? '/images/small-council-chamber.webp'}
+          image={hero?.image ?? '/images/qna-hall.webp'}
           eyebrow={hero?.eyebrow ?? 'The Raven’s Court'}
           title={hero?.title ?? 'Ask the Small Council'}
           description={hero?.description ?? qna.formIntro}
@@ -315,31 +313,6 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                   </div>
                 ) : (
                   <form onSubmit={handleSubmit} className="mt-7 space-y-5">
-                    <div>
-                      <span className={labelClass}>What is it about?</span>
-                      <div className="flex flex-wrap gap-2" role="radiogroup" aria-label="Question category">
-                        {(qna.categories.length > 0 ? qna.categories : ['General']).map((cat) => {
-                          const active = formCategory === cat;
-                          return (
-                            <button
-                              key={cat}
-                              type="button"
-                              role="radio"
-                              aria-checked={active}
-                              onClick={() => setFormCategory(cat)}
-                              className={`rounded-full border px-3 py-1.5 font-cinzel text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
-                                active
-                                  ? 'border-gold/70 bg-crimson/40 text-gold-2'
-                                  : 'border-iron bg-ink/70 text-bone-dim hover:border-gold/50 hover:text-bone'
-                              }`}
-                            >
-                              {cat}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-
                     <label className="block">
                       <span className={labelClass}>Your question</span>
                       <textarea
@@ -357,45 +330,21 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                       </span>
                     </label>
 
-                    <div className="grid gap-4 sm:grid-cols-2">
-                      <label className="block">
-                        <span className={labelClass}>Your name <em className="font-sans not-italic text-ash">(optional)</em></span>
-                        <div className="relative">
-                          <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash" aria-hidden="true" />
-                          <input
-                            type="text"
-                            className={`${fieldClass} pl-9`}
-                            placeholder="How should we address you?"
-                            value={name}
-                            maxLength={80}
-                            autoComplete="name"
-                            onChange={(e) => setName(e.target.value)}
-                          />
-                        </div>
-                      </label>
-                      <label className="block">
-                        <span className={labelClass}>Email <em className="font-sans not-italic text-ash">(optional)</em></span>
-                        <div className="relative">
-                          <Mail className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash" aria-hidden="true" />
-                          <input
-                            type="email"
-                            className={`${fieldClass} pl-9`}
-                            placeholder="you@example.com"
-                            value={email}
-                            maxLength={200}
-                            autoComplete="email"
-                            onChange={(e) => setEmail(e.target.value)}
-                          />
-                        </div>
-                      </label>
-                    </div>
-
-                    {qna.privacyNote && (
-                      <p className="flex items-start gap-2 text-[11px] leading-relaxed text-ash">
-                        <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-gold/70" aria-hidden="true" />
-                        <span>{qna.privacyNote}</span>
-                      </p>
-                    )}
+                    <label className="block sm:max-w-sm">
+                      <span className={labelClass}>Your name <em className="font-sans not-italic text-ash">(optional)</em></span>
+                      <div className="relative">
+                        <User className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-ash" aria-hidden="true" />
+                        <input
+                          type="text"
+                          className={`${fieldClass} pl-9`}
+                          placeholder="How should we address you?"
+                          value={name}
+                          maxLength={80}
+                          autoComplete="name"
+                          onChange={(e) => setName(e.target.value)}
+                        />
+                      </div>
+                    </label>
 
                     {/* honeypot — hidden from humans */}
                     <div className="absolute left-[-9999px] top-auto h-px w-px overflow-hidden" aria-hidden="true">
@@ -452,7 +401,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                     {
                       icon: Send,
                       title: 'Send your question',
-                      body: 'Pick a category, write your question, and add your email only if you want a reply.',
+                      body: 'Write your question in your own words — no account or form-filling needed.',
                     },
                     {
                       icon: ShieldCheck,
@@ -493,13 +442,14 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                   <p className="mt-1.5 text-[12px] leading-relaxed text-bone-dim">
                     The home-page FAQ already answers the most common questions about passes, dates and venues.
                   </p>
-                  <a
-                    href="/description"
+                  <button
+                    type="button"
+                    onClick={goToFaq}
                     className="mt-3 inline-flex items-center gap-2 border border-iron/80 bg-ink/60 px-3 py-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-2 transition-colors hover:border-gold/60 hover:text-white"
                   >
-                    Read the Fest Chronicle
+                    Read the FAQ
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                  </a>
+                  </button>
                 </div>
               </aside>
             </Reveal>
@@ -519,8 +469,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
               </h2>
               <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-bone-dim">
                 Follow the questions you sent from this browser. A question is private until an organiser
-                answers it — then it is published on the board below. No account needed. If you left an
-                email, the committee can also reply to you directly.
+                answers it — then it is published on the board below. No account needed.
               </p>
             </div>
 
@@ -540,9 +489,6 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="rounded border border-iron/80 bg-ink px-2 py-0.5 font-cinzel text-[9px] font-semibold uppercase tracking-[0.16em] text-ash">
                             Ref {qnaRef(mine.id)}
-                          </span>
-                          <span className="rounded-full border border-iron/80 bg-ink px-2 py-0.5 font-cinzel text-[8.5px] font-semibold uppercase tracking-[0.16em] text-gold-2">
-                            {mine.category}
                           </span>
                           <span className="text-[10px] uppercase tracking-[0.14em] text-ash">
                             {formatQnaDate(mine.created_at)}
@@ -637,7 +583,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
             </div>
           </div>
 
-          {/* search + filters */}
+          {/* search */}
           <div className="mt-6 space-y-4">
             <div className="relative max-w-xl">
               <Search className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-ash" aria-hidden="true" />
@@ -649,29 +595,6 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                 aria-label="Search answers"
                 className={`${fieldClass} pl-10`}
               />
-            </div>
-            <div className="flex flex-wrap gap-2" role="group" aria-label="Filter answers by category">
-              {categories.map((cat) => {
-                const active = category === cat;
-                const count =
-                  cat === 'All' ? items.length : items.filter((i) => i.category === cat).length;
-                return (
-                  <button
-                    key={cat}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setCategory(cat)}
-                    className={`rounded-full border px-3 py-1.5 font-cinzel text-[10px] font-semibold uppercase tracking-[0.14em] transition-colors ${
-                      active
-                        ? 'border-gold/70 bg-crimson/40 text-gold-2'
-                        : 'border-iron bg-ink-2/60 text-bone-dim hover:border-gold/50 hover:text-bone'
-                    }`}
-                  >
-                    {cat}
-                    <span className="ml-1.5 text-[9px] opacity-70">{count}</span>
-                  </button>
-                );
-              })}
             </div>
           </div>
 
@@ -724,11 +647,11 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
               <div className="rounded-xl border border-iron/70 bg-ink-2/50 p-8 text-center">
                 <Search className="mx-auto h-7 w-7 text-ash" aria-hidden="true" />
                 <p className="mt-3 text-sm text-bone-dim">
-                  No answer matches “{search || category}”. Try a different search, or ask the Council directly.
+                  No answer matches “{search}”. Try a different search, or ask the Council directly.
                 </p>
                 <button
                   type="button"
-                  onClick={() => { setSearch(''); setCategory('All'); }}
+                  onClick={() => setSearch('')}
                   className="mt-4 inline-flex items-center gap-2 border border-iron px-3 py-2 font-cinzel text-[10px] uppercase tracking-[0.16em] text-gold-2 hover:border-gold/50"
                 >
                   Clear filters
@@ -765,9 +688,6 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex flex-wrap items-center gap-2">
-                              <span className="rounded-full border border-iron/80 bg-ink px-2 py-0.5 font-cinzel text-[8.5px] font-semibold uppercase tracking-[0.16em] text-gold-2">
-                                {item.category}
-                              </span>
                               {item.is_pinned && (
                                 <span className="inline-flex items-center gap-1 rounded-full border border-[#8a6a2a]/70 bg-[#3a2a0e]/60 px-2 py-0.5 font-cinzel text-[8.5px] font-semibold uppercase tracking-[0.16em] text-[#f4da9c]">
                                   <Pin className="h-2.5 w-2.5" aria-hidden="true" /> Pinned
@@ -841,10 +761,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate }) => {
                 </div>
                 <div className="flex flex-wrap gap-3">
                   <Button onClick={scrollToForm}>Ask the Council</Button>
-                  <Button
-                    variant="secondary"
-                    onClick={() => (onNavigate ? onNavigate('description') : (window.location.href = '/description'))}
-                  >
+                  <Button variant="secondary" onClick={goToFaq}>
                     Browse the FAQ
                   </Button>
                 </div>
