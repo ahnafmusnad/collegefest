@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { ChevronLeft, ChevronRight, Gem, UserRound, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import type { Adjudicator } from '../content/defaultContent';
 
 interface Props { members: Adjudicator[]; onClose: () => void }
@@ -114,7 +114,7 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
         {count ? <>
           <div
             ref={trackRef}
-            className={`mt-5 flex items-stretch gap-4 snap-x snap-mandatory overflow-x-auto no-scrollbar select-none overscroll-x-contain ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            className={`mt-5 flex items-stretch gap-4 py-5 snap-x snap-mandatory overflow-x-auto no-scrollbar select-none overscroll-x-contain ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
             role="region" aria-label="Adjudicator cards" aria-roledescription="carousel"
             onPointerDown={e => {
               if (e.pointerType !== 'mouse' || e.button !== 0) return;
@@ -129,28 +129,31 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
             onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
           >
             {[0, 1, 2].flatMap(copy => members.map((member, i) => (
-              <article key={`${copy}-${member.id}`} aria-hidden={copy !== 1 || i !== index} aria-label={`${i + 1} of ${count}: ${member.name || 'Adjudicator to be announced'}`} aria-roledescription="slide" className={`grid w-[88%] shrink-0 snap-center grid-cols-[42%_58%] overflow-hidden border border-[#5bc9d6]/35 bg-[#071819] shadow-[0_14px_35px_rgba(0,0,0,0.4)] transition-opacity duration-500 ${i === index ? 'opacity-100' : 'opacity-55'}`}>
+              <article key={`${copy}-${member.id}`} aria-hidden={copy !== 1 || i !== index} aria-label={`${i + 1} of ${count}: ${member.name || 'Adjudicator to be announced'}`} aria-roledescription="slide" className={`grid w-[78%] sm:w-[68%] shrink-0 snap-center grid-cols-[42%_58%] items-start transition-all duration-500 ease-out ${i === index ? 'scale-100 opacity-100' : 'scale-90 opacity-45'}`}>
                 {/* The same framed portrait and circular photo as the Small Council. */}
-                <div className="flex flex-col items-center justify-start border-r border-[#5bc9d6]/25 bg-ink/50 px-2 py-4 sm:px-4 sm:py-6">
+                <div className="flex flex-col items-center justify-start px-1 sm:px-3">
                   <div className="relative w-full max-w-[232px] aspect-[2/3] shrink-0" style={{ background: '#020a0b url(/images/council-card-frame.webp) center / 100% 100% no-repeat' }}>
-                    {member.image ? <img src={member.image} alt={`Portrait of ${member.name || 'adjudicator'}`} draggable={false} className="absolute left-1/2 top-[45.2%] aspect-square w-[66%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-2/50 object-cover" /> : <span className="absolute left-1/2 top-[45.2%] flex aspect-square w-[66%] -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-iron/40 text-[#8ce8f2]/45"><UserRound className="h-1/2 w-1/2" strokeWidth={0.8} /></span>}
+                    {member.image ? <img src={member.image} alt={`Portrait of ${member.name || 'adjudicator'}`} draggable={false} className="absolute left-1/2 top-[45.2%] aspect-square w-[66%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-2/50 object-cover" /> : <span className="absolute left-0 right-0 top-[45.2%] -translate-y-1/2 text-center font-cinzel-dec text-3xl leading-none text-gold-2 sm:text-6xl">{member.name ? member.name.split(/\s+/).slice(0, 2).map(part => part[0]).join('').toUpperCase() : '?'}</span>}
                     <span className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_70%_at_50%_-10%,rgba(231,227,216,0.08),transparent_60%)]" />
                   </div>
                   <h3 className="mt-3 text-center font-cinzel text-xs font-bold leading-snug text-gold-2 sm:text-lg">{member.name || 'Adjudicator to be announced'}</h3>
                   {!member.image && <span className="mt-2 text-center font-cinzel text-[8px] uppercase tracking-[0.12em] text-ash sm:text-[9px]">Portrait coming soon</span>}
                 </div>
-                <div className="min-w-0 p-3 sm:p-6">
+                <div className="min-w-0 px-2 pt-2 sm:px-5 sm:pt-5">
                   <p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.18em] text-[#8ce8f2] sm:text-[10px]">Institution &amp; Title</p>
                   <p className="mt-2 font-garamond text-sm italic leading-snug text-[#c4e7e2] sm:text-lg">{member.institution || 'Details coming soon'}</p>
-                  {member.achievements.filter(Boolean).length > 0 && <div className="mt-4 border-t border-[#5bc9d6]/20 pt-4"><p className="flex items-center gap-2 font-cinzel text-[9px] font-bold uppercase tracking-[0.18em] text-[#8ce8f2] sm:text-[10px]"><Gem size={13} /> Achievements</p><ul className="mt-3 space-y-2">{member.achievements.filter(Boolean).map((item, j) => <li key={j} className="flex gap-2 text-xs leading-relaxed text-bone-dim sm:text-sm"><span className="mt-1.5 h-1.5 w-1.5 shrink-0 rotate-45 bg-gold-2" />{item}</li>)}</ul></div>}
-                  <span className="mt-5 block font-cinzel text-[9px] tracking-[0.2em] text-ash">{String(i + 1).padStart(2, '0')} / {String(count).padStart(2, '0')}</span>
+                  {member.achievements.filter(Boolean).length > 0 && <div className="mt-5"><p className="font-cinzel text-[9px] font-bold uppercase tracking-[0.18em] text-[#8ce8f2] sm:text-[10px]">Achievements</p><ol className="mt-3 list-decimal space-y-2 pl-4">{member.achievements.filter(Boolean).map((item, j) => <li key={j} className="text-xs leading-relaxed text-bone-dim sm:text-sm">{item}</li>)}</ol></div>}
                 </div>
               </article>
             )))}
           </div>
           <div className="mt-4 flex items-center justify-between gap-3">
             <button type="button" onClick={() => go(-1)} aria-label="Previous adjudicator" className="border border-[#5bc9d6]/40 p-2 text-[#a8e1dd] hover:bg-[#5bc9d6]/10"><ChevronLeft size={20} /></button>
-            <div className="flex flex-wrap justify-center gap-2" aria-label="Choose adjudicator">{members.map((m, i) => <button key={m.id} type="button" aria-label={`Go to adjudicator ${i + 1}${m.name ? `, ${m.name}` : ''}`} aria-current={i === index ? 'true' : undefined} onClick={() => scrollToSlide(count + i)} className={`h-2.5 w-2.5 rounded-full transition-colors ${i === index ? 'bg-gold-2' : 'bg-[#5bc9d6]/35 hover:bg-[#5bc9d6]'}`} />)}</div>
+            <div className="flex flex-1 items-center justify-center gap-4 px-3 font-cinzel text-[10px] tracking-[0.3em] text-bone-dim">
+              <span>{String(index + 1).padStart(2, '0')}</span>
+              <div className="relative h-px max-w-40 flex-1 overflow-hidden bg-iron/50"><span className="absolute inset-y-0 left-0 bg-gold-2/80 transition-all duration-500" style={{ width: `${((index + 1) / count) * 100}%` }} /></div>
+              <span className="text-ash">{String(count).padStart(2, '0')}</span>
+            </div>
             <button type="button" onClick={() => go(1)} aria-label="Next adjudicator" className="border border-[#5bc9d6]/40 p-2 text-[#a8e1dd] hover:bg-[#5bc9d6]/10"><ChevronRight size={20} /></button>
           </div>
           <p className="mt-3 text-center font-cinzel text-[9px] uppercase tracking-[0.18em] text-ash">Drag, swipe or use arrows to explore</p>
