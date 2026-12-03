@@ -16,17 +16,7 @@ interface LoadingScreenProps {
 const HOLD_MS = 3000;        // how long the emblem shows before the dissolve
 const EXIT_MS = 700;         // must match the .cl-loader transition in index.css
 const MAX_IMG_WAIT_MS = 1200; // never wait longer than this for the image
-/* Responsive sources — the original is 1 MB, these are 26/59/117/185 kB. A
-   phone inside the Instagram/Facebook WebView must not download the original
-   just to see the emblem for three seconds. */
-const EMBLEM_SRCSET = [
-  '/images/carnaval-loader.480.webp 480w',
-  '/images/carnaval-loader.800.webp 800w',
-  '/images/carnaval-loader.1200.webp 1200w',
-  '/images/carnaval-loader.1600.webp 1600w',
-].join(', ');
-/* The stage is 100vw wide on phones and 84vw (inset 8vw each side) from 768px. */
-const EMBLEM_SIZES = '(max-width: 767px) 100vw, 84vw';
+const EMBLEM_SRC = '/images/carnaval-loader.webp';
 
 
 export const LoadingScreen: React.FC<LoadingScreenProps> = ({
@@ -114,8 +104,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
         <img
           ref={imgRef}
           className="cl-emblem"
-          srcSet={EMBLEM_SRCSET}
-          sizes={EMBLEM_SIZES}
+          src={EMBLEM_SRC}
           alt=""
           width={1024}
           height={537}
@@ -127,8 +116,7 @@ export const LoadingScreen: React.FC<LoadingScreenProps> = ({
         />
         <img
           className="cl-glow"
-          srcSet={EMBLEM_SRCSET}
-          sizes={EMBLEM_SIZES}
+          src={EMBLEM_SRC}
           alt=""
           width={1024}
           height={537}

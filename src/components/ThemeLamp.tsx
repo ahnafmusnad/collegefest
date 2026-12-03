@@ -45,7 +45,7 @@ export const ThemeLamp: React.FC<ThemeLampProps> = ({ goldOn, onToggle }) => {
     fired.current = false;
     start.current = { x: e.clientX - offset.x, y: e.clientY - offset.y };
     setSnapping(false);
-    e.currentTarget.setPointerCapture?.(e.pointerId);
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
 
 

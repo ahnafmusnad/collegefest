@@ -177,7 +177,7 @@ export default function SmallCouncilReel() {
     if (!track) return;
     drag.current = { down: true, startX: e.clientX, startScroll: track.scrollLeft, moved: false };
     track.dataset.free = "1";
-    track.setPointerCapture?.(e.pointerId);
+    track.setPointerCapture(e.pointerId);
     setDragging(true);
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {

@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, Suspense } from 'react';
+import { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { PageType, ClubHouse, Segment, SegmentGroupKey } from './types';
 import { useContent } from './content/ContentContext';
 import { Megaphone, X as CloseIcon } from 'lucide-react';
@@ -13,21 +13,20 @@ import { SegmentRulesModal } from './components/SegmentRulesModal';
 import { ClubLoreModal } from './components/ClubLoreModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { AncientScriptureBackground } from './components/AncientScriptureBackground';
+import { InAppBrowserGate } from './components/InAppBrowserGate';
+import { detectInAppBrowser } from './utils/browserGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
-import { PageLoadFailure } from './components/PageLoadFailure';
 import { applyPageSeo } from './utils/seo';
-import { lazyWithRetry } from './lib/lazyWithRetry';
-// Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle.
-// `lazyWithRetry` retries a dropped chunk request and reloads once when the
-// tab predates the last deploy (in-app browsers keep stale pages open for days).
+import { Analytics } from '@vercel/analytics/react';
+// Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle
 import { Home } from './pages/Home';
-const AdminApp = lazyWithRetry(() => import('./admin/AdminApp'), 'admin');
-const FestDescription = lazyWithRetry(() => import('./pages/FestDescription'), 'description');
-const Clubs = lazyWithRetry(() => import('./pages/Clubs'), 'clubs');
-const Segments = lazyWithRetry(() => import('./pages/Segments'), 'segments');
-const Sponsorships = lazyWithRetry(() => import('./pages/Sponsorships'), 'sponsorships');
-const Organizers = lazyWithRetry(() => import('./pages/Organizers'), 'organizers');
-const QnA = lazyWithRetry(() => import('./pages/QnA'), 'qna');
+const AdminApp = lazy(() => import('./admin/AdminApp'));
+const FestDescription = lazy(() => import('./pages/FestDescription'));
+const Clubs = lazy(() => import('./pages/Clubs'));
+const Segments = lazy(() => import('./pages/Segments'));
+const Sponsorships = lazy(() => import('./pages/Sponsorships'));
+const Organizers = lazy(() => import('./pages/Organizers'));
+const QnA = lazy(() => import('./pages/QnA'));
 
 const PAGE_TYPES: PageType[] = [
   'home',
@@ -110,7 +109,13 @@ export function App() {
 
   const [currentPage, setCurrentPage] = useState<PageType>(initialPage);
   const [targetPage, setTargetPage] = useState<PageType>(initialPage);
-  const [isLoading, setIsLoading] = useState<boolean>(true);
+  // Skip the heavy 3-second loader if opened in an in-app browser so the Gate card appears instantly
+  const [isLoading, setIsLoading] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && detectInAppBrowser().isInAppBrowser) {
+      return false;
+    }
+    return true;
+  });
   const [snowMode, setSnowMode] = useState<'gentle' | 'blizzard' | 'off'>(() => content.theme.defaultSnow);
   // Golden Lamp theme — false = winter (teal/silver), true = gold
   const [goldTheme, setGoldTheme] = useState<boolean>(false);
@@ -412,7 +417,16 @@ export function App() {
           transforms (3D flips, sideways sweeps) from widening the document
           and dragging the fixed header/loader out of the viewport. */}
       <main className="flex-1 relative z-10 overflow-x-clip">
-        <ErrorBoundary fallback={<PageLoadFailure />}>
+        <ErrorBoundary
+          fallback={
+            <div className="min-h-[60vh] flex flex-col items-center justify-center pt-24 text-crimson font-cinzel text-xl text-center px-6">
+              <p>Failed to load this realm.</p>
+              <p className="mt-2 text-bone/60 text-sm">
+                Check the browser console (F12 → Console) for details.
+              </p>
+            </div>
+          }
+        >
           <Suspense fallback={<div className="min-h-[60vh] flex flex-col items-center justify-center pt-24 text-bone/60 font-cinzel text-xl">Loading realm...</div>}>
           {currentPage === 'home' && (
             <Home
@@ -495,6 +509,15 @@ export function App() {
           setSelectedSegmentForRules(null);
         }}
       />
+
+
+      {/* In-App Browser Gate — detects Instagram/Facebook/TikTok etc.
+          in-app browsers and hands the visitor over to a real browser
+          (Chrome / Firefox / device default), or offers a copy-link. */}
+      <InAppBrowserGate />
+
+      {/* Vercel Web Analytics */}
+      <Analytics />
     </div>
   );
 }

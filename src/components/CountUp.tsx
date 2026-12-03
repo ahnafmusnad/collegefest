@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { watchVisibility } from '../lib/visibility';
 
 interface CountUpProps {
   end: number;
@@ -24,11 +23,8 @@ export const CountUp: React.FC<CountUpProps> = ({
   const [settled, setSettled] = useState(false);
 
   useEffect(() => {
-    let rafId = 0;
-    let timeoutId: ReturnType<typeof setTimeout> | undefined;
-
-    const el = ref.current;
-    if (!el) return;
+    let rafId: number;
+    let timeoutId: ReturnType<typeof setTimeout>;
 
     const start = () => {
       const startTime = performance.now();
@@ -43,20 +39,27 @@ export const CountUp: React.FC<CountUpProps> = ({
       rafId = requestAnimationFrame(tick);
     };
 
+    const el = ref.current;
+    if (!el) return;
+
     if (!startOnView) {
       timeoutId = setTimeout(start, delay);
-      return () => {
-        if (timeoutId) clearTimeout(timeoutId);
-        cancelAnimationFrame(rafId);
-      };
+    } else {
+      const observer = new IntersectionObserver(
+        ([entry]) => {
+          if (entry.isIntersecting) {
+            start();
+            observer.disconnect();
+          }
+        },
+        { threshold: 0.4 }
+      );
+      observer.observe(el);
+      return () => observer.disconnect();
     }
 
-    // Count up when the number scrolls into view. `watchVisibility` also
-    // covers WebViews without a working IntersectionObserver, where the old
-    // code left the counter stuck on 0.
-    const stopWatching = watchVisibility(el, { threshold: 0.4 }, start);
     return () => {
-      stopWatching();
+      if (timeoutId) clearTimeout(timeoutId);
       cancelAnimationFrame(rafId);
     };
   }, [target, duration, delay, startOnView]);

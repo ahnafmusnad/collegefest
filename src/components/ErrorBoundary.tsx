@@ -1,10 +1,5 @@
-import { Component, type ErrorInfo, type ReactNode } from 'react';
-import {
-  browserLabel,
-  chromeIntentUrl,
-  isAndroid,
-  isInAppBrowser,
-} from '../utils/inAppBrowser';
+import React, { Component, ErrorInfo, ReactNode } from 'react';
+import { buildEscapeLinks, detectInAppBrowser } from '../utils/browserGate';
 
 interface Props {
   children: ReactNode;
@@ -18,10 +13,6 @@ interface State {
   copied: boolean;
 }
 
-/**
- * Generic crash screen. Appears only when something actually breaks while
- * rendering, and offers a reload plus a copy-link affordance.
- */
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -37,50 +28,22 @@ export class ErrorBoundary extends Component<Props, State> {
     console.error('[ErrorBoundary] caught an error:', error, errorInfo);
   }
 
-  /** Android in-app browsers can hand the page to Chrome with an intent URL. */
-  private readonly canOpenInChrome = isAndroid() && isInAppBrowser();
-
-  handleOpenInChrome = () => {
-    window.location.href = chromeIntentUrl();
-  };
-
   handleCopy = () => {
-    const markCopied = () => {
+    try {
+      navigator.clipboard.writeText(window.location.href);
       this.setState({ copied: true });
       setTimeout(() => this.setState({ copied: false }), 2400);
-    };
-    // The async Clipboard API is missing in older WebViews and is rejected in
-    // many in-app browsers (Facebook's in-app browser among them), so fall
-    // back to a hidden textarea + execCommand before giving up.
-    const legacyCopy = (): boolean => {
-      try {
-        const field = document.createElement('textarea');
-        field.value = window.location.href;
-        field.setAttribute('readonly', '');
-        field.style.position = 'fixed';
-        field.style.opacity = '0';
-        document.body.appendChild(field);
-        field.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(field);
-        return ok;
-      } catch {
-        return false;
-      }
-    };
-
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(window.location.href).then(markCopied, () => {
-        if (legacyCopy()) markCopied();
-      });
-    } else if (legacyCopy()) {
-      markCopied();
+    } catch {
+      // fallback
     }
   };
 
   render() {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
+
+      const info = typeof window !== 'undefined' ? detectInAppBrowser() : { platform: 'other' as const, appName: null };
+      const links = typeof window !== 'undefined' ? buildEscapeLinks(info.platform, info.appName) : null;
 
       return (
         <div className="min-h-screen bg-[#020a0b] text-bone flex items-center justify-center p-4">
@@ -94,47 +57,40 @@ export class ErrorBoundary extends Component<Props, State> {
               Carnaval da Chittagong College
             </p>
             <h2 className="font-got text-xl sm:text-2xl text-white mt-2">
-              A Mishap in the Realm
+              Browser Notice
             </h2>
             <p className="font-garamond text-sm text-bone/80 mt-3 leading-relaxed">
-              Something went wrong while rendering this part of the realm. A quick reload usually sets things right.
+              This browser had trouble rendering some visual components or scripts of the realm. For the full experience, open in your official browser.
             </p>
 
             <div className="mt-6 flex flex-col gap-2.5">
-              <button
-                type="button"
-                onClick={() => window.location.reload()}
-                className="btn w-full text-center"
-              >
-                <span className="btn__label">
-                  <span>Reload the Realm</span>
-                </span>
-              </button>
+              {links && (
+                <a
+                  href={info.platform === 'ios' ? (links.safari || links.pageUrl) : links.chrome}
+                  className="btn w-full text-center"
+                >
+                  <span className="btn__label">
+                    <span>{info.platform === 'ios' ? 'Open in Safari' : 'Open in Chrome'}</span>
+                  </span>
+                </a>
+              )}
 
               <button
                 type="button"
                 onClick={this.handleCopy}
-                className="btn btn--secondary w-full text-center"
+                className="gate-ghost w-full"
               >
-                <span className="btn__label">
-                  <span>{this.state.copied ? 'Link Copied' : 'Copy Festival Link'}</span>
-                </span>
+                {this.state.copied ? 'Link Copied — Paste in Browser' : 'Copy Festival Link'}
               </button>
 
-              {this.canOpenInChrome && (
-                <button
-                  type="button"
-                  onClick={this.handleOpenInChrome}
-                  className="btn btn--secondary w-full text-center"
-                >
-                  <span className="btn__label">
-                    <span>Open in Chrome</span>
-                  </span>
-                </button>
-              )}
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="mt-2 text-xs text-ash/80 hover:text-mint underline cursor-pointer py-1"
+              >
+                Reload Realm &rarr;
+              </button>
             </div>
-
-            <p className="mt-4 font-sans text-[11px] text-bone/40">{browserLabel()}</p>
           </div>
         </div>
       );

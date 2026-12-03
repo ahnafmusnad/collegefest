@@ -21,18 +21,6 @@ interface RavenAnswerToastProps {
  * A raven returns when an answered question from this browser is found.
  * The visitor needs no account: the tracker is local to this device, so
  * this only appears on the browser that asked.
- *
- * Reliability notes (these were the cause of "the raven never came"):
- *   • The in-flight guard is per effect run, not a shared ref — a re-run
- *     while a previous check was still awaiting (e.g. React StrictMode's
- *     double mount in development) used to cancel the notification for good.
- *   • Answers are marked notified only when the toast is actually
- *     dismissed (auto-dismiss, ✕, or "View answer"). If the visitor never
- *     saw it — looked away, closed the tab — the raven keeps returning
- *     instead of being silently spent.
- *   • Checks run on focus, on visibilitychange, AND on pageshow, so coming
- *     back to the tab (or to the page from the back/forward cache) always
- *     re-triggers the lookup.
  */
 export const RavenAnswerToast: React.FC<RavenAnswerToastProps> = ({ onView, ready = true }) => {
   const { content } = useContent();
@@ -42,10 +30,7 @@ export const RavenAnswerToast: React.FC<RavenAnswerToastProps> = ({ onView, read
   const [leaving, setLeaving] = useState(false);
   const closeTimer = useRef<number | null>(null);
   const leaveTimer = useRef<number | null>(null);
-  /** Answers currently on screen — marked notified when the toast is dismissed. */
-  const pendingNotifyRef = useRef<string[]>([]);
-  /** Mirror of `open` so a re-check never re-triggers while the toast shows. */
-  const openRef = useRef(false);
+  const checking = useRef(false);
 
   const clearTimers = useCallback(() => {
     if (closeTimer.current) window.clearTimeout(closeTimer.current);
@@ -56,17 +41,10 @@ export const RavenAnswerToast: React.FC<RavenAnswerToastProps> = ({ onView, read
 
   const dismiss = useCallback(() => {
     clearTimers();
-    // The visitor has now seen (and closed) this announcement — spend the
-    // raven so it does not return for the same answers.
-    if (pendingNotifyRef.current.length > 0) {
-      markRavensNotified(pendingNotifyRef.current);
-      pendingNotifyRef.current = [];
-    }
     setLeaving(true);
     leaveTimer.current = window.setTimeout(() => {
       setOpen(false);
       setLeaving(false);
-      openRef.current = false;
     }, LEAVE_MS);
   }, [clearTimers]);
 
@@ -74,28 +52,22 @@ export const RavenAnswerToast: React.FC<RavenAnswerToastProps> = ({ onView, read
     if (!enabled || !ready) return;
 
     let alive = true;
-    // Per-run in-flight guard: concurrent triggers from this run (focus +
-    // visibilitychange bursts) collapse into one fetch, but a NEW effect
-    // run is never blocked by an older run's pending fetch.
-    let inFlight = false;
 
     const check = async () => {
-      if (!alive || inFlight || openRef.current) return;
-      inFlight = true;
-      try {
-        const result = await fetchNewAnsweredRavens();
-        if (!alive || !result.ok || !result.data || result.data.length === 0) return;
+      if (!alive || checking.current) return;
+      checking.current = true;
+      const result = await fetchNewAnsweredRavens();
+      checking.current = false;
+      if (!alive || !result.ok || !result.data || result.data.length === 0) return;
 
-        pendingNotifyRef.current = result.data.map((item) => item.id);
-        setRavens(result.data);
-        setLeaving(false);
-        openRef.current = true;
-        setOpen(true);
-        clearTimers();
-        closeTimer.current = window.setTimeout(dismiss, AUTO_DISMISS_MS);
-      } finally {
-        inFlight = false;
-      }
+      // Mark before showing: if the visitor reloads, the same answer
+      // should not make the raven return again.
+      markRavensNotified(result.data.map((item) => item.id));
+      setRavens(result.data);
+      setLeaving(false);
+      setOpen(true);
+      clearTimers();
+      closeTimer.current = window.setTimeout(dismiss, AUTO_DISMISS_MS);
     };
 
     const onVisible = () => {
@@ -104,19 +76,13 @@ export const RavenAnswerToast: React.FC<RavenAnswerToastProps> = ({ onView, read
 
     void check();
     window.addEventListener('focus', onVisible);
-    // bfcache restore — "leave the web, come back" via back/forward
-    window.addEventListener('pageshow', onVisible);
     document.addEventListener('visibilitychange', onVisible);
 
     return () => {
       alive = false;
       window.removeEventListener('focus', onVisible);
-      window.removeEventListener('pageshow', onVisible);
       document.removeEventListener('visibilitychange', onVisible);
-      // NB: timers are deliberately NOT cleared here. If the effect merely
-      // re-runs (content/ready flip) while the toast is open, wiping the
-      // auto-dismiss timer would strand it on screen forever. Stray timers
-      // firing after a real unmount are harmless no-ops in React 18+.
+      clearTimers();
     };
   }, [enabled, ready, clearTimers, dismiss]);
 

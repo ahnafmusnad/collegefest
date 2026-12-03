@@ -193,7 +193,6 @@
   position: relative;
   border-radius: 0;
   background: #061a1c;
-  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(158, 159, 159, 0.25);
   box-shadow:
@@ -339,7 +338,8 @@
    If an in-app WebKit browser (Instagram / Facebook) refuses
    to paint the animated clip-text layer, it simply drops
    Layer 2 — Layer 1 stays visible, so the worst case is calm
-   silver text, never missing text.
+   silver text, never missing text. (The InAppBrowserGate also
+   steers those users into a real browser.)
    The gradient tiles every 200% (background-repeat: repeat),
    so the 0% → 200% position slide loops with no visible seam.
    ============================================================ */
@@ -416,6 +416,101 @@
   animation: frostGlow 4.5s ease-in-out infinite;
 }
 
+
+/* ============================================================
+   IN-APP BROWSER GATE — "Open The Gates" proclamation
+   Shown when the site is opened inside Instagram / Facebook /
+   TikTok etc. in-app browsers. Offers escape routes to a real
+   browser (see components/InAppBrowserGate.tsx).
+   ============================================================ */
+@keyframes gateFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+
+@keyframes gateRise {
+  from { opacity: 0; transform: translateY(18px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+
+@keyframes sigilPulse {
+  0%, 100% { box-shadow: 0 0 22px rgba(31, 143, 150, 0.28); }
+  50% { box-shadow: 0 0 42px rgba(31, 143, 150, 0.55); }
+}
+
+
+.gate-fade {
+  animation: gateFade 0.45s ease forwards;
+}
+
+
+.gate-card {
+  animation: gateRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
+}
+
+
+.gate-sigil {
+  animation: sigilPulse 3.2s ease-in-out infinite;
+}
+
+
+/* Hex-cut ghost button — echoes the Valyrian steel .btn silhouette */
+.gate-ghost {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 0.82rem 1.5rem;
+  font-family: 'Cinzel', serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: #c9d2d2;
+  border: 1px solid rgba(47, 85, 87, 0.85);
+  background: rgba(6, 26, 28, 0.6);
+  clip-path: polygon(
+    11px 0, calc(100% - 11px) 0, 100% 50%,
+    calc(100% - 11px) 100%, 11px 100%, 0 50%
+  );
+  cursor: pointer;
+  transition:
+    color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    letter-spacing 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+
+.gate-ghost:hover {
+  color: #9fe0d4;
+  border-color: rgba(91, 201, 214, 0.8);
+  background: rgba(11, 40, 42, 0.85);
+  letter-spacing: 0.27em;
+}
+
+
+.gate-ghost:active {
+  transform: scale(0.97);
+}
+
+
+.gate-ghost-icon {
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+}
+
+
+@media (prefers-reduced-motion: reduce) {
+  .gate-fade,
+  .gate-card,
+  .gate-sigil {
+    animation: none;
+  }
+}
 
 /* Shimmer scanline effect on cards */
 .shimmer-effect {
@@ -535,22 +630,6 @@
   opacity: 1;
   transform: none;
   filter: blur(0);
-}
-
-/* Safety net for old in-app WebViews: `html.js-reveal` is only set once the
-   Reveal script has actually run, so where it never does (or its observer
-   never fires) the content is still shown — just without the entrance. */
-html:not(.js-reveal) .reveal {
-  opacity: 1;
-  transform: none;
-  filter: none;
-  transition: none;
-}
-
-/* Shown by the reveal timeout instead of the observer: a quick fade, never a
-   late slide. */
-.reveal.reveal-instant {
-  transition: opacity 0.35s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3104,7 +3183,6 @@ html:not(.js-reveal) .reveal {
   border: 1px solid rgba(47, 85, 87, 0.8);
   background: rgba(6, 26, 28, 0.82);
   color: #9e9f9f;
-  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }

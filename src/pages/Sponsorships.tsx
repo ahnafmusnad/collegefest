@@ -76,10 +76,8 @@ const Sponsorships: React.FC = () => {
     setIsSubmitting(true);
     setSubmitError(null);
 
-    // AbortController is Chrome 66+ / Safari 14+; older in-app browsers
-    // simply submit without the 15s timeout signal rather than crashing.
-    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-    const timeoutId = window.setTimeout(() => controller?.abort(), 15000);
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), 15000);
 
     try {
       const payload = new FormData();
@@ -100,7 +98,7 @@ const Sponsorships: React.FC = () => {
           Accept: 'application/json',
         },
         body: payload,
-        signal: controller ? controller.signal : undefined,
+        signal: controller.signal,
       });
 
       const result: { success?: boolean; message?: string } | null = await response

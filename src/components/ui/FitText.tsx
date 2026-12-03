@@ -151,32 +151,21 @@ export const FitText: React.FC<FitTextProps> = ({
 
 
     // FIX: only re-fit when the parent's WIDTH really changes
-    // (ResizeObserver is missing in older in-app WebViews — the window
-    // resize listener below covers those.)
-    const onParentResize = () => {
+    const ro = new ResizeObserver(() => {
       const parent = el.parentElement;
       if (!parent) return;
       if (parent.clientWidth !== lastParentWidth) scheduleFit();
-    };
-    const ro = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(onParentResize);
-    if (el.parentElement) ro?.observe(el.parentElement);
-    if (!ro) window.addEventListener('resize', onParentResize);
-
-
-    // Last line of defence: the title must never stay invisible. Whatever
-    // happened to the font loading or the observers, show it.
-    const failSafe = window.setTimeout(reveal, 3200);
+    });
+    if (el.parentElement) ro.observe(el.parentElement);
 
 
     return () => {
       window.clearInterval(pollTimer);
       window.clearTimeout(settleTimer);
-      window.clearTimeout(failSafe);
       cancelAnimationFrame(rafId);
       window.removeEventListener('load', reveal);
-      if (!ro) window.removeEventListener('resize', onParentResize);
       fonts?.removeEventListener?.('loadingdone', onFontsLoaded);
-      ro?.disconnect();
+      ro.disconnect();
     };
   }, [max, min]);
 

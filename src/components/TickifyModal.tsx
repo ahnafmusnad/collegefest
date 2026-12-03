@@ -21,37 +21,9 @@ export const TickifyModal: React.FC<TickifyModalProps> = ({
   if (!isOpen) return null;
 
   const handleCopyLink = () => {
-    const link = FEST_METADATA.tickifyLink;
-    const markCopied = () => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    };
-    // The async Clipboard API is missing in older WebViews and rejected in
-    // several in-app browsers — fall back to a hidden textarea + execCommand.
-    const legacyCopy = (): boolean => {
-      try {
-        const field = document.createElement('textarea');
-        field.value = link;
-        field.setAttribute('readonly', '');
-        field.style.position = 'fixed';
-        field.style.opacity = '0';
-        document.body.appendChild(field);
-        field.select();
-        const ok = document.execCommand('copy');
-        document.body.removeChild(field);
-        return ok;
-      } catch {
-        return false;
-      }
-    };
-
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(link).then(markCopied, () => {
-        if (legacyCopy()) markCopied();
-      });
-    } else if (legacyCopy()) {
-      markCopied();
-    }
+    navigator.clipboard.writeText(FEST_METADATA.tickifyLink);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   const passes = [
