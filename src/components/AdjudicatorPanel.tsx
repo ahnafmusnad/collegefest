@@ -104,7 +104,7 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-[80] overflow-y-auto overscroll-contain bg-black/90 p-3 backdrop-blur-md sm:p-6" onClick={onClose}>
+    <div className="adjudicator-panel-background fixed inset-0 z-[80] overflow-y-auto overscroll-contain p-3 sm:p-6" onClick={onClose}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-labelledby="adjudicator-title" className="relative mx-auto my-2 w-full max-w-4xl p-4 text-bone sm:my-6 sm:p-8" onClick={e => e.stopPropagation()}>
         <button ref={closeRef} type="button" onClick={onClose} aria-label="Close adjudicator panel" className="absolute right-4 top-4 z-10 border border-[#5bc9d6]/50 bg-ink-2 p-2 text-bone hover:text-white"><X size={19} /></button>
         <div className="pr-10 text-center">
