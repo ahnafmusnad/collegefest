@@ -52,14 +52,19 @@ test('migrates old published segments once and respects later edits', () => {
   assert.equal(again.segments.find(s => s.id === 'seg-colour-hunt').segmentGroup, 'solo');
 });
 
-test('adjudicator panel provides twelve editable slots and keeps saved changes', () => {
+test('adjudicator panel supports a variable number of profiles and a visibility setting', () => {
   const doc = buildDefaultContent();
-  assert.equal(doc.adjudicators.length, 12);
+  assert.equal(doc.adjudicators.length, 1);
+  assert.equal(doc.adjudicatorsEnabled, true);
   assert.equal(doc.adjudicators[0].name, 'ZH Masud');
   assert.equal(doc.adjudicators[0].achievements.length, 5);
-  doc.adjudicators[1].name = 'A new adjudicator';
-  doc.adjudicators[1].image = 'https://example.com/portrait.jpg';
+  doc.adjudicators.push({ id: 'new', name: 'A new adjudicator', institution: '', image: 'https://example.com/portrait.jpg', achievements: [] });
+  doc.adjudicators.push({ id: 'old-placeholder', name: '', institution: '', image: '', achievements: [] });
+  doc.adjudicatorsEnabled = false;
   const updated = normalizeContent(doc);
+  assert.equal(updated.adjudicators.length, 2);
   assert.equal(updated.adjudicators[1].name, 'A new adjudicator');
-  assert.equal(updated.adjudicators[1].image, 'https://example.com/portrait.jpg');
+  assert.equal(updated.adjudicatorsEnabled, false);
+  updated.adjudicators = [];
+  assert.equal(normalizeContent(updated).adjudicators.length, 0);
 });

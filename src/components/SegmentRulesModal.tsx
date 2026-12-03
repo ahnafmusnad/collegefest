@@ -73,6 +73,10 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
     setShowAdjudicators(false);
   }, [segment?.id]);
 
+  useEffect(() => {
+    if (!content.adjudicatorsEnabled) setShowAdjudicators(false);
+  }, [content.adjudicatorsEnabled]);
+
   /* esc-to-close + body scroll lock while the decree is open */
   useEffect(() => {
     if (!segment) return;
@@ -295,7 +299,7 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
             </div>
           )}
 
-          {segment.id === 'seg-debate-fest' && (
+          {segment.id === 'seg-debate-fest' && content.adjudicatorsEnabled && (
             <Button className="mt-6 w-full" onClick={() => setShowAdjudicators(true)}>
               Core Adjudicator Panel
             </Button>
@@ -411,7 +415,7 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
         </div>
       </div>
     </div>
-    {showAdjudicators && <AdjudicatorPanel members={content.adjudicators} onClose={() => setShowAdjudicators(false)} />}
+    {showAdjudicators && content.adjudicatorsEnabled && <AdjudicatorPanel members={content.adjudicators} onClose={() => setShowAdjudicators(false)} />}
     </>
   );
 };
