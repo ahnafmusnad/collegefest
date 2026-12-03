@@ -219,18 +219,20 @@ export function attemptAutoRedirect(info?: InAppBrowserInfo, links?: EscapeLinks
     // continue anyway
   }
 
-  try {
-    if (browserInfo.platform === 'android' && escapeLinks.chrome) {
-      window.location.href = escapeLinks.chrome;
-      return true;
-    }
+  // Prefer the device's DEFAULT browser (system-chosen, no package pinned).
+  // If the switch is blocked, the gate card still appears as the fallback.
+  const target =
+    browserInfo.platform === 'android'
+      ? escapeLinks.defaultBrowser
+      : browserInfo.platform === 'ios'
+        ? escapeLinks.defaultBrowser || escapeLinks.safari
+        : null;
 
-    if (browserInfo.platform === 'ios') {
-      if (browserInfo.appName === 'Instagram' && escapeLinks.safari) {
-        window.location.href = escapeLinks.safari;
-        return true;
-      }
-    }
+  if (!target) return false;
+
+  try {
+    window.location.href = target;
+    return true;
   } catch (err) {
     console.warn('Auto escape navigation error:', err);
   }
