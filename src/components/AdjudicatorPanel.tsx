@@ -132,7 +132,7 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
             onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
           >
             {(count > 1 ? [0, 1, 2] : [0]).flatMap(copy => members.map((member, i) => (
-              <article key={`${copy}-${member.id}`} aria-hidden={(count > 1 && copy !== 1) || i !== index} aria-label={`${i + 1} of ${count}: ${member.name || 'Adjudicator to be announced'}`} aria-roledescription="slide" className="grid w-full shrink-0 snap-center grid-cols-[42%_58%] items-start">
+              <article key={`${copy}-${member.id}`} aria-hidden={(count > 1 && copy !== 1) || i !== index} aria-label={`${i + 1} of ${count}: ${member.name || 'Adjudicator to be announced'}`} aria-roledescription="slide" className="grid w-full shrink-0 snap-center grid-cols-[42%_58%] items-center">
                 {/* The same framed portrait and circular photo as the Small Council. */}
                 <div className="flex flex-col items-center justify-start px-1 sm:px-3">
                   <div className="relative w-full max-w-[232px] aspect-[2/3] shrink-0" style={{ background: '#020a0b url(/images/council-card-frame.webp) center / 100% 100% no-repeat' }}>
