@@ -23,6 +23,7 @@ import {
   TIME_TBA_TITLE,
 } from '../utils/segments';
 import Button from './ui/Button';
+import AdjudicatorPanel from './AdjudicatorPanel';
 import PreRegisterButton from './ui/PreRegisterButton';
 
 interface SegmentRulesModalProps {
@@ -65,16 +66,21 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   const FOUR_HOUSES = content.houses;
   const FEST_METADATA = content.meta;
   const [showPendingNotice, setShowPendingNotice] = useState(false);
+  const [showAdjudicators, setShowAdjudicators] = useState(false);
 
   useEffect(() => {
     setShowPendingNotice(false);
+    setShowAdjudicators(false);
   }, [segment?.id]);
 
   /* esc-to-close + body scroll lock while the decree is open */
   useEffect(() => {
     if (!segment) return;
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') onClose();
+      if (e.key === 'Escape') {
+        if (showAdjudicators) setShowAdjudicators(false);
+        else onClose();
+      }
     };
     document.addEventListener('keydown', onKey);
     const prev = document.body.style.overflow;
@@ -83,7 +89,7 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
       document.removeEventListener('keydown', onKey);
       document.body.style.overflow = prev;
     };
-  }, [segment, onClose]);
+  }, [segment, onClose, showAdjudicators]);
 
   if (!segment) return null;
 
@@ -130,7 +136,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   const judgingCriteria = (segment.judgingCriteria ?? []).filter((c) => c.trim().length > 0);
 
   return (
+    <>
     <div
+      aria-hidden={showAdjudicators || undefined}
       className="fixed inset-0 z-50 overflow-y-auto overscroll-contain bg-black/85 backdrop-blur-md animate-fadeIn"
       role="dialog"
       aria-modal="true"
@@ -287,6 +295,12 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
             </div>
           )}
 
+          {segment.id === 'seg-debate-fest' && (
+            <button type="button" onClick={() => setShowAdjudicators(true)} className="mt-6 flex w-full items-center justify-center gap-3 border border-[#5bc9d6]/55 bg-[#0d3032]/80 px-4 py-4 font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#c5f1ed] transition hover:border-[#9ce9e5] hover:bg-[#174548] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9ce9e5] sm:text-xs">
+              <Users className="h-4 w-4" /> Core Adjudicator Panel <span aria-hidden="true">→</span>
+            </button>
+          )}
+
           {/* ── Rules & Basics ────────────────────────────── */}
           {rules.length > 0 && (
             <div className="mt-6">
@@ -397,5 +411,7 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
         </div>
       </div>
     </div>
+    {showAdjudicators && <AdjudicatorPanel members={content.adjudicators} onClose={() => setShowAdjudicators(false)} />}
+    </>
   );
 };

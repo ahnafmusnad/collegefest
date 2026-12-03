@@ -6,27 +6,60 @@ const bundled = await build({ entryPoints: ['src/content/defaultContent.ts'], bu
 const { buildDefaultContent, normalizeContent } = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString('base64')}`);
 
 test('segment count follows deletions and subsequent publishes', () => {
-  const doc = buildDefaultContent();
+  const doc = normalizeContent(buildDefaultContent());
   doc.segments = doc.segments.filter(s => s.title !== 'Treasure Hunt');
   const updated = normalizeContent(doc);
-  assert.equal(updated.segments.length, 17);
-  assert.match(updated.pageHeroes.segments.description, /17 trials/i);
-  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /17 trials/i);
-  assert.match(updated.seo.pages.segments.title, /17 competition segments/i);
+  assert.equal(updated.segments.length, 18);
+  assert.match(updated.pageHeroes.segments.description, /18 trials/i);
+  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /18 trials/i);
+  assert.match(updated.seo.pages.segments.title, /18 competition segments/i);
   assert.doesNotMatch(updated.faqs.find(f => /what segments/i.test(f.q)).a, /Treasure Hunt/i);
   assert.doesNotMatch(updated.seo.pages.segments.description, /Treasure Hunt/i);
   updated.segments.pop();
   const again = normalizeContent(updated);
-  assert.match(again.pageHeroes.segments.description, /16 trials/i);
-  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /16 trials/i);
+  assert.match(again.pageHeroes.segments.description, /17 trials/i);
+  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /17 trials/i);
 });
 
 test('handles zero, larger counts, and custom FAQ text', () => {
-  const doc = buildDefaultContent();
+  const doc = normalizeContent(buildDefaultContent());
   doc.pageHeroes.segments.description = 'Twenty-five trials await.';
   doc.faqs.find(f => /what segments/i.test(f.q)).a = 'See the latest contests.';
   doc.segments = [];
   const updated = normalizeContent(doc);
   assert.match(updated.pageHeroes.segments.description, /0 trials/i);
   assert.equal(updated.faqs.find(f => /what segments/i.test(f.q)).a, 'See the latest contests.');
+});
+
+
+test('migrates old published segments once and respects later edits', () => {
+  const doc = buildDefaultContent();
+  doc.cubeAndColourMigrationDone = false;
+  doc.segments = doc.segments.filter(s => s.id !== 'seg-rubiks-cube' && s.id !== 'seg-treasure-hunt');
+  const colour = doc.segments.find(s => s.id === 'seg-colour-hunt');
+  colour.segmentGroup = 'solo';
+  colour.venue = 'Chittagong College';
+  colour.rules = ['A custom rule'];
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.segments.find(s => s.id === 'seg-colour-hunt').segmentGroup, 'online');
+  assert.deepEqual(migrated.segments.find(s => s.id === 'seg-colour-hunt').rules, ['A custom rule']);
+  assert.equal(migrated.segments.find(s => s.id === 'seg-rubiks-cube').date, 'December 26, 2026');
+  assert.equal(migrated.segments.some(s => s.id === 'seg-treasure-hunt'), false);
+  migrated.segments = migrated.segments.filter(s => s.id !== 'seg-rubiks-cube');
+  migrated.segments.find(s => s.id === 'seg-colour-hunt').segmentGroup = 'solo';
+  const again = normalizeContent(migrated);
+  assert.equal(again.segments.some(s => s.id === 'seg-rubiks-cube'), false);
+  assert.equal(again.segments.find(s => s.id === 'seg-colour-hunt').segmentGroup, 'solo');
+});
+
+test('adjudicator panel provides twelve editable slots and keeps saved changes', () => {
+  const doc = buildDefaultContent();
+  assert.equal(doc.adjudicators.length, 12);
+  assert.equal(doc.adjudicators[0].name, 'ZH Masud');
+  assert.equal(doc.adjudicators[0].achievements.length, 5);
+  doc.adjudicators[1].name = 'A new adjudicator';
+  doc.adjudicators[1].image = 'https://example.com/portrait.jpg';
+  const updated = normalizeContent(doc);
+  assert.equal(updated.adjudicators[1].name, 'A new adjudicator');
+  assert.equal(updated.adjudicators[1].image, 'https://example.com/portrait.jpg');
 });
