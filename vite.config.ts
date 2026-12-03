@@ -184,16 +184,202 @@ function generateRouteStaticHtmlPlugin(): Plugin {
   };
 }
 
+/**
+ * Compatibility pass over the BUILT stylesheet, aimed at old in-app
+ * browsers (Instagram/FB WebViews, stale Android System WebView, iOS < 15.4):
+ *
+ *  1. Flatten CSS cascade layers. Tailwind 4 wraps theme/base/components/
+ *     utilities in `@layer` blocks; browsers that don't know cascade layers
+ *     (Chrome < 99, Safari < 15.4) discard the ENTIRE block, so the site
+ *     renders completely unstyled there. Unwrapping the blocks in place —
+ *     preserving Tailwind's output order (theme → base → components →
+ *     utilities) — reproduces the same cascade through ordinary
+ *     specificity/order rules, at zero cost for modern browsers.
+ *  2. Lower the `inset` shorthand (Chrome 87+ / Safari 14.1+) to
+ *     top/right/bottom/left longhands so positioning utilities survive.
+ *
+ * Modern browsers are unaffected in practice: flattened CSS cascades
+ * identically for Tailwind's layer ordering, and the longhands are the
+ * exact expansion of the shorthand.
+ */
+function legacyCssCompatPlugin(): Plugin {
+  /** Split a CSS value on whitespace that is not inside parentheses/brackets. */
+  const splitTopLevel = (value: string): string[] => {
+    const parts: string[] = [];
+    let current = "";
+    let depth = 0;
+    for (const ch of value) {
+      if (ch === "(" || ch === "[") depth += 1;
+      else if (ch === ")" || ch === "]") depth -= 1;
+      if (depth === 0 && (ch === " " || ch === "\t" || ch === "\n" || ch === "\r")) {
+        if (current) parts.push(current);
+        current = "";
+        continue;
+      }
+      current += ch;
+    }
+    if (current) parts.push(current);
+    return parts;
+  };
+
+  /** `inset: a [b] [c] [d]` → `top/bottom + right/left` longhands. */
+  const lowerInset = (css: string): string =>
+    css.replace(
+      /(?<![A-Za-z0-9_$-])inset\s*:\s*([^;}]+)/g,
+      (match: string, rawValue: string) => {
+        const value = rawValue.trim();
+        // Keyword values expand to the same initial longhand values — drop them.
+        if (/^(initial|inherit|unset|revert|revert-layer|auto)$/.test(value)) return "";
+        const parts = splitTopLevel(value);
+        let sides: string[] | null = null;
+        if (parts.length === 1) sides = [parts[0], parts[0], parts[0], parts[0]];
+        else if (parts.length === 2) sides = [parts[0], parts[1], parts[0], parts[1]];
+        else if (parts.length === 3) sides = [parts[0], parts[1], parts[2], parts[1]];
+        else if (parts.length === 4) sides = parts;
+        if (!sides) return match;
+        return `top:${sides[0]};right:${sides[1]};bottom:${sides[2]};left:${sides[3]}`;
+      }
+    );
+
+  /** Unwrap every `@layer … { … }` block in place; drop `@layer …;` statements. */
+  const flattenLayers = (css: string): string => {
+    let out = "";
+    let i = 0;
+    const n = css.length;
+
+    while (i < n) {
+      const ch = css[i];
+
+      // Comments verbatim
+      if (ch === "/" && css[i + 1] === "*") {
+        const end = css.indexOf("*/", i + 2);
+        const stop = end === -1 ? n : end + 2;
+        out += css.slice(i, stop);
+        i = stop;
+        continue;
+      }
+
+      // Strings verbatim
+      if (ch === '"' || ch === "'") {
+        let j = i + 1;
+        while (j < n) {
+          if (css[j] === "\\") { j += 2; continue; }
+          if (css[j] === ch) { j += 1; break; }
+          j += 1;
+        }
+        const stop = Math.min(j, n);
+        out += css.slice(i, stop);
+        i = stop;
+        continue;
+      }
+
+      if (ch === "@") {
+        let j = i + 1;
+        while (j < n && /[A-Za-z0-9_-]/.test(css[j])) j += 1;
+        if (css.slice(i + 1, j).toLowerCase() === "layer") {
+          // Prelude ends at the first `;` (ordering statement) or `{` (block)
+          let k = j;
+          while (k < n && css[k] !== ";" && css[k] !== "{") k += 1;
+          if (css[k] === ";") {
+            i = k + 1; // drop the statement
+            continue;
+          }
+          if (css[k] === "{") {
+            // Find the matching close brace (nesting-, string- and comment-aware)
+            let depth = 1;
+            let m = k + 1;
+            while (m < n && depth > 0) {
+              const c2 = css[m];
+              if (c2 === "/" && css[m + 1] === "*") {
+                const e = css.indexOf("*/", m + 2);
+                m = e === -1 ? n : e + 2;
+                continue;
+              }
+              if (c2 === '"' || c2 === "'") {
+                const q = c2;
+                m += 1;
+                while (m < n) {
+                  if (css[m] === "\\") { m += 2; continue; }
+                  if (css[m] === q) { m += 1; break; }
+                  m += 1;
+                }
+                continue;
+              }
+              if (c2 === "{") { depth += 1; m += 1; continue; }
+              if (c2 === "}") {
+                depth -= 1;
+                if (depth === 0) break;
+                m += 1;
+                continue;
+              }
+              m += 1;
+            }
+            out += flattenLayers(css.slice(k + 1, m)); // recurse: nested layers too
+            i = m + 1; // skip the layer's closing brace
+            continue;
+          }
+        }
+      }
+
+      out += ch;
+      i += 1;
+    }
+
+    return out;
+  };
+
+  return {
+    name: "legacy-css-compat",
+    apply: "build",
+    closeBundle() {
+      const assetsDir = path.resolve(__dirname, "dist/assets");
+      if (!fs.existsSync(assetsDir)) return;
+      for (const file of fs.readdirSync(assetsDir)) {
+        if (!file.endsWith(".css")) continue;
+        const filePath = path.join(assetsDir, file);
+        const original = fs.readFileSync(filePath, "utf8");
+        const next = lowerInset(flattenLayers(original));
+        if (next !== original) fs.writeFileSync(filePath, next, "utf8");
+      }
+    },
+  };
+}
+
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
     legacy({
-      targets: ["defaults", "not IE 11"],
-      modernTargets: ["chrome >= 84", "safari >= 14.1", "firefox >= 78", "edge >= 84"],
+      // Legacy bundle — the fallback for browsers WITHOUT full ES-module
+      // support (old Instagram/FB in-app WebViews, stale Android System
+      // WebView, older iOS) AND for module-capable browsers that fail to
+      // parse the modern bundle (vite's inline fallback re-routes them here).
+      // The floor must be genuinely old or the "legacy" chunks still contain
+      // syntax those browsers cannot parse — which is exactly what broke the
+      // site in old Instagram browsers. ES5 + core-js + SystemJS.
+      targets: [
+        "chrome >= 49",
+        "edge >= 18",
+        "firefox >= 52",
+        "opera >= 36",
+        "safari >= 10.1",
+        "ios_saf >= 10",
+        "android >= 6",
+      ],
+      // Modern bundle — floor at the oldest module-capable browser (Chrome
+      // 61). Chrome 61's syntax level is a conservative floor for every
+      // module-capable browser (Safari 11, Firefox 60, Edge 79 all parse
+      // chrome61-level output); runtime-API gaps in those older browsers
+      // (globalThis, Promise.allSettled, Array.flat, ...) are covered by
+      // full core-js via modernPolyfills. NB: keep this a single query —
+      // esbuild rejects multi-browser target arrays for destructuring
+      // lowering ("Transforming destructuring ... is not supported yet").
+      modernTargets: ["chrome >= 61"],
+      modernPolyfills: true,
     }),
     generateRouteStaticHtmlPlugin(),
+    legacyCssCompatPlugin(),
   ],
   build: {
     target: "es2020",
