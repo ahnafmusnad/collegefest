@@ -9,3 +9,6 @@ club logos/
 .env
 .env.local
 .env.*.local
+
+# Local UA-corpus / fallback-pipeline test harness (needs jsdom, not a repo dep)
+.gate-test/

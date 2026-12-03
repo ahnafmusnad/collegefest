@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bird, Check, Compass, Copy, ExternalLink, Globe, MoreHorizontal, Sparkles } from 'lucide-react';
+import { Bird, Check, Compass, Copy, ExternalLink, Globe, MoreHorizontal } from 'lucide-react';
 import {
-  attemptAutoRedirect,
   buildEscapeLinks,
   detectInAppBrowser,
   type EscapeLinks,
@@ -14,12 +13,18 @@ import {
  * clips, and sound.
  *
  * This component:
- *   1. Immediately triggers an automatic redirect out of the in-app browser
- *      on mount (Android Chrome intent or iOS native external browser).
- *   2. Displays an immediate, thematic Game-of-Thrones style proclamation
- *      wall with direct, verified one-tap escape buttons (Chrome, Safari,
- *      Default Browser, Firefox).
- *   3. Provides clipboard copy fallback with visual confirmation.
+ *   1. Detects real in-app browsers only (see utils/browserGate — standalone
+ *      browsers like UC/Opera/QQ are never gated) and displays an immediate,
+ *      thematic Game-of-Thrones style proclamation wall.
+ *   2. Offers one-tap escape routes: on Android, verified intent:// buttons
+ *      (Chrome / Default Browser / Firefox); on iOS, where no external-browser
+ *      scheme is fully reliable, the "••• → Open in Safari" tip and the
+ *      copy-link button lead, with direct-scheme attempts as secondary.
+ *   3. Provides clipboard copy fallback with visual confirmation and a
+ *      "continue anyway" escape hatch for WebViews that render the site fine.
+ *
+ * No automatic redirect is performed on mount — silently navigating visitors
+ * out of their app is what made the site "not open" for some of them.
  */
 export const InAppBrowserGate: React.FC = () => {
   const [env, setEnv] = useState<InAppBrowserInfo | null>(null);
@@ -172,13 +177,27 @@ export const InAppBrowserGate: React.FC = () => {
             </>
           ) : env.platform === 'ios' ? (
             <>
+              {/* iOS In-App Menu Tip — the only fully reliable escape on iOS */}
+              <div className="rounded border border-mint/20 bg-mint/5 px-3 py-2 text-left">
+                <p className="flex items-center gap-2 font-cinzel text-[11px] font-semibold tracking-wider text-mint">
+                  <MoreHorizontal className="h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
+                  Direct In-App Escape:
+                </p>
+                <p className="font-garamond text-xs text-bone/90 mt-1 leading-snug">
+                  Tap the <strong className="text-white">•••</strong> icon at the top-right corner of {env.appName || 'the app'} and choose <strong className="text-white">&ldquo;Open in external browser&rdquo;</strong> (or &ldquo;Open in Safari&rdquo;).
+                </p>
+              </div>
+
+              {/* Secondary: legacy direct-scheme attempts. Many app/iOS versions
+                  silently ignore these schemes, so they are labelled as
+                  &ldquo;Try&rdquo; buttons rather than primary actions. */}
               <a
-                className="btn w-full"
+                className="btn btn--secondary w-full"
                 href={links.safari || links.pageUrl}
                 onClick={(e) => handleLaunch(e, links.safari || links.pageUrl)}
               >
                 <span className="btn__label">
-                  <span data-text="Open in Safari">Open in Safari</span>
+                  <span data-text="Try Open in Safari">Try Open in Safari</span>
                 </span>
                 <Compass className="btn__icon" aria-hidden="true" />
               </a>
@@ -189,21 +208,10 @@ export const InAppBrowserGate: React.FC = () => {
                 onClick={(e) => handleLaunch(e, links.chrome)}
               >
                 <span className="btn__label">
-                  <span data-text="Open in Chrome">Open in Chrome</span>
+                  <span data-text="Try Open in Chrome">Try Open in Chrome</span>
                 </span>
                 <Globe className="btn__icon" aria-hidden="true" />
               </a>
-
-              {/* iOS In-App Menu Tip */}
-              <div className="rounded border border-mint/20 bg-mint/5 px-3 py-2 text-left">
-                <p className="flex items-center gap-2 font-cinzel text-[11px] font-semibold tracking-wider text-mint">
-                  <MoreHorizontal className="h-4 w-4 shrink-0 text-mint" aria-hidden="true" />
-                  Direct In-App Escape:
-                </p>
-                <p className="font-garamond text-xs text-bone/90 mt-1 leading-snug">
-                  Tap the <strong className="text-white">•••</strong> icon at the top-right corner of {env.appName || 'the app'} and choose <strong className="text-white">&ldquo;Open in external browser&rdquo;</strong> (or &ldquo;Open in Safari&rdquo;).
-                </p>
-              </div>
             </>
           ) : (
             <>

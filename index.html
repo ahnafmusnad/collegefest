@@ -340,8 +340,18 @@
     </script>
   </head>
   <body>
-    <div id="root">
-      <div id="browser-support-shell" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:1.5rem;box-sizing:border-box;background:#020a0b;background-image:radial-gradient(ellipse at 50% 30%, rgba(23,104,110,0.25) 0%, #020a0b 75%);">
+    <!-- =========================================================
+         STATIC BROWSER-SUPPORT FALLBACK
+         Deliberately OUTSIDE #root: React's createRoot() removes
+         every existing child of #root when the app mounts, which
+         used to wipe this message the moment the bundle loaded —
+         leaving visitors on a blank page with no notice. Kept as a
+         direct child of <body>; src/main.tsx retires it once the
+         React app takes over (InAppBrowserGate shows the same
+         message from then on). If the JS bundle never executes
+         (old WebView, blocked/broken scripts), this stays visible.
+         ========================================================== -->
+    <div id="browser-support-shell" style="display:none;min-height:100vh;align-items:center;justify-content:center;padding:1.5rem;box-sizing:border-box;background:#020a0b;background-image:radial-gradient(ellipse at 50% 30%, rgba(23,104,110,0.25) 0%, #020a0b 75%);">
         <div style="max-width:440px;width:100%;background:#061a1c;border:1px solid #1a4a4e;border-radius:12px;padding:2.2rem 1.6rem;text-align:center;box-shadow:0 12px 40px rgba(0,0,0,0.9);color:#e2e8e7;box-sizing:border-box;">
           <img src="/images/college-crest.webp" alt="Chittagong College Crest" width="70" height="70" style="margin:0 auto 1.1rem;display:block;filter:drop-shadow(0 0 16px rgba(91,201,214,0.45));" />
           <div style="font-size:10px;font-weight:700;letter-spacing:0.32em;text-transform:uppercase;color:#5bc9d6;margin-bottom:0.4rem;">
@@ -385,7 +395,7 @@
           </div>
         </div>
       </div>
-    </div>
+    <div id="root"></div>
     <script>
       (function () {
         try {
@@ -395,11 +405,51 @@
             /iphone|ipad|ipod/i.test(ua) ||
             (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-          var isInsta = /Instagram/i.test(ua);
-          var isFB = /\b(?:FBAN|FBAV|FB_IAB|FB4A|FBIOS|Facebook|IABMV)\b/i.test(ua);
-          var isOtherInApp = /TikTok|Bytedance|musical_ly|trill|WhatsApp|WAiOS|WA4A|Twitter|LinkedInApp|Snapchat|MicroMessenger|WeChat/i.test(ua);
-          var isAndroidWv = isAndroid && (/;\s?wv\)/i.test(ua) || /Version\/[\d.]+/i.test(ua));
-          var isIosWv = isIos && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua);
+          /* In-app browser tokens — ES5 mirror of APP_TOKENS in src/utils/browserGate.ts.
+             Keep the two lists in sync. */
+          var appTokens = [
+            [/Instagram/i, 'Instagram'],
+            [/\bBarcelona\b/i, 'Threads'],
+            [/FB_IAB\/MESSENGER|FBAN\/Messenger|FBAV\/Messenger|Orca-Android|Orca-iOS/i, 'Messenger'],
+            [/\b(?:FBAN|FBAV|FB_IAB|FB4A|FBIOS|Facebook|IABMV)\b/i, 'Facebook'],
+            [/TikTok|BytedanceWebview|musical_ly|trill/i, 'TikTok'],
+            [/WhatsApp|WAiOS|WA4A/i, 'WhatsApp'],
+            [/Twitter/i, 'X (Twitter)'],
+            [/LinkedInApp/i, 'LinkedIn'],
+            [/Snapchat/i, 'Snapchat'],
+            [/Pinterest/i, 'Pinterest'],
+            [/MicroMessenger|WeChat/i, 'WeChat'],
+            [/Telegram/i, 'Telegram'],
+            [/KAKAOTALK/i, 'KakaoTalk'],
+            [/\bLine\//i, 'LINE']
+          ];
+          /* Real standalone browsers that mimic WebView UAs (UC Browser, Mi
+             Browser, Opera/Opera Mini, QQ Browser, … all carry "Version/4.0"
+             like an Android WebView). They render the site fine and must never
+             be gated. Mirror of STANDALONE_BROWSER_TOKENS in browserGate.ts. */
+          var standaloneRe = /\b(?:UCBrowser|UCMini|MiuiBrowser|MQQBrowser|QQBrowser|OPR|OPiOS|Opera Mini|Opera Mobi|Presto|SamsungBrowser|YaBrowser|Silk|HuaweiBrowser|Maxthon|Puffin|Dolfin|JioBrowser|JioPages|VivoBrowser|HeyBrowser|OxygenBrowser|HonorBrowser|Baidubrowser)\b/i;
+
+          var appName = null;
+          for (var ti = 0; ti < appTokens.length; ti++) {
+            if (appTokens[ti][0].test(ua)) { appName = appTokens[ti][1]; break; }
+          }
+          var isInsta = appName === 'Instagram';
+          var isFB = appName === 'Facebook' || appName === 'Messenger';
+          var isOtherInApp = !!appName && !isInsta && !isFB;
+
+          var isStandalonePwa = ('standalone' in navigator) && navigator.standalone === true;
+          var isKnownStandalone = standaloneRe.test(ua);
+
+          /* Generic WebView heuristics — only when no app token matched and the
+             UA does not identify a real standalone browser. The old rule gated
+             every Android UA containing "Version/…", which locked out UC
+             Browser, Mi Browser, Opera and QQ Browser visitors. */
+          var isAndroidWv =
+            isAndroid && !isKnownStandalone && !appName &&
+            (/;\s?wv\)/i.test(ua) || (/Version\/[\d.]+/i.test(ua) && /Chrome\/[\d.]+/i.test(ua)));
+          var isIosWv =
+            isIos && !isStandalonePwa && !isKnownStandalone && !appName &&
+            /AppleWebKit/i.test(ua) && !/Safari/i.test(ua);
 
           var pageUrl = window.location.href;
           var host = window.location.host;
@@ -498,15 +548,30 @@
             if (shell) shell.style.display = 'flex';
           }
 
-          // Error safeguard: if an un-updated browser throws an unhandled JS error, show the action buttons
-          window.addEventListener('error', function () {
+          /* Error safeguard: if the app bundle cannot even parse (old WebView)
+             or throws an unhandled error, surface this notice. The capture
+             phase (third argument) is required — <script> parse/fetch errors
+             fire on the element itself and do NOT bubble to window. Resource
+             errors (images, fonts, stylesheets) are ignored on purpose: a
+             missing asset does not mean the browser cannot run the site.
+             Once main.tsx retires the shell (React mounted), the cached
+             reference is detached and this becomes a harmless no-op. */
+          window.addEventListener('error', function (e) {
+            var t = e && e.target;
+            var isScriptEl = !!(t && t.tagName === 'SCRIPT');
+            var isUncaught = !t || t === window;
+            if (!isScriptEl && !isUncaught) return;
+            try {
+              if (sessionStorage.getItem('cdcc_inapp_dismissed') === '1') return;
+            } catch (err) {}
+            if (shell && shell.style.display === 'flex') return; // in-app message already on screen
             if (head) head.textContent = 'Browser Compatibility Notice';
             if (msg)
               msg.textContent =
                 'Your browser had trouble rendering modern scripts. Open in Chrome or Safari for the best experience.';
             if (actBtns) actBtns.style.display = 'flex';
             if (shell) shell.style.display = 'flex';
-          });
+          }, true);
         } catch (e) {}
       })();
     </script>
