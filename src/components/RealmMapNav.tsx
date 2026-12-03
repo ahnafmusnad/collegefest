@@ -133,13 +133,6 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
     measure();
     const el = containerRef.current;
     if (!el) return;
-    // ResizeObserver is absent in older in-app WebViews; the window resize
-    // listener keeps the map fitted there.
-    if (typeof ResizeObserver === 'undefined') {
-      const onResize = () => measure();
-      window.addEventListener('resize', onResize);
-      return () => window.removeEventListener('resize', onResize);
-    }
     const ro = new ResizeObserver(() => measure());
     ro.observe(el);
     return () => ro.disconnect();

@@ -1,5 +1,4 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { watchVisibility } from '../lib/visibility';
 
 
 /**
@@ -50,16 +49,6 @@ interface RevealProps {
 }
 
 
-/**
- * Mark the document as "the reveal script is running": until this class is
- * set, index.css shows every `.reveal` regardless. If the script never runs
- * (or dies before it gets here) nothing is left invisible.
- */
-if (typeof document !== 'undefined') {
-  document.documentElement.classList.add('js-reveal');
-}
-
-
 /** Pick an entrance origin based on where the element sits horizontally. */
 function resolveAutoDirection(el: HTMLElement): ResolvedDirection {
   const rect = el.getBoundingClientRect();
@@ -85,36 +74,46 @@ export const Reveal: React.FC<RevealProps> = ({
     direction === 'auto' ? null : direction
   );
   const [visible, setVisible] = useState(false);
-  const [instant, setInstant] = useState(false);
 
 
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    return watchVisibility(el, { threshold: 0.15, bottomInset: 40 }, (entry) => {
-      // No entry: the observer never fired even though the element is on
-      // screen (or there is no observer at all). Show it, just without the
-      // entrance — invisible content is never the better outcome.
-      if (!entry) {
-        setOrigin(direction === 'auto' ? 'up' : direction);
-        setInstant(true);
-        setVisible(true);
-        return;
-      }
 
-      const resolved: ResolvedDirection =
-        direction === 'auto'
-          ? resolveAutoDirection(entry.target as HTMLElement)
-          : direction;
+    // Fallback for environments without IntersectionObserver: show at once.
+    if (typeof IntersectionObserver === 'undefined') {
+      setOrigin(direction === 'auto' ? 'up' : direction);
+      setVisible(true);
+      return;
+    }
 
-      // Apply the entrance transform first, then flip visible two frames
-      // later so the browser transitions from the true starting pose.
-      setOrigin(resolved);
-      requestAnimationFrame(() => {
-        requestAnimationFrame(() => setVisible(true));
-      });
-    });
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        observer.disconnect();
+
+
+        const resolved: ResolvedDirection =
+          direction === 'auto'
+            ? resolveAutoDirection(entry.target as HTMLElement)
+            : direction;
+
+
+        // Apply the entrance transform first, then flip visible two frames
+        // later so the browser transitions from the true starting pose.
+        setOrigin(resolved);
+        requestAnimationFrame(() => {
+          requestAnimationFrame(() => setVisible(true));
+        });
+      },
+      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' }
+    );
+
+
+    observer.observe(el);
+    return () => observer.disconnect();
   }, [direction]);
 
 
@@ -125,9 +124,7 @@ export const Reveal: React.FC<RevealProps> = ({
     <div
       ref={ref}
       id={id}
-      className={`reveal ${directionClass} ${visible ? 'reveal-visible' : ''} ${
-        instant ? 'reveal-instant' : ''
-      } ${className}`}
+      className={`reveal ${directionClass} ${visible ? 'reveal-visible' : ''} ${className}`}
       style={{
         ...(delay ? { transitionDelay: `${delay}ms` } : null),
         ...(duration ? { transitionDuration: `${duration}ms` } : null)
@@ -137,5 +134,6 @@ export const Reveal: React.FC<RevealProps> = ({
     </div>
   );
 };
+
 
 export default Reveal;

@@ -239,44 +239,35 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
     'No answers have been published yet. Be the first to send a raven — the Council will answer it here.',
 };
 
-/**
- * JSON-safe deep clone. Structured deep clone via `structuredClone()` would
- * be cleaner, but that API is Chrome 98+ / Safari 15.4+ and an old in-app
- * browser (Instagram/FB WebView) would crash the whole bundle at startup
- * without it. Everything cloned here is plain JSON data, so the round-trip
- * is behaviourally identical for our use.
- */
-export const deepClone = <T,>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
-
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
-    houses: deepClone(FOUR_HOUSES),
-    houseDetails: deepClone(HOUSE_DETAILS),
-    segments: deepClone(FEST_SEGMENTS),
-    sponsorTiers: deepClone(SPONSOR_TIERS),
-    smallCouncil: deepClone(SMALL_COUNCIL),
-    protector: deepClone(PROTECTOR_OF_THE_REALM),
-    schedule: deepClone(FEST_SCHEDULE),
-    campusLocations: deepClone(CAMPUS_LOCATIONS),
-    sortingQuestions: deepClone(SORTING_QUESTIONS) as SortingQuestion[],
-    faqs: deepClone(FAQS) as FaqItem[],
-    realmNodes: deepClone(REALM_NODES),
-    pageHeroes: deepClone(DEFAULT_PAGE_HEROES),
+    houses: structuredClone(FOUR_HOUSES),
+    houseDetails: structuredClone(HOUSE_DETAILS),
+    segments: structuredClone(FEST_SEGMENTS),
+    sponsorTiers: structuredClone(SPONSOR_TIERS),
+    smallCouncil: structuredClone(SMALL_COUNCIL),
+    protector: structuredClone(PROTECTOR_OF_THE_REALM),
+    schedule: structuredClone(FEST_SCHEDULE),
+    campusLocations: structuredClone(CAMPUS_LOCATIONS),
+    sortingQuestions: structuredClone(SORTING_QUESTIONS) as SortingQuestion[],
+    faqs: structuredClone(FAQS) as FaqItem[],
+    realmNodes: structuredClone(REALM_NODES),
+    pageHeroes: structuredClone(DEFAULT_PAGE_HEROES),
     seo: {
       defaults: { ...SITE_SEO_DEFAULTS },
-      pages: deepClone(PAGE_SEO_CONFIG),
+      pages: structuredClone(PAGE_SEO_CONFIG),
     },
     theme: {
       defaultSnow: 'gentle',
       colors: { ...EMPTY_THEME_COLORS },
     },
     announcement: { show: false, text: '' },
-    qna: deepClone(DEFAULT_QNA_SETTINGS),
+    qna: structuredClone(DEFAULT_QNA_SETTINGS),
   };
-  return deepClone(defaults);
+  return structuredClone(defaults);
 }
 
 /** Trials retired when the online segments were rewritten. Finding either one
@@ -369,7 +360,7 @@ const syncSegmentCountInText = (text: string, count: number): string => {
  *     deletions) always stick.
  */
 export function normalizeContent(doc: SiteContent): SiteContent {
-  const out = deepClone(doc);
+  const out = structuredClone(doc);
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
 
   // Q&A settings introduced after the first launch — fill any gap so the
@@ -399,10 +390,10 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   }
   // The Q&A seat was added to the realm map later: a previously published
   // snapshot replaces the array wholesale, so make sure the seat exists.
-  if (!Array.isArray(out.realmNodes)) out.realmNodes = deepClone(REALM_NODES);
+  if (!Array.isArray(out.realmNodes)) out.realmNodes = structuredClone(REALM_NODES);
   if (!out.realmNodes.some((n) => n.page === 'qna')) {
     const qnaNode = REALM_NODES.find((n) => n.page === 'qna');
-    if (qnaNode) out.realmNodes = [...out.realmNodes, deepClone(qnaNode)];
+    if (qnaNode) out.realmNodes = [...out.realmNodes, structuredClone(qnaNode)];
   }
 
   const HOUSE_ID_MIGRATIONS: Record<string, string> = {
@@ -458,7 +449,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       const defaultLink = FACTORY_PRE_REGISTER_LINKS.get(s.id) ?? '';
       const isLegacy = LEGACY_SEGMENT_CHECKS[s.id]?.(s) ?? false;
       const factorySeg = isLegacy ? FACTORY_SEGMENTS_BY_ID.get(s.id) : undefined;
-      const base = factorySeg ? deepClone(factorySeg) : s;
+      const base = factorySeg ? structuredClone(factorySeg) : s;
       const group = resolveSegmentGroup(base);
       const venue =
         group === 'online' && base.venue?.trim() === 'Chittagong College'
@@ -476,7 +467,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   if (needsSegmentRewrite) {
     const existing = new Set(out.segments.map((s) => s.id));
     out.segments.push(
-      ...FEST_SEGMENTS.filter((s) => !existing.has(s.id)).map((s) => deepClone(s))
+      ...FEST_SEGMENTS.filter((s) => !existing.has(s.id)).map((s) => structuredClone(s))
     );
     out.segments.sort((a, b) => segmentOrderIndex(a.id) - segmentOrderIndex(b.id));
 
