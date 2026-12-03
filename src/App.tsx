@@ -13,8 +13,6 @@ import { SegmentRulesModal } from './components/SegmentRulesModal';
 import { ClubLoreModal } from './components/ClubLoreModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { AncientScriptureBackground } from './components/AncientScriptureBackground';
-import { InAppBrowserGate } from './components/InAppBrowserGate';
-import { detectInAppBrowser } from './utils/browserGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { applyPageSeo } from './utils/seo';
 // Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle
@@ -108,13 +106,10 @@ export function App() {
 
   const [currentPage, setCurrentPage] = useState<PageType>(initialPage);
   const [targetPage, setTargetPage] = useState<PageType>(initialPage);
-  // Skip the heavy 3-second loader if opened in an in-app browser so the Gate card appears instantly
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && detectInAppBrowser().isInAppBrowser) {
-      return false;
-    }
-    return true;
-  });
+  // In-app browsers (Instagram / Facebook WebViews etc.) get the exact same
+  // experience as normal browsers — loader first, then the realm. There is
+  // deliberately no in-app-browser gate or compatibility notice anymore.
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [snowMode, setSnowMode] = useState<'gentle' | 'blizzard' | 'off'>(() => content.theme.defaultSnow);
   // Golden Lamp theme — false = winter (teal/silver), true = gold
   const [goldTheme, setGoldTheme] = useState<boolean>(false);
@@ -508,14 +503,6 @@ export function App() {
           setSelectedSegmentForRules(null);
         }}
       />
-
-
-      {/* In-App Browser Gate — detects Instagram/Facebook/TikTok etc.
-          in-app browsers and hands the visitor over to a real browser
-          (Chrome / Firefox / device default), or offers a copy-link. */}
-      <InAppBrowserGate />
-
-
     </div>
   );
 }
