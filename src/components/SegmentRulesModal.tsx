@@ -296,9 +296,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
           )}
 
           {segment.id === 'seg-debate-fest' && (
-            <button type="button" onClick={() => setShowAdjudicators(true)} className="mt-6 flex w-full items-center justify-center gap-3 border border-[#5bc9d6]/55 bg-[#0d3032]/80 px-4 py-4 font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#c5f1ed] transition hover:border-[#9ce9e5] hover:bg-[#174548] focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#9ce9e5] sm:text-xs">
-              <Users className="h-4 w-4" /> Core Adjudicator Panel <span aria-hidden="true">→</span>
-            </button>
+            <Button className="mt-6 w-full" onClick={() => setShowAdjudicators(true)}>
+              Core Adjudicator Panel
+            </Button>
           )}
 
           {/* ── Rules & Basics ────────────────────────────── */}
