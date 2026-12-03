@@ -171,7 +171,7 @@ export function applyPageSeo({
   let image = baseMeta.image;
   let imageAlt = baseMeta.imageAlt;
 
-  if (typeof segmentCount === 'number' && segmentCount > 0) {
+  if (typeof segmentCount === 'number' && segmentCount >= 0) {
     const syncCount = (s: string) =>
       s.replace(/\b\d+(\s+(?:competition\s+|competitive\s+)?segments?)\b/gi, `${segmentCount}$1`);
     title = syncCount(title);

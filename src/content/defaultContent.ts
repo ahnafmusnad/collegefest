@@ -310,35 +310,14 @@ const segmentOrderIndex = (id: string): number => {
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
 };
 
-const COUNT_WORDS: Record<number, string> = {
-  1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven',
-  8: 'eight', 9: 'nine', 10: 'ten', 11: 'eleven', 12: 'twelve', 13: 'thirteen',
-  14: 'fourteen', 15: 'fifteen', 16: 'sixteen', 17: 'seventeen', 18: 'eighteen',
-  19: 'nineteen', 20: 'twenty', 21: 'twenty-one', 22: 'twenty-two',
-  23: 'twenty-three', 24: 'twenty-four', 25: 'twenty-five',
-};
-
-const toCountWord = (n: number, capitalize = false): string => {
-  const word = COUNT_WORDS[n] ?? String(n);
-  return capitalize ? word.charAt(0).toUpperCase() + word.slice(1) : word;
-};
-
-/** Keeps stale numeric or spelled-out segment counts in previously published
- *  Supabase snapshots aligned with the actual live segment count. */
+/** Keep counts in editable copy aligned after any number of publishes. */
 const syncSegmentCountInText = (text: string, count: number): string => {
   if (!text) return text;
-  const wordLower = toCountWord(count, false);
-  const wordCap = toCountWord(count, true);
-  return text
-    .replace(/\b\d+(\s+(?:competition\s+|competitive\s+)?segments?)\b/gi, `${count}$1`)
-    .replace(
-      /\b(eight|ten|twelve|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)(\s+(?:competition\s+|competitive\s+)?(?:segments?|trials?|tourneys?))\b/gi,
-      (_match, numWord: string, suffix: string) => {
-        const isCapitalized = numWord[0] === numWord[0].toUpperCase();
-        const normalizedSuffix = /tourneys?/i.test(suffix) ? ' trials' : suffix;
-        return `${isCapitalized ? wordCap : wordLower}${normalizedSuffix}`;
-      }
-    );
+  // Use digits so counts of any size can be updated again on the next publish.
+  return text.replace(
+    /\b(?:\d+|zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty(?:[- ](?:one|two|three|four|five|six|seven|eight|nine))?)(\s+(?:national\s+|competition\s+|competitive\s+)?(?:segments?|trials?|tourneys?))\b/gi,
+    (_match, suffix: string) => `${count}${suffix}`
+  );
 };
 
 /**
@@ -490,10 +469,16 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       out.seo.pages.segments.title,
       liveSegmentCount
     );
-    out.seo.pages.segments.description = syncSegmentCountInText(
-      out.seo.pages.segments.description,
-      liveSegmentCount
-    );
+    // Old factory SEO listed individual segments, which becomes incorrect when
+    // an admin deletes one. Preserve custom descriptions, but retire that list.
+    if (/^Browse all \d+ competition segments at Carnaval da Chittagong College:/i.test(out.seo.pages.segments.description)) {
+      out.seo.pages.segments.description = 'Browse all competition segments and rulebooks at Carnaval da Chittagong College.';
+    } else {
+      out.seo.pages.segments.description = syncSegmentCountInText(out.seo.pages.segments.description, liveSegmentCount);
+    }
+    if (out.seo.pages.segments.keywords === PAGE_SEO_CONFIG.segments.keywords) {
+      out.seo.pages.segments.keywords = 'CDCC Segments, Carnaval da Chittagong College competitions, rulebooks';
+    }
   }
   if (out.seo?.pages?.home?.description) {
     out.seo.pages.home.description = syncSegmentCountInText(
@@ -523,7 +508,14 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   if (Array.isArray(out.faqs)) {
     out.faqs = out.faqs.map((faq) => ({
       ...faq,
-      a: syncSegmentCountInText(faq.a, liveSegmentCount).replace(
+      // Replace the old factory list (which may have a previously synced count)
+      // with evergreen copy; custom FAQ answers remain editable.
+      a: syncSegmentCountInText(
+        /^The Carnaval hosts .+ segments across group, solo and online formats: National Debate Fest, Physics Auction, English Team Quiz and Treasure Hunt \(group\);/i.test(faq.a)
+          ? 'Explore the Segments page for the current group, solo and online competitions.'
+          : faq.a,
+        liveSegmentCount
+      ).replace(
         /the 'Official Ticketing Partner' link in the navigation/i,
         "'Register Now' in the navigation bar"
       ),
@@ -531,9 +523,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   }
   if (Array.isArray(out.smallCouncil)) {
     out.smallCouncil = out.smallCouncil.map((m) =>
-      m.quote && /\b(?:fifteen|sixteen|seventeen|eighteen|nineteen)\s+trials\b/i.test(m.quote)
-        ? { ...m, quote: syncSegmentCountInText(m.quote, liveSegmentCount) }
-        : m
+      m.quote ? { ...m, quote: syncSegmentCountInText(m.quote, liveSegmentCount) } : m
     );
   }
   if (Array.isArray(out.houses)) {

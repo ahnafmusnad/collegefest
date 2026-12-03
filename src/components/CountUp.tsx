@@ -19,12 +19,16 @@ export const CountUp: React.FC<CountUpProps> = ({
 }) => {
   const ref = useRef<HTMLSpanElement>(null);
   const [value, setValue] = useState(0);
-  const [target] = useState(end);
   const [settled, setSettled] = useState(false);
+  const hasSettled = useRef(false);
 
   useEffect(() => {
     let rafId: number;
     let timeoutId: ReturnType<typeof setTimeout>;
+    if (hasSettled.current) {
+      setValue(end);
+      return;
+    }
 
     const start = () => {
       const startTime = performance.now();
@@ -32,9 +36,12 @@ export const CountUp: React.FC<CountUpProps> = ({
         const elapsed = now - startTime - delay;
         const progress = Math.min(Math.max(elapsed / duration, 0), 1);
         const eased = 1 - Math.pow(1 - progress, 4);
-        setValue(Math.round(eased * target));
+        setValue(Math.round(eased * end));
         if (progress < 1) rafId = requestAnimationFrame(tick);
-        else setSettled(true);
+        else {
+          hasSettled.current = true;
+          setSettled(true);
+        }
       };
       rafId = requestAnimationFrame(tick);
     };
@@ -43,7 +50,7 @@ export const CountUp: React.FC<CountUpProps> = ({
     if (!el) return;
 
     if (!startOnView) {
-      timeoutId = setTimeout(start, delay);
+      timeoutId = setTimeout(start, 0);
     } else {
       const observer = new IntersectionObserver(
         ([entry]) => {
@@ -55,14 +62,17 @@ export const CountUp: React.FC<CountUpProps> = ({
         { threshold: 0.4 }
       );
       observer.observe(el);
-      return () => observer.disconnect();
+      return () => {
+        observer.disconnect();
+        cancelAnimationFrame(rafId);
+      };
     }
 
     return () => {
       if (timeoutId) clearTimeout(timeoutId);
       cancelAnimationFrame(rafId);
     };
-  }, [target, duration, delay, startOnView]);
+  }, [end, duration, delay, startOnView]);
 
   const display = settled ? end : value;
 
