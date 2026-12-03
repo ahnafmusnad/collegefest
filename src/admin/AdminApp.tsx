@@ -41,6 +41,7 @@ import QnASection from './sections/QnASection';
 import SocialsSection from './sections/SocialsSection';
 import HousesSection from './sections/HousesSection';
 import SegmentsSection from './sections/SegmentsSection';
+import AdjudicatorsSection from './sections/AdjudicatorsSection';
 import ScheduleSection from './sections/ScheduleSection';
 import SponsorsSection from './sections/SponsorsSection';
 import CouncilSection from './sections/CouncilSection';
@@ -57,6 +58,7 @@ type SectionKey =
   | 'socials'
   | 'houses'
   | 'segments'
+  | 'adjudicators'
   | 'schedule'
   | 'sponsors'
   | 'council'
@@ -73,6 +75,7 @@ const SECTIONS: { key: SectionKey; label: string; icon: React.ElementType }[] = 
   { key: 'socials', label: 'Social Links', icon: Share2 },
   { key: 'houses', label: 'The Four Houses', icon: Castle },
   { key: 'segments', label: 'Segments & Trials', icon: Swords },
+  { key: 'adjudicators', label: 'Core Adjudicators', icon: Users },
   { key: 'schedule', label: 'Schedule & Arenas', icon: CalendarDays },
   { key: 'sponsors', label: 'Sponsors & Brands', icon: Coins },
   { key: 'council', label: 'Small Council', icon: Users },
@@ -367,6 +370,7 @@ const AdminConsole: React.FC = () => {
           {section === 'socials' && <SocialsSection {...sectionProps} />}
           {section === 'houses' && <HousesSection {...sectionProps} />}
           {section === 'segments' && <SegmentsSection {...sectionProps} />}
+          {section === 'adjudicators' && <AdjudicatorsSection {...sectionProps} />}
           {section === 'schedule' && <ScheduleSection {...sectionProps} />}
           {section === 'sponsors' && <SponsorsSection {...sectionProps} />}
           {section === 'council' && <CouncilSection {...sectionProps} />}

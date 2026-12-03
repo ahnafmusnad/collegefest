@@ -68,13 +68,23 @@ export const useContent = (): ContentContextValue => {
 /** Convenience: just the content document (used all over the site). */
 export const useSiteContent = (): SiteContent => useContext(ContentContext)!.content;
 
+// Older stored documents do not carry the migration marker. Do not inherit
+// the factory marker when merging them over the current defaults.
+const mergeStoredContent = (stored: unknown): SiteContent => {
+  const merged = mergeDeep(buildDefaultContent(), stored);
+  if (!stored || typeof stored !== 'object' || !('cubeAndColourMigrationDone' in stored)) {
+    merged.cubeAndColourMigrationDone = false;
+  }
+  return normalizeContent(merged);
+};
+
 const CACHE_KEY = 'cdcc_content_cache_v2';
 
 const readCache = (): SiteContent | null => {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
     if (!raw) return null;
-    return normalizeContent(mergeDeep(buildDefaultContent(), JSON.parse(raw)));
+    return mergeStoredContent(JSON.parse(raw));
   } catch {
     return null;
   }
@@ -151,7 +161,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({
         .maybeSingle();
       if (error) throw error;
       if (data?.content) {
-        const merged = normalizeContent(mergeDeep(buildDefaultContent(), data.content));
+        const merged = mergeStoredContent(data.content);
         setContent(merged);
         writeCache(merged);
         setLastSavedAt(data.updated_at ?? null);

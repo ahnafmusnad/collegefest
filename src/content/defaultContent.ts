@@ -154,7 +154,37 @@ export interface AnnouncementSettings {
   text: string;
 }
 
+export interface Adjudicator {
+  id: string;
+  name: string;
+  institution: string;
+  image: string;
+  achievements: string[];
+}
+
+const DEFAULT_ADJUDICATORS: Adjudicator[] = [
+  {
+    id: 'adjudicator-1',
+    name: 'ZH Masud',
+    institution: 'Former Debater, North South University',
+    image: '',
+    achievements: [
+      'Double Octo Finalist in Malaysia UADC 2023, 9th Best EFL Speaker',
+      'Runner Up HGDC Open 2026',
+      'Open Finalist, AUW Marchentity Open',
+      'Champion বিতর্ক বাংলাদেশ ২.০',
+      'Open Runner Up HGDC Open 2026',
+    ],
+  },
+  ...Array.from({ length: 11 }, (_, i) => ({
+    id: `adjudicator-${i + 2}`, name: '', institution: '', image: '', achievements: [],
+  })),
+];
+
 export interface SiteContent {
+  adjudicators: Adjudicator[];
+  /** One-time migration marker, retained in published snapshots. */
+  cubeAndColourMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -242,6 +272,8 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
+    adjudicators: structuredClone(DEFAULT_ADJUDICATORS),
+    cubeAndColourMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -340,6 +372,7 @@ const syncSegmentCountInText = (text: string, count: number): string => {
  */
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
+  if (!Array.isArray(out.adjudicators)) out.adjudicators = structuredClone(DEFAULT_ADJUDICATORS);
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
 
   // Q&A settings introduced after the first launch — fill any gap so the
@@ -454,6 +487,35 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       ...day,
       events: day.events.map((evt) => ({ ...evt, time: 'TBA' })),
     }));
+  }
+
+  // Upgrade older published arrays once. The marker is saved on publish so
+  // later admin deletions and group changes are never undone.
+  if (!out.cubeAndColourMigrationDone) {
+    out.segments = out.segments.map((segment) => {
+      if (segment.id !== 'seg-colour-hunt') return segment;
+      const oldDescription = 'A chromatic scavenger chase — participants hunt and photograph every colour of the spectrum hidden across the grounds. The most complete palette claims glory.';
+      const factoryColour = FACTORY_SEGMENTS_BY_ID.get('seg-colour-hunt')!;
+      const isOldCopy = segment.description === oldDescription;
+      return {
+        ...segment,
+        segmentGroup: 'online',
+        venue: segment.venue === 'Chittagong College' ? 'Online Submission' : segment.venue,
+        ...(isOldCopy ? { description: factoryColour.description } : {}),
+        ...(JSON.stringify(segment.rules) === JSON.stringify([
+          'A list of target colours is released at the start of the window.',
+          'Each colour must be photographed on-spot within the campus.',
+          'Points per unique colour; speed breaks ties.',
+        ]) ? { rules: factoryColour.rules } : {}),
+        ...(JSON.stringify(segment.judgingCriteria) === JSON.stringify(['Colour Completeness (60%)', 'Speed (40%)'])
+          ? { judgingCriteria: factoryColour.judgingCriteria } : {}),
+      };
+    });
+    if (!out.segments.some((segment) => segment.id === 'seg-rubiks-cube')) {
+      const cube = FACTORY_SEGMENTS_BY_ID.get('seg-rubiks-cube');
+      if (cube) out.segments.push(structuredClone(cube));
+    }
+    out.cubeAndColourMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots
