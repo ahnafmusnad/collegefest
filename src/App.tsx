@@ -106,9 +106,6 @@ export function App() {
 
   const [currentPage, setCurrentPage] = useState<PageType>(initialPage);
   const [targetPage, setTargetPage] = useState<PageType>(initialPage);
-  // In-app browsers (Instagram / Facebook WebViews etc.) get the exact same
-  // experience as normal browsers — loader first, then the realm. There is
-  // deliberately no in-app-browser gate or compatibility notice anymore.
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [snowMode, setSnowMode] = useState<'gentle' | 'blizzard' | 'off'>(() => content.theme.defaultSnow);
   // Golden Lamp theme — false = winter (teal/silver), true = gold
