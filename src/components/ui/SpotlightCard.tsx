@@ -251,11 +251,16 @@ export default function SpotlightCard({
       if (pointer.active || state.presence > 0) wake();
     };
 
-    const observer = new IntersectionObserver((entries) => {
-      state.visible = entries.some((entry) => entry.isIntersecting);
-      if (state.visible) wake();
-    });
-    observer.observe(root);
+    // Without IntersectionObserver (older in-app WebViews) the card just
+    // assumes it is on screen; the ambient drift is only a nicety.
+    const observer =
+      typeof IntersectionObserver === "undefined"
+        ? null
+        : new IntersectionObserver((entries) => {
+            state.visible = entries.some((entry) => entry.isIntersecting);
+            if (state.visible) wake();
+          });
+    observer?.observe(root);
     window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
@@ -269,7 +274,7 @@ export default function SpotlightCard({
     return () => {
       alive = false;
       cancelAnimationFrame(raf);
-      observer.disconnect();
+      observer?.disconnect();
       window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
