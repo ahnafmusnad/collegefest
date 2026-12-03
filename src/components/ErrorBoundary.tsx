@@ -1,5 +1,4 @@
-import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { buildEscapeLinks, detectInAppBrowser } from '../utils/browserGate';
+import { Component, type ErrorInfo, type ReactNode } from 'react';
 
 interface Props {
   children: ReactNode;
@@ -13,6 +12,13 @@ interface State {
   copied: boolean;
 }
 
+/**
+ * Generic crash screen. Deliberately browser-agnostic: the site no longer
+ * gates or lectures visitors about in-app browsers (Instagram / Facebook
+ * WebViews get the normal experience), so this fallback only appears when
+ * something actually breaks while rendering — and offers reload + copy-link
+ * instead of "open in a real browser" escape buttons.
+ */
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
     super(props);
@@ -34,16 +40,13 @@ export class ErrorBoundary extends Component<Props, State> {
       this.setState({ copied: true });
       setTimeout(() => this.setState({ copied: false }), 2400);
     } catch {
-      // fallback
+      // clipboard unavailable — no-op
     }
   };
 
   render() {
     if (this.state.hasError) {
       if (this.props.fallback) return this.props.fallback;
-
-      const info = typeof window !== 'undefined' ? detectInAppBrowser() : { platform: 'other' as const, appName: null };
-      const links = typeof window !== 'undefined' ? buildEscapeLinks(info.platform, info.appName) : null;
 
       return (
         <div className="min-h-screen bg-[#020a0b] text-bone flex items-center justify-center p-4">
@@ -57,38 +60,31 @@ export class ErrorBoundary extends Component<Props, State> {
               Carnaval da Chittagong College
             </p>
             <h2 className="font-got text-xl sm:text-2xl text-white mt-2">
-              Browser Notice
+              A Mishap in the Realm
             </h2>
             <p className="font-garamond text-sm text-bone/80 mt-3 leading-relaxed">
-              This browser had trouble rendering some visual components or scripts of the realm. For the full experience, open in your official browser.
+              Something went wrong while rendering this part of the realm. A quick reload usually sets things right.
             </p>
 
             <div className="mt-6 flex flex-col gap-2.5">
-              {links && (
-                <a
-                  href={info.platform === 'ios' ? (links.safari || links.pageUrl) : links.chrome}
-                  className="btn w-full text-center"
-                >
-                  <span className="btn__label">
-                    <span>{info.platform === 'ios' ? 'Open in Safari' : 'Open in Chrome'}</span>
-                  </span>
-                </a>
-              )}
-
               <button
                 type="button"
-                onClick={this.handleCopy}
-                className="gate-ghost w-full"
+                onClick={() => window.location.reload()}
+                className="btn w-full text-center"
               >
-                {this.state.copied ? 'Link Copied — Paste in Browser' : 'Copy Festival Link'}
+                <span className="btn__label">
+                  <span>Reload the Realm</span>
+                </span>
               </button>
 
               <button
                 type="button"
-                onClick={() => window.location.reload()}
-                className="mt-2 text-xs text-ash/80 hover:text-mint underline cursor-pointer py-1"
+                onClick={this.handleCopy}
+                className="btn btn--secondary w-full text-center"
               >
-                Reload Realm &rarr;
+                <span className="btn__label">
+                  <span>{this.state.copied ? 'Link Copied' : 'Copy Festival Link'}</span>
+                </span>
               </button>
             </div>
           </div>
