@@ -41,11 +41,28 @@ export const InAppBrowserGate: React.FC = () => {
     const escapeLinks = buildEscapeLinks(info.platform, info.appName);
     setEnv(info);
     setLinks(escapeLinks);
-    // Show gate immediately so visitors in broken WebViews don't see glitches
-    setVisible(true);
+
+    // Step 1: try to send the visitor to their DEFAULT browser right away.
+    attemptAutoRedirect(info, escapeLinks);
+
+    // Step 2: show "The Gates" as the fallback. If the switch worked, the
+    // page goes hidden (app switched) and the card never needs to appear.
+    let gateTimer: number | undefined;
+    const showGate = () => setVisible(true);
+    const onVisibility = () => {
+      window.clearTimeout(gateTimer);
+      // Back on this page without leaving: the switch didn't happen, show the gates.
+      if (document.visibilityState === 'visible') {
+        gateTimer = window.setTimeout(showGate, 1500);
+      }
+    };
+    gateTimer = window.setTimeout(showGate, 1500);
+    document.addEventListener('visibilitychange', onVisibility);
 
     return () => {
+      window.clearTimeout(gateTimer);
       window.clearTimeout(copyTimerRef.current);
+      document.removeEventListener('visibilitychange', onVisibility);
     };
   }, []);
 
