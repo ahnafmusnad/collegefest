@@ -35,7 +35,7 @@ import {
 } from 'lucide-react';
 import { supabase, isSupabaseConfigured } from '../lib/supabase';
 import { useContent } from '../content/ContentContext';
-import type { SiteContent } from '../content/defaultContent';
+import { deepClone, type SiteContent } from '../content/defaultContent';
 import FestivalSection from './sections/FestivalSection';
 import QnASection from './sections/QnASection';
 import SocialsSection from './sections/SocialsSection';
@@ -233,7 +233,7 @@ const AdminConsole: React.FC = () => {
 
   const patch = useCallback((fn: (d: SiteContent) => void) => {
     setDraft((prev) => {
-      const next = structuredClone(prev);
+      const next = deepClone(prev);
       fn(next);
       return next;
     });
