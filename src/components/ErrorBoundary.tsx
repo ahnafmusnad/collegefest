@@ -13,11 +13,8 @@ interface State {
 }
 
 /**
- * Generic crash screen. Deliberately browser-agnostic: the site no longer
- * gates or lectures visitors about in-app browsers (Instagram / Facebook
- * WebViews get the normal experience), so this fallback only appears when
- * something actually breaks while rendering — and offers reload + copy-link
- * instead of "open in a real browser" escape buttons.
+ * Generic crash screen. Appears only when something actually breaks while
+ * rendering, and offers a reload plus a copy-link affordance.
  */
 export class ErrorBoundary extends Component<Props, State> {
   constructor(props: Props) {
