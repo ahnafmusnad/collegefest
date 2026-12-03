@@ -193,6 +193,7 @@
   position: relative;
   border-radius: 0;
   background: #061a1c;
+  -webkit-backdrop-filter: blur(14px);
   backdrop-filter: blur(14px);
   border: 1px solid rgba(158, 159, 159, 0.25);
   box-shadow:
@@ -534,6 +535,22 @@
   opacity: 1;
   transform: none;
   filter: blur(0);
+}
+
+/* Safety net for old in-app WebViews: `html.js-reveal` is only set once the
+   Reveal script has actually run, so where it never does (or its observer
+   never fires) the content is still shown — just without the entrance. */
+html:not(.js-reveal) .reveal {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition: none;
+}
+
+/* Shown by the reveal timeout instead of the observer: a quick fade, never a
+   late slide. */
+.reveal.reveal-instant {
+  transition: opacity 0.35s ease-out;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3087,6 +3104,7 @@
   border: 1px solid rgba(47, 85, 87, 0.8);
   background: rgba(6, 26, 28, 0.82);
   color: #9e9f9f;
+  -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   transition: color 0.25s ease, border-color 0.25s ease, transform 0.25s ease;
 }

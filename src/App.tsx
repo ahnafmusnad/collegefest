@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, Suspense, lazy } from 'react';
+import { useState, useEffect, useCallback, Suspense } from 'react';
 import { PageType, ClubHouse, Segment, SegmentGroupKey } from './types';
 import { useContent } from './content/ContentContext';
 import { Megaphone, X as CloseIcon } from 'lucide-react';
@@ -14,16 +14,20 @@ import { ClubLoreModal } from './components/ClubLoreModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { AncientScriptureBackground } from './components/AncientScriptureBackground';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { PageLoadFailure } from './components/PageLoadFailure';
 import { applyPageSeo } from './utils/seo';
-// Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle
+import { lazyWithRetry } from './lib/lazyWithRetry';
+// Pages — Home loads eagerly (landing page), others lazy-loaded for smaller initial bundle.
+// `lazyWithRetry` retries a dropped chunk request and reloads once when the
+// tab predates the last deploy (in-app browsers keep stale pages open for days).
 import { Home } from './pages/Home';
-const AdminApp = lazy(() => import('./admin/AdminApp'));
-const FestDescription = lazy(() => import('./pages/FestDescription'));
-const Clubs = lazy(() => import('./pages/Clubs'));
-const Segments = lazy(() => import('./pages/Segments'));
-const Sponsorships = lazy(() => import('./pages/Sponsorships'));
-const Organizers = lazy(() => import('./pages/Organizers'));
-const QnA = lazy(() => import('./pages/QnA'));
+const AdminApp = lazyWithRetry(() => import('./admin/AdminApp'), 'admin');
+const FestDescription = lazyWithRetry(() => import('./pages/FestDescription'), 'description');
+const Clubs = lazyWithRetry(() => import('./pages/Clubs'), 'clubs');
+const Segments = lazyWithRetry(() => import('./pages/Segments'), 'segments');
+const Sponsorships = lazyWithRetry(() => import('./pages/Sponsorships'), 'sponsorships');
+const Organizers = lazyWithRetry(() => import('./pages/Organizers'), 'organizers');
+const QnA = lazyWithRetry(() => import('./pages/QnA'), 'qna');
 
 const PAGE_TYPES: PageType[] = [
   'home',
@@ -408,16 +412,7 @@ export function App() {
           transforms (3D flips, sideways sweeps) from widening the document
           and dragging the fixed header/loader out of the viewport. */}
       <main className="flex-1 relative z-10 overflow-x-clip">
-        <ErrorBoundary
-          fallback={
-            <div className="min-h-[60vh] flex flex-col items-center justify-center pt-24 text-crimson font-cinzel text-xl text-center px-6">
-              <p>Failed to load this realm.</p>
-              <p className="mt-2 text-bone/60 text-sm">
-                Check the browser console (F12 → Console) for details.
-              </p>
-            </div>
-          }
-        >
+        <ErrorBoundary fallback={<PageLoadFailure />}>
           <Suspense fallback={<div className="min-h-[60vh] flex flex-col items-center justify-center pt-24 text-bone/60 font-cinzel text-xl">Loading realm...</div>}>
           {currentPage === 'home' && (
             <Home

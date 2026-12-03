@@ -186,7 +186,7 @@ function generateRouteStaticHtmlPlugin(): Plugin {
 
 /**
  * Compatibility pass over the BUILT stylesheet, aimed at old in-app
- * browsers (Instagram/FB WebViews, stale Android System WebView, iOS < 15.4):
+ * browsers (Instagram/FB WebViews, stale Android System WebView, older iOS):
  *
  *  1. Flatten CSS cascade layers. Tailwind 4 wraps theme/base/components/
  *     utilities in `@layer` blocks; browsers that don't know cascade layers
@@ -197,137 +197,357 @@ function generateRouteStaticHtmlPlugin(): Plugin {
  *     specificity/order rules, at zero cost for modern browsers.
  *  2. Lower the `inset` shorthand (Chrome 87+ / Safari 14.1+) to
  *     top/right/bottom/left longhands so positioning utilities survive.
+ *  3. Give the gradient utilities a direction without the `in oklab` colour
+ *     interpolation hint (Chrome < 111, Safari < 16.2 reject the whole
+ *     `linear-gradient()` when they see it, so every gradient vanished).
+ *  4. Give Tailwind's individual `translate` / `rotate` / `scale`
+ *     properties (Chrome 104+, Safari 14.1+) a composed `transform`
+ *     fallback, so half-off-centre positioning and the rotated diamonds
+ *     still work on older WebViews.
  *
  * Modern browsers are unaffected in practice: flattened CSS cascades
- * identically for Tailwind's layer ordering, and the longhands are the
- * exact expansion of the shorthand.
+ * identically for Tailwind's layer ordering, the longhands are the exact
+ * expansion of the shorthand, and the two new fallbacks sit behind
+ * `@supports` queries that only old browsers match.
  */
-function legacyCssCompatPlugin(): Plugin {
-  /** Split a CSS value on whitespace that is not inside parentheses/brackets. */
-  const splitTopLevel = (value: string): string[] => {
-    const parts: string[] = [];
-    let current = "";
-    let depth = 0;
-    for (const ch of value) {
-      if (ch === "(" || ch === "[") depth += 1;
-      else if (ch === ")" || ch === "]") depth -= 1;
-      if (depth === 0 && (ch === " " || ch === "\t" || ch === "\n" || ch === "\r")) {
-        if (current) parts.push(current);
-        current = "";
-        continue;
-      }
-      current += ch;
+/** Split a CSS value on whitespace that is not inside parentheses/brackets. */
+const splitTopLevel = (value: string): string[] => {
+  const parts: string[] = [];
+  let current = "";
+  let depth = 0;
+  for (const ch of value) {
+    if (ch === "(" || ch === "[") depth += 1;
+    else if (ch === ")" || ch === "]") depth -= 1;
+    if (depth === 0 && (ch === " " || ch === "\t" || ch === "\n" || ch === "\r")) {
+      if (current) parts.push(current);
+      current = "";
+      continue;
     }
-    if (current) parts.push(current);
-    return parts;
+    current += ch;
+  }
+  if (current) parts.push(current);
+  return parts;
+};
+
+/** `inset: a [b] [c] [d]` → `top/bottom + right/left` longhands. */
+const lowerInset = (css: string): string =>
+  css.replace(
+    /(?<![A-Za-z0-9_$-])inset\s*:\s*([^;}]+)/g,
+    (match: string, rawValue: string) => {
+      const value = rawValue.trim();
+      // Keyword values expand to the same initial longhand values — drop them.
+      if (/^(initial|inherit|unset|revert|revert-layer|auto)$/.test(value)) return "";
+      const parts = splitTopLevel(value);
+      let sides: string[] | null = null;
+      if (parts.length === 1) sides = [parts[0], parts[0], parts[0], parts[0]];
+      else if (parts.length === 2) sides = [parts[0], parts[1], parts[0], parts[1]];
+      else if (parts.length === 3) sides = [parts[0], parts[1], parts[2], parts[1]];
+      else if (parts.length === 4) sides = parts;
+      if (!sides) return match;
+      return `top:${sides[0]};right:${sides[1]};bottom:${sides[2]};left:${sides[3]}`;
+    }
+  );
+
+/** Unwrap every `@layer … { … }` block in place; drop `@layer …;` statements. */
+const flattenLayers = (css: string): string => {
+  let out = "";
+  let i = 0;
+  const n = css.length;
+
+  while (i < n) {
+    const ch = css[i];
+
+    // Comments verbatim
+    if (ch === "/" && css[i + 1] === "*") {
+      const end = css.indexOf("*/", i + 2);
+      const stop = end === -1 ? n : end + 2;
+      out += css.slice(i, stop);
+      i = stop;
+      continue;
+    }
+
+    // Strings verbatim
+    if (ch === '"' || ch === "'") {
+      let j = i + 1;
+      while (j < n) {
+        if (css[j] === "\\") { j += 2; continue; }
+        if (css[j] === ch) { j += 1; break; }
+        j += 1;
+      }
+      const stop = Math.min(j, n);
+      out += css.slice(i, stop);
+      i = stop;
+      continue;
+    }
+
+    if (ch === "@") {
+      let j = i + 1;
+      while (j < n && /[A-Za-z0-9_-]/.test(css[j])) j += 1;
+      if (css.slice(i + 1, j).toLowerCase() === "layer") {
+        // Prelude ends at the first `;` (ordering statement) or `{` (block)
+        let k = j;
+        while (k < n && css[k] !== ";" && css[k] !== "{") k += 1;
+        if (css[k] === ";") {
+          i = k + 1; // drop the statement
+          continue;
+        }
+        if (css[k] === "{") {
+          // Find the matching close brace (nesting-, string- and comment-aware)
+          let depth = 1;
+          let m = k + 1;
+          while (m < n && depth > 0) {
+            const c2 = css[m];
+            if (c2 === "/" && css[m + 1] === "*") {
+              const e = css.indexOf("*/", m + 2);
+              m = e === -1 ? n : e + 2;
+              continue;
+            }
+            if (c2 === '"' || c2 === "'") {
+              const q = c2;
+              m += 1;
+              while (m < n) {
+                if (css[m] === "\\") { m += 2; continue; }
+                if (css[m] === q) { m += 1; break; }
+                m += 1;
+              }
+              continue;
+            }
+            if (c2 === "{") { depth += 1; m += 1; continue; }
+            if (c2 === "}") {
+              depth -= 1;
+              if (depth === 0) break;
+              m += 1;
+              continue;
+            }
+            m += 1;
+          }
+          out += flattenLayers(css.slice(k + 1, m)); // recurse: nested layers too
+          i = m + 1; // skip the layer's closing brace
+          continue;
+        }
+      }
+    }
+
+    out += ch;
+    i += 1;
+  }
+
+  return out;
+};
+
+/** Receives one innermost rule (`selector { body }`, no nested braces). */
+type CssRuleMapper = (
+  selector: string,
+  body: string,
+  context: { keyframes: boolean }
+) => string | null;
+
+/**
+ * Walk every innermost rule of a stylesheet — including rules nested in
+ * `@media` / `@supports` / `@keyframes` — and let `map` replace it. Returning
+ * `null` keeps the rule untouched. String- and comment-aware.
+ */
+function mapRules(css: string, map: CssRuleMapper, keyframes = false): string {
+  let out = "";
+  let start = 0; // where the current selector / at-rule prelude begins in `out`
+  let i = 0;
+  const n = css.length;
+
+  const skipString = (quote: string, from: number): number => {
+    let j = from + 1;
+    while (j < n) {
+      if (css[j] === "\\") { j += 2; continue; }
+      if (css[j] === quote) return j + 1;
+      j += 1;
+    }
+    return n;
+  };
+  const skipComment = (from: number): number => {
+    const end = css.indexOf("*/", from + 2);
+    return end === -1 ? n : end + 2;
   };
 
-  /** `inset: a [b] [c] [d]` → `top/bottom + right/left` longhands. */
-  const lowerInset = (css: string): string =>
-    css.replace(
-      /(?<![A-Za-z0-9_$-])inset\s*:\s*([^;}]+)/g,
-      (match: string, rawValue: string) => {
-        const value = rawValue.trim();
-        // Keyword values expand to the same initial longhand values — drop them.
-        if (/^(initial|inherit|unset|revert|revert-layer|auto)$/.test(value)) return "";
-        const parts = splitTopLevel(value);
-        let sides: string[] | null = null;
-        if (parts.length === 1) sides = [parts[0], parts[0], parts[0], parts[0]];
-        else if (parts.length === 2) sides = [parts[0], parts[1], parts[0], parts[1]];
-        else if (parts.length === 3) sides = [parts[0], parts[1], parts[2], parts[1]];
-        else if (parts.length === 4) sides = parts;
-        if (!sides) return match;
-        return `top:${sides[0]};right:${sides[1]};bottom:${sides[2]};left:${sides[3]}`;
-      }
-    );
+  while (i < n) {
+    const ch = css[i];
 
-  /** Unwrap every `@layer … { … }` block in place; drop `@layer …;` statements. */
-  const flattenLayers = (css: string): string => {
-    let out = "";
-    let i = 0;
-    const n = css.length;
-
-    while (i < n) {
-      const ch = css[i];
-
-      // Comments verbatim
-      if (ch === "/" && css[i + 1] === "*") {
-        const end = css.indexOf("*/", i + 2);
-        const stop = end === -1 ? n : end + 2;
-        out += css.slice(i, stop);
-        i = stop;
-        continue;
-      }
-
-      // Strings verbatim
-      if (ch === '"' || ch === "'") {
-        let j = i + 1;
-        while (j < n) {
-          if (css[j] === "\\") { j += 2; continue; }
-          if (css[j] === ch) { j += 1; break; }
-          j += 1;
-        }
-        const stop = Math.min(j, n);
-        out += css.slice(i, stop);
-        i = stop;
-        continue;
-      }
-
-      if (ch === "@") {
-        let j = i + 1;
-        while (j < n && /[A-Za-z0-9_-]/.test(css[j])) j += 1;
-        if (css.slice(i + 1, j).toLowerCase() === "layer") {
-          // Prelude ends at the first `;` (ordering statement) or `{` (block)
-          let k = j;
-          while (k < n && css[k] !== ";" && css[k] !== "{") k += 1;
-          if (css[k] === ";") {
-            i = k + 1; // drop the statement
-            continue;
-          }
-          if (css[k] === "{") {
-            // Find the matching close brace (nesting-, string- and comment-aware)
-            let depth = 1;
-            let m = k + 1;
-            while (m < n && depth > 0) {
-              const c2 = css[m];
-              if (c2 === "/" && css[m + 1] === "*") {
-                const e = css.indexOf("*/", m + 2);
-                m = e === -1 ? n : e + 2;
-                continue;
-              }
-              if (c2 === '"' || c2 === "'") {
-                const q = c2;
-                m += 1;
-                while (m < n) {
-                  if (css[m] === "\\") { m += 2; continue; }
-                  if (css[m] === q) { m += 1; break; }
-                  m += 1;
-                }
-                continue;
-              }
-              if (c2 === "{") { depth += 1; m += 1; continue; }
-              if (c2 === "}") {
-                depth -= 1;
-                if (depth === 0) break;
-                m += 1;
-                continue;
-              }
-              m += 1;
-            }
-            out += flattenLayers(css.slice(k + 1, m)); // recurse: nested layers too
-            i = m + 1; // skip the layer's closing brace
-            continue;
-          }
-        }
-      }
-
+    if (ch === "/" && css[i + 1] === "*") {
+      const stop = skipComment(i);
+      out += css.slice(i, stop);
+      i = stop;
+      start = out.length;
+      continue;
+    }
+    if (ch === '"' || ch === "'") {
+      const stop = skipString(ch, i);
+      out += css.slice(i, stop);
+      i = stop;
+      continue;
+    }
+    if (ch === ";") {
       out += ch;
       i += 1;
+      start = out.length;
+      continue;
+    }
+    if (ch === "{") {
+      // Find the matching close brace; a `{` on the way means this is a
+      // container block (@media, @supports, @keyframes …).
+      let depth = 1;
+      let nested = false;
+      let j = i + 1;
+      while (j < n && depth > 0) {
+        const c = css[j];
+        if (c === "/" && css[j + 1] === "*") { j = skipComment(j); continue; }
+        if (c === '"' || c === "'") { j = skipString(c, j); continue; }
+        if (c === "{") { depth += 1; nested = true; }
+        else if (c === "}") depth -= 1;
+        j += 1;
+      }
+      const inner = css.slice(i + 1, j - 1);
+      const prelude = out.slice(start).trim();
+      if (nested) {
+        const insideKeyframes = keyframes || /^@keyframes\b/i.test(prelude);
+        out =
+          out.slice(0, start) +
+          prelude +
+          "{" +
+          mapRules(inner, map, insideKeyframes) +
+          "}";
+      } else {
+        const replacement = map(prelude, inner, { keyframes });
+        out = out.slice(0, start) + (replacement ?? `${prelude}{${inner}}`);
+      }
+      i = j;
+      start = out.length;
+      continue;
     }
 
-    return out;
-  };
+    out += ch;
+    i += 1;
+  }
 
+  return out;
+}
+
+/** True when the browser accepts a gradient colour-interpolation hint. */
+const OKLAB_GRADIENT_QUERY = "(background-image:linear-gradient(in oklab,red,blue))";
+
+/**
+ * Tailwind 4.1 writes `--tw-gradient-position: to right in oklab`, which
+ * `linear-gradient()` then interpolates. Browsers without gradient colour
+ * interpolation (Chrome < 111, Safari < 16.2 — i.e. every iPhone stuck on
+ * iOS 15 and plenty of Android WebViews) reject the whole function, so every
+ * `bg-gradient-to-*` silently lost its background. Emit the plain direction
+ * first and keep the oklab one behind an `@supports` query.
+ */
+function withGradientFallbacks(css: string): string {
+  return mapRules(css, (selector, body) => {
+    const match = /--tw-gradient-position:([^;}]+?) in oklab(;|$)/.exec(body);
+    if (!match) return null;
+    const plain = body.replace(match[0], () => `--tw-gradient-position:${match[1]}${match[2]}`);
+    return (
+      `${selector}{${plain}}` +
+      `@supports ${OKLAB_GRADIENT_QUERY}{${selector}{${body}}}`
+    );
+  });
+}
+
+/** One composed transform that mirrors Tailwind's translate → rotate → scale. */
+const COMPOSED_TRANSFORM =
+  "translate(var(--tw-translate-x),var(--tw-translate-y)) " +
+  "rotate(var(--tw-rotate)) " +
+  "scale(var(--tw-scale-x),var(--tw-scale-y))";
+
+/** True when the browser lacks the individual `translate` property. */
+const NO_TRANSLATE_PROPERTY_QUERY = "not (translate:1px)";
+
+/** Split `a b` / `var(--x)var(--y)` into tokens (function-aware). */
+function splitValueTokens(value: string): string[] {
+  const tokens: string[] = [];
+  let current = "";
+  let depth = 0;
+  for (let i = 0; i < value.length; i += 1) {
+    const ch = value[i];
+    if (ch === "(" || ch === "[") { depth += 1; current += ch; continue; }
+    if (ch === ")" || ch === "]") {
+      depth -= 1;
+      current += ch;
+      const next = value[i + 1];
+      // Two functions written back to back (`var(--a)var(--b)`) are two tokens.
+      if (depth === 0 && next && !/[\s,]/.test(next)) { tokens.push(current); current = ""; }
+      continue;
+    }
+    if (depth === 0 && /\s/.test(ch)) {
+      if (current) { tokens.push(current); current = ""; }
+      continue;
+    }
+    current += ch;
+  }
+  if (current) tokens.push(current);
+  return tokens;
+}
+
+/**
+ * Tailwind 4 positions and rotates with the individual `translate`, `rotate`
+ * and `scale` properties (Chrome 104+, Safari 14.1+). Older WebViews drop
+ * them, so half-off-centre positioning and the rotated diamonds fell apart.
+ * Behind `@supports not (translate: 1px)` each such rule also gets the
+ * equivalent composed `transform`. The expression is the same for every rule,
+ * so an element combining several utilities resolves to the full composition
+ * no matter which rule wins the cascade.
+ */
+function withTransformFallbacks(css: string): string {
+  let resetEmitted = false;
+
+  return mapRules(css, (selector, body, context) => {
+    // Keyframes already animate `transform`; rewriting them would fight it.
+    if (context.keyframes) return null;
+
+    const translate = /(?:^|;)\s*translate\s*:\s*([^;]+)/.exec(body)?.[1].trim();
+    const rotate = /(?:^|;)\s*rotate\s*:\s*([^;]+)/.exec(body)?.[1].trim();
+    const scale = /(?:^|;)\s*scale\s*:\s*([^;]+)/.exec(body)?.[1].trim();
+    if (!translate && !rotate && !scale) return null;
+
+    const declarations: string[] = [];
+
+    // `rotate` has no Tailwind variable, so the fallback carries its own
+    // (reset to 0deg on every element by the rule below).
+    if (rotate) declarations.push(`--tw-rotate:${rotate === "none" ? "0deg" : rotate}`);
+
+    // A literal value (hand-written `translate: 0 -4px`, or an arbitrary
+    // Tailwind value) bypasses the x/y variables, so mirror it into them.
+    // NB: keep Tailwind-shaped class names out of these comments — Tailwind
+    // scans this file for candidates.
+    const mirrorAxis = (axis: "translate" | "scale", value: string) => {
+      if (value === "none") return;
+      const standard = new RegExp(`^var\\(--tw-${axis}-x\\)\\s*var\\(--tw-${axis}-y\\)$`);
+      if (standard.test(value)) return;
+      const [x, y = x] = splitValueTokens(value);
+      if (x) declarations.push(`--tw-${axis}-x:${x}`, `--tw-${axis}-y:${y}`);
+    };
+    if (translate) mirrorAxis("translate", translate);
+    if (scale) mirrorAxis("scale", scale);
+
+    declarations.push(`transform:${COMPOSED_TRANSFORM}`);
+
+    // `--tw-rotate` is an unregistered custom property, so it would inherit;
+    // this zeroes it on every element that does not set it itself.
+    const reset = resetEmitted ? "" : `*,:before,:after{--tw-rotate:0deg}`;
+    resetEmitted = true;
+
+    return (
+      `${selector}{${body}}` +
+      `@supports ${NO_TRANSLATE_PROPERTY_QUERY}{${reset}${selector}{${declarations.join(";")}}}`
+    );
+  });
+}
+
+/** Run every legacy-browser compatibility transform over a built stylesheet. */
+export function applyLegacyCssCompat(css: string): string {
+  return withTransformFallbacks(withGradientFallbacks(lowerInset(flattenLayers(css))));
+}
+
+function legacyCssCompatPlugin(): Plugin {
   return {
     name: "legacy-css-compat",
     apply: "build",
@@ -338,7 +558,7 @@ function legacyCssCompatPlugin(): Plugin {
         if (!file.endsWith(".css")) continue;
         const filePath = path.join(assetsDir, file);
         const original = fs.readFileSync(filePath, "utf8");
-        const next = lowerInset(flattenLayers(original));
+        const next = applyLegacyCssCompat(original);
         if (next !== original) fs.writeFileSync(filePath, next, "utf8");
       }
     },
