@@ -176,13 +176,11 @@ const DEFAULT_ADJUDICATORS: Adjudicator[] = [
       'Open Runner Up HGDC Open 2026',
     ],
   },
-  ...Array.from({ length: 11 }, (_, i) => ({
-    id: `adjudicator-${i + 2}`, name: '', institution: '', image: '', achievements: [],
-  })),
 ];
 
 export interface SiteContent {
   adjudicators: Adjudicator[];
+  adjudicatorsEnabled: boolean;
   /** One-time migration marker, retained in published snapshots. */
   cubeAndColourMigrationDone?: boolean;
   meta: MetaContent;
@@ -273,6 +271,7 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
     adjudicators: structuredClone(DEFAULT_ADJUDICATORS),
+    adjudicatorsEnabled: true,
     cubeAndColourMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
@@ -373,6 +372,13 @@ const syncSegmentCountInText = (text: string, count: number): string => {
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
   if (!Array.isArray(out.adjudicators)) out.adjudicators = structuredClone(DEFAULT_ADJUDICATORS);
+  // Remove the empty placeholder cards shipped in older versions, while
+  // preserving every partially or fully filled profile and intentional deletions.
+  out.adjudicators = out.adjudicators.filter((member) =>
+    member.name?.trim() || member.institution?.trim() || member.image?.trim() ||
+    member.achievements?.some((achievement) => achievement.trim())
+  );
+  if (typeof out.adjudicatorsEnabled !== 'boolean') out.adjudicatorsEnabled = true;
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
 
   // Q&A settings introduced after the first launch — fill any gap so the

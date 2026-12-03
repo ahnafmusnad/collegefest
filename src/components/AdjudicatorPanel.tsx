@@ -47,12 +47,13 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
 
   // Start in the middle copy so either direction can wrap continuously.
   useLayoutEffect(() => {
-    if (count) scrollToSlide(count, false);
+    if (count > 1) scrollToSlide(count, false);
+    else { activeSlide.current = 0; setIndex(0); }
   }, [count, scrollToSlide]);
 
   useEffect(() => {
     const track = trackRef.current;
-    if (!track || !count) return;
+    if (!track || count <= 1) return;
     const onScroll = () => {
       if (!track.clientWidth) return;
       const nearest = nearestSlide();
@@ -80,8 +81,8 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
     const previous = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'ArrowLeft' && count) { event.preventDefault(); go(-1); }
-      if (event.key === 'ArrowRight' && count) { event.preventDefault(); go(1); }
+      if (event.key === 'ArrowLeft' && count > 1) { event.preventDefault(); go(-1); }
+      if (event.key === 'ArrowRight' && count > 1) { event.preventDefault(); go(1); }
       if (event.key !== 'Tab') return;
       const controls = panelRef.current?.querySelectorAll<HTMLElement>('button:not([disabled]), [href], [tabindex]:not([tabindex="-1"])');
       if (!controls?.length) return;
@@ -113,13 +114,13 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
         </div>
         {count ? <>
           <div className="mt-5 flex items-center gap-1 sm:gap-3">
-            <button type="button" onClick={() => go(-1)} aria-label="Previous adjudicator" className="shrink-0 border border-[#5bc9d6]/40 p-1.5 text-[#a8e1dd] hover:bg-[#5bc9d6]/10 sm:p-2"><ChevronLeft size={20} /></button>
+            {count > 1 && <button type="button" onClick={() => go(-1)} aria-label="Previous adjudicator" className="shrink-0 border border-[#5bc9d6]/40 p-1.5 text-[#a8e1dd] hover:bg-[#5bc9d6]/10 sm:p-2"><ChevronLeft size={20} /></button>}
           <div
             ref={trackRef}
-            className={`min-w-0 flex-1 flex items-stretch gap-4 py-5 snap-x snap-mandatory overflow-x-auto no-scrollbar select-none overscroll-x-contain ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+            className={`min-w-0 flex-1 flex items-stretch gap-4 py-5 snap-x snap-mandatory overflow-x-auto no-scrollbar select-none overscroll-x-contain ${count > 1 ? (dragging ? 'cursor-grabbing' : 'cursor-grab') : ''}`}
             role="region" aria-label="Adjudicator cards" aria-roledescription="carousel"
             onPointerDown={e => {
-              if (e.pointerType !== 'mouse' || e.button !== 0) return;
+              if (count <= 1 || e.pointerType !== 'mouse' || e.button !== 0) return;
               const track = trackRef.current;
               if (!track) return;
               drag.current = { down: true, startX: e.clientX, startScroll: track.scrollLeft };
@@ -130,8 +131,8 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
             onPointerMove={e => { if (drag.current.down && trackRef.current) trackRef.current.scrollLeft = drag.current.startScroll - (e.clientX - drag.current.startX); }}
             onPointerUp={endDrag} onPointerCancel={endDrag} onLostPointerCapture={endDrag}
           >
-            {[0, 1, 2].flatMap(copy => members.map((member, i) => (
-              <article key={`${copy}-${member.id}`} aria-hidden={copy !== 1 || i !== index} aria-label={`${i + 1} of ${count}: ${member.name || 'Adjudicator to be announced'}`} aria-roledescription="slide" className="grid w-full shrink-0 snap-center grid-cols-[42%_58%] items-start">
+            {(count > 1 ? [0, 1, 2] : [0]).flatMap(copy => members.map((member, i) => (
+              <article key={`${copy}-${member.id}`} aria-hidden={(count > 1 && copy !== 1) || i !== index} aria-label={`${i + 1} of ${count}: ${member.name || 'Adjudicator to be announced'}`} aria-roledescription="slide" className="grid w-full shrink-0 snap-center grid-cols-[42%_58%] items-start">
                 {/* The same framed portrait and circular photo as the Small Council. */}
                 <div className="flex flex-col items-center justify-start px-1 sm:px-3">
                   <div className="relative w-full max-w-[232px] aspect-[2/3] shrink-0" style={{ background: '#020a0b url(/images/council-card-frame.webp) center / 100% 100% no-repeat' }}>
@@ -149,9 +150,9 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
               </article>
             )))}
           </div>
-            <button type="button" onClick={() => go(1)} aria-label="Next adjudicator" className="shrink-0 border border-[#5bc9d6]/40 p-1.5 text-[#a8e1dd] hover:bg-[#5bc9d6]/10 sm:p-2"><ChevronRight size={20} /></button>
+            {count > 1 && <button type="button" onClick={() => go(1)} aria-label="Next adjudicator" className="shrink-0 border border-[#5bc9d6]/40 p-1.5 text-[#a8e1dd] hover:bg-[#5bc9d6]/10 sm:p-2"><ChevronRight size={20} /></button>}
           </div>
-          <div className="mt-4 flex items-center justify-center gap-3">
+          {count > 1 && <><div className="mt-4 flex items-center justify-center gap-3">
             <div className="flex w-full max-w-xs items-center justify-center gap-4 px-3 font-cinzel text-[10px] tracking-[0.3em] text-bone-dim">
               <span>{String(index + 1).padStart(2, '0')}</span>
               <div className="relative h-px max-w-40 flex-1 overflow-hidden bg-iron/50"><span className="absolute inset-y-0 left-0 bg-gold-2/80 transition-all duration-500" style={{ width: `${((index + 1) / count) * 100}%` }} /></div>
@@ -159,7 +160,7 @@ export default function AdjudicatorPanel({ members, onClose }: Props) {
             </div>
           </div>
           <p className="mt-3 text-center font-cinzel text-[9px] uppercase tracking-[0.18em] text-ash">Drag, swipe or use arrows to explore</p>
-          <span className="sr-only" aria-live="polite">{index + 1} of {count}: {members[index]?.name || 'Adjudicator to be announced'}</span>
+          <span className="sr-only" aria-live="polite">{index + 1} of {count}: {members[index]?.name || 'Adjudicator to be announced'}</span></>}
         </> : <p className="mt-6 text-center text-bone-dim">Panel details coming soon.</p>}
       </div>
     </div>, document.body
