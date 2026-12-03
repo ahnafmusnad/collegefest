@@ -341,6 +341,63 @@
   </head>
   <body>
     <div id="root"></div>
+
+    <!-- Old-browser notice ------------------------------------------------
+       Feature-detects engines that cannot render the site properly: no
+       modern CSS color-mix support means a pre-2023 browser (Chrome < 111,
+       Safari/iOS < 16.4, Firefox < 113), where translucent tints and
+       gradients break. Those engines get this notice instead of the app;
+       "Continue anyway" stores an override and reloads into the real site.
+       Rules this script must never break:
+         • ES5 + zero dependencies — it runs on the very engines it gates.
+         • Feature detection only, never UA sniffing.
+         • Wrapped in try/catch: a bug here must never block the site
+           (the old gate's false-positive lockouts are gone for good).
+       Modern browsers pass the probe and skip everything. -->
+    <script>
+      (function () {
+        try {
+          var KEY = "cdcc_browser_override_v1";
+          var forced = false;
+          try { forced = window.localStorage.getItem(KEY) === "1"; } catch (e) {}
+          if (forced) return;
+
+          var modern = false;
+          try {
+            modern = !!(window.CSS && window.CSS.supports &&
+              window.CSS.supports("color", "color-mix(in oklab, red 50%, blue)"));
+          } catch (e) { modern = false; }
+          if (modern) return;
+
+          window.__cdcc_block_app = true;
+          var root = document.getElementById("root");
+          if (!root) return;
+
+          root.innerHTML =
+            '<div id="cdcc-browser-notice" style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:#0a0e14;color:#ece5d3;font-family:Georgia,serif;text-align:center;">' +
+              '<div style="max-width:520px;width:100%;border:1px solid rgba(217,180,91,.45);border-radius:14px;padding:36px 28px;background:#101623;">' +
+                '<p style="margin:0 0 14px;font-size:11px;letter-spacing:.28em;text-transform:uppercase;color:#d9b45b;font-family:Verdana,Arial,sans-serif;">Carnaval da Chittagong College &middot; 2026</p>' +
+                '<h1 style="margin:0 0 14px;font-size:26px;line-height:1.25;color:#f4da9c;font-weight:normal;">This browser is a little too old for the realm</h1>' +
+                '<p style="margin:0 0 12px;font-size:15px;line-height:1.6;color:#c9c2b0;">The in-app browser on your phone cannot display this site properly. Open this page in Chrome or Safari for the full experience &mdash; or update this browser.</p>' +
+                '<p style="margin:0 0 24px;font-size:13px;line-height:1.6;color:#8d8674;">Instagram or Facebook? Tap the &hellip; menu (or Share) and choose &ldquo;Open in browser&rdquo;.</p>' +
+                '<button id="cdcc-browser-continue" type="button" style="cursor:pointer;border:1px solid #d9b45b;background:transparent;color:#f4da9c;border-radius:999px;padding:12px 26px;font-size:14px;letter-spacing:.06em;font-family:Verdana,Arial,sans-serif;">Continue anyway</button>' +
+                '<p style="margin:14px 0 0;font-size:11px;color:#6f6959;">The site will load, but some effects may look different.</p>' +
+              '</div>' +
+            '</div>';
+
+          var btn = document.getElementById("cdcc-browser-continue");
+          if (btn) {
+            btn.addEventListener("click", function () {
+              try { window.localStorage.setItem(KEY, "1"); } catch (e) {}
+              window.location.reload();
+            });
+          }
+        } catch (e) {
+          /* Never block the site because of a notice bug. */
+        }
+      })();
+    </script>
+
     <noscript>
       <main>
         <h1>Carnaval da Chittagong College (CDCC Fest 2026)</h1>
