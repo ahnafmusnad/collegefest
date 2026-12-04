@@ -9,16 +9,16 @@ test('segment count follows deletions and subsequent publishes', () => {
   const doc = normalizeContent(buildDefaultContent());
   doc.segments = doc.segments.filter(s => s.title !== 'Treasure Hunt');
   const updated = normalizeContent(doc);
-  assert.equal(updated.segments.length, 19);
-  assert.match(updated.pageHeroes.segments.description, /19 trials/i);
-  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /19 trials/i);
-  assert.match(updated.seo.pages.segments.title, /19 competition segments/i);
+  assert.equal(updated.segments.length, 20);
+  assert.match(updated.pageHeroes.segments.description, /20 trials/i);
+  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /20 trials/i);
+  assert.match(updated.seo.pages.segments.title, /20 competition segments/i);
   assert.doesNotMatch(updated.faqs.find(f => /what segments/i.test(f.q)).a, /Treasure Hunt/i);
   assert.doesNotMatch(updated.seo.pages.segments.description, /Treasure Hunt/i);
   updated.segments.pop();
   const again = normalizeContent(updated);
-  assert.match(again.pageHeroes.segments.description, /18 trials/i);
-  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /18 trials/i);
+  assert.match(again.pageHeroes.segments.description, /19 trials/i);
+  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /19 trials/i);
 });
 
 test('handles zero, larger counts, and custom FAQ text', () => {
@@ -91,5 +91,54 @@ test('chess migrates once without re-adding deleted or duplicating custom entrie
   migrated.segments = migrated.segments.filter(s => s.id !== 'seg-chess');
   assert.equal(normalizeContent(migrated).segments.some(s => s.id === 'seg-chess'), false);
   doc.segments.push({ ...chess, id: 'custom-chess', title: 'Chess' });
-  assert.equal(normalizeContent(doc).segments.filter(s => /chess/i.test(s.title)).length, 1);
+  assert.equal(normalizeContent(doc).segments.filter(s => s.segmentGroup === 'solo' && /chess/i.test(s.title)).length, 1);
+});
+
+
+test('online roster and registration fees migrate once and remain editable', () => {
+  const doc = buildDefaultContent();
+  doc.onlineRosterMigrationDone = false;
+  doc.segments = doc.segments.filter(s => s.segmentGroup !== 'online');
+  doc.segments.push({ ...doc.segments[0], id: 'old-online', title: 'Old online contest', segmentGroup: 'online' });
+  const migrated = normalizeContent(doc);
+  const online = migrated.segments.filter(s => s.segmentGroup === 'online');
+  assert.deepEqual(online.map(s => s.title), ['Colour Hunt', 'Chess', 'Science Fiction Writing', '5 Minute Professor', 'Movie Poster Design', 'AI Poster Design', 'Where Words Bloom', 'Flip the Script', 'Defend the Character', 'Canvas of Tales', 'Rewrite the History', 'Album Cover']);
+  for (const segment of online) {
+    assert.equal(segment.venue, 'Online Submission');
+    assert.equal(segment.date, 'December 25–26, 2026');
+    assert.equal(segment.teamSize, 'Solo');
+    assert.equal(segment.entryFee, '50 TK');
+    assert.deepEqual(segment.rules, []);
+  }
+  assert.ok(migrated.segments.some(s => s.id === 'seg-chess' && s.segmentGroup === 'solo'));
+  assert.equal(migrated.registrationFees.length, 8);
+  assert.equal(migrated.registrationFees[4].amount, '400 TK');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-rubiks-cube').entryFee, '300 TK');
+  migrated.segments = migrated.segments.filter(s => s.id !== 'seg-album-cover');
+  migrated.registrationFees[0].amount = '350 TK';
+  const later = normalizeContent(migrated);
+  assert.equal(later.segments.some(s => s.id === 'seg-album-cover'), false);
+  assert.equal(later.registrationFees[0].amount, '350 TK');
+});
+
+
+test('new roster count matches every synced count and does not restore deleted group segments', () => {
+  const doc = buildDefaultContent();
+  doc.onlineRosterMigrationDone = false;
+  doc.segments = doc.segments.filter(s => s.id !== 'seg-treasure-hunt');
+  doc.segments.push({ ...doc.segments[0], id: 'seg-story-writing', title: 'Retired online', segmentGroup: 'online' });
+  const updated = normalizeContent(doc);
+  assert.equal(updated.segments.length, 20);
+  assert.equal(updated.segments.some(s => s.id === 'seg-treasure-hunt'), false);
+  assert.match(updated.pageHeroes.segments.description, /20 trials/i);
+  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /20 trials/i);
+  assert.match(updated.seo.pages.segments.title, /20 competition segments/i);
+  assert.match(updated.seo.pages.home.description, /20 segments/i);
+  const quote = updated.smallCouncil.find(m => /one grand design/i.test(m.quote));
+  assert.match(quote.quote, /20 trials/i);
+  updated.segments = updated.segments.filter(s => s.id !== 'seg-album-cover');
+  const next = normalizeContent(updated);
+  assert.equal(next.segments.length, 19);
+  assert.match(next.pageHeroes.segments.description, /19 trials/i);
+  assert.match(next.seo.pages.segments.title, /19 competition segments/i);
 });

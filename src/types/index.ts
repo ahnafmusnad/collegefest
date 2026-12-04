@@ -48,7 +48,7 @@ export interface Segment {
   title: string;
   gotTitle: string;
   houseId: string;
-  category: 'Debate' | 'Science & Tech' | 'Language & Literature' | 'Culture & Arts' | 'Gaming & Fun';
+  category: 'Debate' | 'Science & Tech' | 'Language & Literature' | 'Culture & Arts' | 'Gaming & Fun' | 'Online';
   /**
    * Which trial banner this competition flies under on the Segments page:
    * group (team, on-ground), solo (individual, on-ground) or online.

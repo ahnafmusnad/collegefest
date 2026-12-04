@@ -178,7 +178,25 @@ const DEFAULT_ADJUDICATORS: Adjudicator[] = [
   },
 ];
 
+export interface RegistrationFee {
+  label: string;
+  amount: string;
+}
+
+const DEFAULT_REGISTRATION_FEES: RegistrationFee[] = [
+  { label: 'Physics Olympiad', amount: '300 TK' },
+  { label: 'English Olympiad', amount: '300 TK' },
+  { label: 'Macro Photography', amount: '300 TK' },
+  { label: 'Rubik’s Cube', amount: '300 TK' },
+  { label: 'Any 2 Individual Segments', amount: '400 TK' },
+  { label: 'Any 3 Individual Segments', amount: '450 TK' },
+  { label: 'All Individual Segments', amount: '500 TK' },
+  { label: 'Online Segment (Individual)', amount: '50 TK' },
+];
+
 export interface SiteContent {
+  registrationFees: RegistrationFee[];
+  onlineRosterMigrationDone?: boolean;
   adjudicators: Adjudicator[];
   adjudicatorsEnabled: boolean;
   /** One-time migration marker, retained in published snapshots. */
@@ -271,6 +289,8 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
+    registrationFees: structuredClone(DEFAULT_REGISTRATION_FEES),
+    onlineRosterMigrationDone: true,
     adjudicators: structuredClone(DEFAULT_ADJUDICATORS),
     adjudicatorsEnabled: true,
     cubeAndColourMigrationDone: true,
@@ -373,6 +393,7 @@ const syncSegmentCountInText = (text: string, count: number): string => {
  */
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
+  if (!Array.isArray(out.registrationFees)) out.registrationFees = structuredClone(DEFAULT_REGISTRATION_FEES);
   if (!Array.isArray(out.adjudicators)) out.adjudicators = structuredClone(DEFAULT_ADJUDICATORS);
   // Remove the empty placeholder cards shipped in older versions, while
   // preserving every partially or fully filled profile and intentional deletions.
@@ -488,7 +509,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   if (needsSegmentRewrite) {
     const existing = new Set(out.segments.map((s) => s.id));
     out.segments.push(
-      ...FEST_SEGMENTS.filter((s) => !existing.has(s.id)).map((s) => structuredClone(s))
+      ...FEST_SEGMENTS.filter((s) => s.segmentGroup === 'online' && !existing.has(s.id)).map((s) => structuredClone(s))
     );
     out.segments.sort((a, b) => segmentOrderIndex(a.id) - segmentOrderIndex(b.id));
 
@@ -530,12 +551,26 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   // Add chess once to existing published snapshots without reviving it after
   // an administrator later deletes it or overwriting an existing chess entry.
   if (!out.chessMigrationDone) {
-    const hasChess = out.segments.some(segment => segment.id === 'seg-chess' || /\bchess\b/i.test(segment.title));
+    const hasChess = out.segments.some(segment => resolveSegmentGroup(segment) === 'solo' && (segment.id === 'seg-chess' || /\bchess\b/i.test(segment.title)));
     if (!hasChess) {
       const chess = FACTORY_SEGMENTS_BY_ID.get('seg-chess');
       if (chess) out.segments.push(structuredClone(chess));
     }
     out.chessMigrationDone = true;
+  }
+
+  // Replace the old online roster once. Keep solo chess and all other
+  // on-ground segments; later admin edits are preserved by the marker.
+  if (!out.onlineRosterMigrationDone) {
+    const onlineIds = new Set(FEST_SEGMENTS.filter(segment => segment.segmentGroup === 'online').map(segment => segment.id));
+    const ground = out.segments.filter(segment => resolveSegmentGroup(segment) !== 'online' && !onlineIds.has(segment.id));
+    const updatedGround = ground.map(segment =>
+      ['seg-physics-olympiad', 'seg-english-olympiad', 'seg-macro-photography', 'seg-rubiks-cube'].includes(segment.id)
+        ? { ...segment, entryFee: '300 TK' }
+        : segment
+    );
+    out.segments = [...updatedGround, ...FEST_SEGMENTS.filter(segment => segment.segmentGroup === 'online').map(segment => structuredClone(segment))];
+    out.onlineRosterMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots

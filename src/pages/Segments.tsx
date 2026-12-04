@@ -449,6 +449,21 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal, focusGroup }) => 
         </div>
       )}
 
+      {content.registrationFees.length > 0 && (
+        <Reveal>
+          <section aria-labelledby="registration-fees-heading" className="mx-auto w-full max-w-3xl border border-[#5bc9d6]/25 bg-ink-2/70 p-5 sm:p-7">
+            <h2 id="registration-fees-heading" className="font-cinzel text-lg font-bold uppercase tracking-[0.12em] text-gold-2">Registration Fee</h2>
+            <dl className="mt-4 divide-y divide-iron/50">
+              {content.registrationFees.filter(fee => fee.label.trim() || fee.amount.trim()).map((fee, i) => (
+                <div key={i} className="flex items-baseline justify-between gap-4 py-2.5 text-sm">
+                  <dt className="text-bone-dim">{fee.label}</dt><dd className="shrink-0 font-semibold text-gold-2">{fee.amount}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </Reveal>
+      )}
+
       {/* Global Registration Banner (hidden until registration portal opens) */}
       {registrationOpen && (
         <Reveal
