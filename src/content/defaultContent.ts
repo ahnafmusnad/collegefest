@@ -167,7 +167,7 @@ const DEFAULT_ADJUDICATORS: Adjudicator[] = [
     id: 'adjudicator-1',
     name: 'ZH Masud',
     institution: 'Former Debater, North South University',
-    image: '',
+    image: '/images/adjudicators/zh-masud.webp',
     achievements: [
       'Double Octo Finalist in Malaysia UADC 2023, 9th Best EFL Speaker',
       'Runner Up HGDC Open 2026',
@@ -378,6 +378,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
     member.name?.trim() || member.institution?.trim() || member.image?.trim() ||
     member.achievements?.some((achievement) => achievement.trim())
   );
+  out.adjudicators = out.adjudicators.map(member => member.id === 'adjudicator-1' && member.name.trim() === 'ZH Masud' && !member.image?.trim() ? { ...member, image: '/images/adjudicators/zh-masud.webp' } : member);
   if (typeof out.adjudicatorsEnabled !== 'boolean') out.adjudicatorsEnabled = true;
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
 

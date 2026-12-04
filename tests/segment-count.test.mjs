@@ -68,3 +68,11 @@ test('adjudicator panel supports a variable number of profiles and a visibility 
   updated.adjudicators = [];
   assert.equal(normalizeContent(updated).adjudicators.length, 0);
 });
+
+test('existing Masud profile gains the supplied portrait without overwriting a custom one', () => {
+  const doc = buildDefaultContent();
+  doc.adjudicators[0].image = '';
+  assert.equal(normalizeContent(doc).adjudicators[0].image, '/images/adjudicators/zh-masud.webp');
+  doc.adjudicators[0].image = 'https://example.com/custom.jpg';
+  assert.equal(normalizeContent(doc).adjudicators[0].image, 'https://example.com/custom.jpg');
+});
