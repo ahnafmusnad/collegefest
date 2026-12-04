@@ -23,6 +23,7 @@ import {
   ShieldHalf,
   ScrollText,
   Gem,
+  Gift,
 } from 'lucide-react';
 
 /** The real club hosting a trial — its familiar abbreviation when it has one. */
@@ -139,6 +140,10 @@ const GroupFrameCard: React.FC<{
       ? segments.find((s) => s.venue)?.venue || group.venueSummary
       : group.venueSummary;
   const dateSummary = FEST_METADATA.dates;
+  const soloPackages =
+    group.key === 'solo'
+      ? content.soloPackages.filter((pkg) => pkg.label.trim() || pkg.amount.trim())
+      : [];
 
   const rosterGridClass = wide
     ? 'md:grid-cols-2'
@@ -286,6 +291,36 @@ const GroupFrameCard: React.FC<{
           >
             Pre-registration link for <strong className="text-[#f8ebd0]">{pendingNotice}</strong> will open soon.
           </p>
+        )}
+
+        {/* ── Solo bundle offers: combine individual trials & save ─ */}
+        {soloPackages.length > 0 && (
+          <div className="mt-4 rounded-lg border border-gold/40 bg-[#120d07]/70 p-3.5 sm:p-4">
+            <div className="flex items-center justify-center gap-2">
+              <Gift className="h-3.5 w-3.5 text-gold-2" />
+              <span className="font-cinzel text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.24em] text-gold-2">
+                Solo Packages
+              </span>
+            </div>
+            <dl className="mt-3 space-y-2">
+              {soloPackages.map((pkg, pkgIdx) => (
+                <div
+                  key={pkgIdx}
+                  className="flex items-baseline justify-between gap-3 border border-[#d4a459]/25 bg-ink/55 px-3 py-2"
+                >
+                  <dt className="font-cinzel text-[10px] sm:text-[11px] font-semibold text-bone">
+                    {pkg.label}
+                  </dt>
+                  <dd className="shrink-0 font-cinzel text-[11px] sm:text-xs font-bold text-gold-2 tabular-nums">
+                    {pkg.amount}
+                  </dd>
+                </div>
+              ))}
+            </dl>
+            <p className="mt-2.5 text-center font-cinzel text-[8.5px] sm:text-[9px] uppercase tracking-[0.16em] text-bone-dim">
+              Bundle individual trials &amp; save
+            </p>
+          </div>
         )}
 
         {/* ── Condensed decree: prize / venue / dates / format ─ */}

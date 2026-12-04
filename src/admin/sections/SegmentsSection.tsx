@@ -121,7 +121,7 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
         })}
       </div>
 
-      <div className="mb-6">
+      <div className="mb-6 space-y-4">
         <Card title="Registration fees" subtitle="Displayed on the Segments page">
           {draft.registrationFees.map((fee, i) => (
             <div key={i} className="grid gap-2 sm:grid-cols-[1fr_150px_auto] sm:items-end">
@@ -131,6 +131,17 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
             </div>
           ))}
           <button type="button" onClick={() => patch(d => { d.registrationFees.push({ label: '', amount: '' }); })} className={addItemButtonClass}><Plus className="h-4 w-4" /> Add fee</button>
+        </Card>
+
+        <Card title="Solo packages" subtitle="Bundle offers shown inside the Solo Segments banner">
+          {draft.soloPackages.map((pkg, i) => (
+            <div key={i} className="grid gap-2 sm:grid-cols-[1fr_150px_auto] sm:items-end">
+              <Field label="Description"><Text value={pkg.label} onChange={v => patch(d => { d.soloPackages[i].label = v; })} /></Field>
+              <Field label="Amount"><Text value={pkg.amount} onChange={v => patch(d => { d.soloPackages[i].amount = v; })} /></Field>
+              <button type="button" onClick={() => patch(d => { d.soloPackages.splice(i, 1); })} className="border border-iron px-3 py-2 text-xs text-bone-dim hover:text-white" aria-label={`Remove package ${pkg.label}`}>Remove</button>
+            </div>
+          ))}
+          <button type="button" onClick={() => patch(d => { d.soloPackages.push({ label: '', amount: '' }); })} className={addItemButtonClass}><Plus className="h-4 w-4" /> Add package</button>
         </Card>
       </div>
 
@@ -197,7 +208,7 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
                 <Field label="Format" hint='Optional, e.g. "Bangla Asian Parliamentary" or "Buzzer Rounds".'>
                   <Text value={seg.format ?? ''} onChange={(v) => update(i, (s) => { s.format = v; })} placeholder="Buzzer Rounds" />
                 </Field>
-                <Field label="Registration fee" hint='e.g. "300৳" or "Will be announced soon". Leave blank to hide.'>
+                <Field label="Registration fee" hint='Shown as a box in the segment details modal, e.g. "300 TK". Leave blank to hide.'>
                   <Text value={seg.entryFee} onChange={(v) => update(i, (s) => { s.entryFee = v; })} />
                 </Field>
                 <Field label="Venue">

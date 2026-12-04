@@ -11,6 +11,7 @@ import {
   Swords,
   BookOpen,
   Layers,
+  Coins,
 } from 'lucide-react';
 import { Segment } from '../types';
 import { useContent } from '../content/ContentContext';
@@ -108,6 +109,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   }
   if (segment.teamSize?.trim()) {
     facts.push({ icon: <Users className="h-3.5 w-3.5" />, label: 'Team Size', value: segment.teamSize });
+  }
+  if (segment.entryFee?.trim()) {
+    facts.push({ icon: <Coins className="h-3.5 w-3.5" />, label: 'Registration Fee', value: segment.entryFee });
   }
   if (segment.duration?.trim()) {
     facts.push({ icon: <Clock className="h-3.5 w-3.5" />, label: 'Duration', value: segment.duration });

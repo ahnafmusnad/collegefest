@@ -188,20 +188,44 @@ const DEFAULT_REGISTRATION_FEES: RegistrationFee[] = [
   { label: 'English Olympiad', amount: '300 TK' },
   { label: 'Macro Photography', amount: '300 TK' },
   { label: 'Rubik’s Cube', amount: '300 TK' },
+  { label: 'National Debate Fest', amount: '1260 TK' },
+  { label: 'English Team Quiz', amount: '900 TK' },
+  { label: 'Physics Auction', amount: '900 TK' },
+  { label: 'Online Segment (Each)', amount: '50 TK' },
+];
+
+/** The fee table shipped before the group-segment fees were announced —
+ *  a snapshot still holding it verbatim is upgraded to the official list. */
+const LEGACY_REGISTRATION_FEES: RegistrationFee[] = [
+  { label: 'Physics Olympiad', amount: '300 TK' },
+  { label: 'English Olympiad', amount: '300 TK' },
+  { label: 'Macro Photography', amount: '300 TK' },
+  { label: 'Rubik’s Cube', amount: '300 TK' },
   { label: 'Any 2 Individual Segments', amount: '400 TK' },
   { label: 'Any 3 Individual Segments', amount: '450 TK' },
   { label: 'All Individual Segments', amount: '500 TK' },
   { label: 'Online Segment (Individual)', amount: '50 TK' },
 ];
 
+/** Bundle offers shown inside the Solo Segments banner. */
+const DEFAULT_SOLO_PACKAGES: RegistrationFee[] = [
+  { label: 'Any 2 Individual Segments', amount: '400 TK' },
+  { label: 'Any 3 Individual Segments', amount: '450 TK' },
+  { label: 'All Individual Segments', amount: '500 TK' },
+];
+
 export interface SiteContent {
   registrationFees: RegistrationFee[];
+  /** Combo offers rendered in the Solo Segments section. */
+  soloPackages: RegistrationFee[];
   onlineRosterMigrationDone?: boolean;
   adjudicators: Adjudicator[];
   adjudicatorsEnabled: boolean;
   /** One-time migration marker, retained in published snapshots. */
   cubeAndColourMigrationDone?: boolean;
   chessMigrationDone?: boolean;
+  /** Marks the one-time move of the Chess Tournament into Online Segments. */
+  chessOnlineMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -290,11 +314,13 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
     registrationFees: structuredClone(DEFAULT_REGISTRATION_FEES),
+    soloPackages: structuredClone(DEFAULT_SOLO_PACKAGES),
     onlineRosterMigrationDone: true,
     adjudicators: structuredClone(DEFAULT_ADJUDICATORS),
     adjudicatorsEnabled: true,
     cubeAndColourMigrationDone: true,
     chessMigrationDone: true,
+    chessOnlineMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -358,6 +384,21 @@ const LEGACY_SEGMENT_CHECKS: Record<string, (s: Segment) => boolean> = {
     s.gotTitle === 'The Art of the Lens' || s.title === 'Macro Photography Contest',
 };
 
+/** Official per-segment registration fees announced by the committee. */
+const OFFICIAL_ENTRY_FEES: Record<string, string> = {
+  'seg-debate-fest': '1260 TK',
+  'seg-physics-auction': '900 TK',
+  'seg-team-quiz': '900 TK',
+  'seg-physics-olympiad': '300 TK',
+  'seg-english-olympiad': '300 TK',
+  'seg-macro-photography': '300 TK',
+  'seg-rubiks-cube': '300 TK',
+};
+
+/** Fee values that mean "not announced yet" (or the old ৳ spelling) — only
+ *  these are upgraded, so a fee the committee set by hand always survives. */
+const PLACEHOLDER_ENTRY_FEES = new Set(['', 'tba', 'tbd', 'will be announced soon', '300৳']);
+
 const segmentOrderIndex = (id: string): number => {
   const index = FACTORY_SEGMENT_ORDER.indexOf(id);
   return index === -1 ? Number.MAX_SAFE_INTEGER : index;
@@ -394,6 +435,13 @@ const syncSegmentCountInText = (text: string, count: number): string => {
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
   if (!Array.isArray(out.registrationFees)) out.registrationFees = structuredClone(DEFAULT_REGISTRATION_FEES);
+  // Snapshots still carrying the pre-announcement fee table verbatim get the
+  // official list (group fees in, combo offers moved to the Solo banner).
+  // Any table the committee edited by hand is left untouched.
+  if (JSON.stringify(out.registrationFees) === JSON.stringify(LEGACY_REGISTRATION_FEES)) {
+    out.registrationFees = structuredClone(DEFAULT_REGISTRATION_FEES);
+  }
+  if (!Array.isArray(out.soloPackages)) out.soloPackages = structuredClone(DEFAULT_SOLO_PACKAGES);
   if (!Array.isArray(out.adjudicators)) out.adjudicators = structuredClone(DEFAULT_ADJUDICATORS);
   // Remove the empty placeholder cards shipped in older versions, while
   // preserving every partially or fully filled profile and intentional deletions.
@@ -497,11 +545,19 @@ export function normalizeContent(doc: SiteContent): SiteContent {
         group === 'online' && base.venue?.trim() === 'Chittagong College'
           ? 'Online Submission'
           : base.venue;
+      // Fill in the announced registration fee wherever the snapshot still
+      // holds a placeholder ("Will be announced soon", "TBA", "300৳", blank).
+      const officialFee = OFFICIAL_ENTRY_FEES[base.id];
+      const entryFee =
+        officialFee && PLACEHOLDER_ENTRY_FEES.has((base.entryFee ?? '').trim().toLowerCase())
+          ? officialFee
+          : base.entryFee;
 
       return {
         ...base,
         segmentGroup: group,
         venue,
+        entryFee,
         preRegisterLink: existingLink || defaultLink,
       };
     });
@@ -551,7 +607,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   // Add chess once to existing published snapshots without reviving it after
   // an administrator later deletes it or overwriting an existing chess entry.
   if (!out.chessMigrationDone) {
-    const hasChess = out.segments.some(segment => resolveSegmentGroup(segment) === 'solo' && (segment.id === 'seg-chess' || /\bchess\b/i.test(segment.title)));
+    const hasChess = out.segments.some(segment => segment.id === 'seg-chess' || /\bchess\b/i.test(segment.title));
     if (!hasChess) {
       const chess = FACTORY_SEGMENTS_BY_ID.get('seg-chess');
       if (chess) out.segments.push(structuredClone(chess));
@@ -559,18 +615,55 @@ export function normalizeContent(doc: SiteContent): SiteContent {
     out.chessMigrationDone = true;
   }
 
-  // Replace the old online roster once. Keep solo chess and all other
+  // Replace the old online roster once. Keep the Chess Tournament and all
   // on-ground segments; later admin edits are preserved by the marker.
   if (!out.onlineRosterMigrationDone) {
-    const onlineIds = new Set(FEST_SEGMENTS.filter(segment => segment.segmentGroup === 'online').map(segment => segment.id));
-    const ground = out.segments.filter(segment => resolveSegmentGroup(segment) !== 'online' && !onlineIds.has(segment.id));
+    const factoryOnline = FEST_SEGMENTS.filter(segment => segment.segmentGroup === 'online');
+    const onlineIds = new Set(factoryOnline.map(segment => segment.id));
+    // Chess now ships online, but an older snapshot may still hold it as a
+    // solo trial with committee edits — keep it for the chess move below.
+    const ground = out.segments.filter(segment => resolveSegmentGroup(segment) !== 'online' && (!onlineIds.has(segment.id) || segment.id === 'seg-chess'));
     const updatedGround = ground.map(segment =>
       ['seg-physics-olympiad', 'seg-english-olympiad', 'seg-macro-photography', 'seg-rubiks-cube'].includes(segment.id)
         ? { ...segment, entryFee: '300 TK' }
         : segment
     );
-    out.segments = [...updatedGround, ...FEST_SEGMENTS.filter(segment => segment.segmentGroup === 'online').map(segment => structuredClone(segment))];
+    const keptIds = new Set(updatedGround.map(segment => segment.id));
+    out.segments = [...updatedGround, ...factoryOnline.filter(segment => !keptIds.has(segment.id)).map(segment => structuredClone(segment))];
     out.onlineRosterMigrationDone = true;
+  }
+
+  // Move the Chess Tournament under the Online Segments banner once, taking
+  // the place of the old "Chess" placeholder. Committee edits to the
+  // tournament survive the move; afterwards, later group changes and
+  // deletions are never undone.
+  if (!out.chessOnlineMigrationDone) {
+    out.segments = out.segments.filter(segment => segment.id !== 'seg-online-chess');
+    const chessIndex = out.segments.findIndex(segment => segment.id === 'seg-chess');
+    let chess: Segment | undefined;
+    if (chessIndex >= 0) {
+      const existing = out.segments.splice(chessIndex, 1)[0];
+      const fillTba = (value: string | undefined, fallback: string): string =>
+        !value?.trim() || /^tba$|^tbd$/i.test(value.trim()) ? fallback : value;
+      chess = {
+        ...existing,
+        segmentGroup: 'online',
+        venue: fillTba(existing.venue, 'Online'),
+        date: fillTba(existing.date, 'December 25–26, 2026'),
+        time: fillTba(existing.time, 'TBD'),
+        entryFee: fillTba(existing.entryFee, '50 TK'),
+        tags: (existing.tags ?? []).map(tag => (/^solo$/i.test(tag.trim()) ? 'Online' : tag)),
+      };
+    } else if (!out.segments.some(segment => /\bchess\b/i.test(segment.title))) {
+      const factoryChess = FACTORY_SEGMENTS_BY_ID.get('seg-chess');
+      if (factoryChess) chess = structuredClone(factoryChess);
+    }
+    if (chess) {
+      // Same running order as the factory roster: right after Colour Hunt.
+      const anchorIndex = out.segments.findIndex(segment => segment.id === 'seg-colour-hunt');
+      out.segments.splice(anchorIndex >= 0 ? anchorIndex + 1 : out.segments.length, 0, chess);
+    }
+    out.chessOnlineMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots

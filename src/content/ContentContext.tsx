@@ -81,6 +81,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('onlineRosterMigrationDone' in stored)) {
     merged.onlineRosterMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('chessOnlineMigrationDone' in stored)) {
+    merged.chessOnlineMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
