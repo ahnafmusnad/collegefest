@@ -132,6 +132,7 @@ export default function QnASection({ draft, patch }: SectionProps) {
       answer,
       answeredByName: signature,
       pin: item.is_pinned,
+      private: item.status === 'hidden',
     });
     if (!result.ok) {
       setBusyId(null);
@@ -146,12 +147,14 @@ export default function QnASection({ draft, patch }: SectionProps) {
 
     setBusyId(null);
     flash(
-      item.status === 'answered'
+      item.status === 'hidden'
+        ? 'Private answer saved — visible only to the asker when private replies are available.'
+        : item.status === 'answered'
         ? 'Answer updated — the board is live.'
         : 'Answer published to the Q&A board.'
     );
     await refresh();
-    if (item.status !== 'answered') setTab('answered');
+    if (item.status === 'pending') setTab('answered');
   };
 
   const handleStatus = async (item: AdminQnaItem, status: 'pending' | 'answered' | 'hidden') => {
@@ -422,7 +425,7 @@ export default function QnASection({ draft, patch }: SectionProps) {
                       className="inline-flex items-center gap-2 rounded-lg border border-gold/50 bg-gradient-to-b from-[#caa64f] to-[#8f7134] px-4 py-2 text-[11px] font-black uppercase tracking-[0.14em] text-[#221a08] transition-all hover:brightness-110 disabled:opacity-50"
                     >
                       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
-                      {item.status === 'answered' ? 'Update answer' : 'Answer & publish'}
+                      {item.status === 'hidden' ? 'Save private answer' : item.status === 'answered' ? 'Update answer' : 'Answer & publish'}
                     </button>
 
                     {item.status === 'answered' && (

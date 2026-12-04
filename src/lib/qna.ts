@@ -51,6 +51,7 @@ export interface MyQnaQuestion {
   id: string;
   question: string;
   created_at: string;
+  privateToken?: string;
 }
 
 export interface QnaResult<T> {
@@ -240,12 +241,13 @@ export async function fetchNewAnsweredRavens(): Promise<QnaResult<AnsweredRaven[
   const mine = readMyQuestions();
   if (mine.length === 0) return { ok: true, data: [] };
 
-  const result = await fetchPublishedQna();
+  const [result, own] = await Promise.all([fetchPublishedQna(), fetchMyQnaAnswers(mine)]);
   if (!result.ok) return { ok: false, data: [], error: result.error };
 
   const mineIds = new Set(mine.map((q) => q.id));
   const announced = new Set(readNotifiedIds());
-  const data = (result.data ?? [])
+  const unique = new Map([...(result.data ?? []), ...(own.data ?? [])].map(item => [item.id, item]));
+  const data = Array.from(unique.values())
     .filter((item) => mineIds.has(item.id) && item.answer.trim().length > 0 && !announced.has(item.id))
     .map(({ id, question, answered_at }) => ({
       id,
@@ -296,9 +298,7 @@ export async function fetchPublishedQna(): Promise<QnaResult<PublicQnaItem[]>> {
       .filter((q) => q.status === 'answered' && q.answer && q.answer.trim())
       .sort(
         (a, b) =>
-          Number(b.is_pinned) - Number(a.is_pinned) ||
-          new Date(b.answered_at ?? b.created_at).getTime() -
-            new Date(a.answered_at ?? a.created_at).getTime()
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id)
       )
       .map(({ id, created_at, question, asker_name, answer, answered_at, answered_by_name, is_pinned }) => ({
         id,
@@ -314,15 +314,19 @@ export async function fetchPublishedQna(): Promise<QnaResult<PublicQnaItem[]>> {
   }
 
   try {
-    const { data, error } = await supabase
-      .from('qna_questions')
-      .select(PUBLIC_COLUMNS)
-      .eq('status', 'answered')
-      .order('is_pinned', { ascending: false })
-      .order('answered_at', { ascending: false })
-      .limit(300);
-    if (error) throw error;
-    return { ok: true, data: (data ?? []) as PublicQnaItem[] };
+    const items: PublicQnaItem[] = [];
+    const batchSize = 500;
+    for (let offset = 0; ; offset += batchSize) {
+      const { data, error } = await supabase.from('qna_questions')
+        .select(PUBLIC_COLUMNS).eq('status', 'answered')
+        .order('created_at', { ascending: true }).order('id', { ascending: true })
+        .range(offset, offset + batchSize - 1);
+      if (error) throw error;
+      const batch = (data ?? []) as PublicQnaItem[];
+      items.push(...batch);
+      if (batch.length < batchSize) break;
+    }
+    return { ok: true, data: items };
   } catch (err) {
     console.error('[cdcc] Could not load Q&A:', err);
     return { ok: false, data: [], error: explainError(err) };
@@ -382,20 +386,48 @@ export async function askQuestion(
 
   const id = newId();
   const createdAt = new Date().toISOString();
+  const privateToken = Array.from(crypto.getRandomValues(new Uint8Array(32)), byte => byte.toString(16).padStart(2, '0')).join('');
+  const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(privateToken));
+  const tokenHash = Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, '0')).join('');
   try {
-    const { error } = await supabase.from('qna_questions').insert({
-      id,
-      question,
-      asker_name: name || null,
-      status: 'pending',
+    let { error } = await supabase.from('qna_questions').insert({
+      id, question, asker_name: name || null, status: 'pending', private_token_hash: tokenHash,
     });
+    // Keep the existing public board usable until the database migration is run.
+    // Questions saved this way cannot later retrieve hidden answers securely.
+    let secured = true;
+    if (error && (error.code === 'PGRST204' || error.code === '42703') && /private_token_hash/i.test(error.message)) {
+      secured = false;
+      ({ error } = await supabase.from('qna_questions').insert({ id, question, asker_name: name || null, status: 'pending' }));
+    }
     if (error) throw error;
-    rememberMyQuestion({ id, question, created_at: createdAt });
+    rememberMyQuestion({ id, question, created_at: createdAt, ...(secured ? { privateToken } : {}) });
     recordSubmission();
     return { ok: true, data: { preview: false, id } };
   } catch (err) {
     console.error('[cdcc] Could not submit Q&A question:', err);
     return { ok: false, error: explainError(err) };
+  }
+}
+
+/** Answers to this browser's own questions, including hidden answers.
+ * A per-question secret is required; IDs alone never grant private access. */
+export async function fetchMyQnaAnswers(mine: MyQnaQuestion[]): Promise<QnaResult<PublicQnaItem[]>> {
+  if (!isSupabaseConfigured || !supabase) {
+    const ids = new Set(mine.map(q => q.id));
+    return { ok: true, data: readLocal().filter(q => ids.has(q.id) && !!q.answer?.trim()).map(q => ({ ...q, answer: q.answer ?? '' })) };
+  }
+  const secured = mine.filter(q => q.privateToken);
+  try {
+    const answers = await Promise.all(secured.map(async q => {
+      const { data, error } = await supabase!.rpc('qna_get_own_answer', { question_id: q.id, access_token: q.privateToken });
+      if (error) throw error;
+      return (data ?? []) as PublicQnaItem[];
+    }));
+    return { ok: true, data: answers.flat() };
+  } catch (err) {
+    console.error('[cdcc] Could not load private answers:', err);
+    return { ok: false, data: [], error: explainError(err) };
   }
 }
 
@@ -430,6 +462,7 @@ export interface AnswerInput {
   answer: string;
   answeredByName?: string;
   pin?: boolean;
+  private?: boolean;
 }
 
 const patchLocal = (id: string, fn: (q: AdminQnaItem) => AdminQnaItem): void => {
@@ -444,7 +477,7 @@ export async function publishAnswer(id: string, input: AnswerInput): Promise<Qna
     patchLocal(id, (q) => ({
       ...q,
       answer,
-      status: 'answered',
+      status: input.private ? 'hidden' : 'answered',
       answered_at: new Date().toISOString(),
       answered_by_name: (input.answeredByName ?? '').trim() || 'Core Organising Committee',
       is_pinned: Boolean(input.pin),
@@ -460,7 +493,7 @@ export async function publishAnswer(id: string, input: AnswerInput): Promise<Qna
       .from('qna_questions')
       .update({
         answer,
-        status: 'answered',
+        status: input.private ? 'hidden' : 'answered',
         answered_at: new Date().toISOString(),
         answered_by: session?.user?.id ?? null,
         answered_by_name: (input.answeredByName ?? '').trim() || 'Core Organising Committee',

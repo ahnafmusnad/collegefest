@@ -26,6 +26,7 @@ import GemDivider from '../components/ui/GemDivider';
 import {
   askQuestion,
   fetchPublishedQna,
+  fetchMyQnaAnswers,
   forgetMyQuestion,
   formatQnaDate,
   qnaRef,
@@ -61,6 +62,9 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [search, setSearch] = useState('');
+  const [visibleCount, setVisibleCount] = useState(5);
+  const [privateAnswers, setPrivateAnswers] = useState<PublicQnaItem[]>([]);
+  const [privateError, setPrivateError] = useState(false);
   const [openIds, setOpenIds] = useState<Set<string>>(new Set());
   const [refreshToken, setRefreshToken] = useState(0);
 
@@ -78,7 +82,9 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
   const load = useCallback(async () => {
     setLoading(true);
     setLoadError(null);
-    const result = await fetchPublishedQna();
+    const [result, own] = await Promise.all([fetchPublishedQna(), fetchMyQnaAnswers(readMyQuestions())]);
+    setPrivateAnswers(own.data ?? []);
+    setPrivateError(!own.ok);
     setItems(result.data ?? []);
     if (!result.ok) setLoadError(result.error ?? 'Could not load the answers.');
     setLoading(false);
@@ -92,7 +98,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     void load();
   }, [load, qna.enabled, refreshToken]);
 
-  // Default-open the newest answer so the board never looks empty on arrival.
+  // Default-open the earliest answer so the board never looks empty on arrival.
   useEffect(() => {
     if (items.length > 0 && openIds.size === 0) {
       setOpenIds(new Set([items[0].id]));
@@ -110,15 +116,20 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     );
   }, [items, search]);
 
+  useEffect(() => { setVisibleCount(5); }, [search]);
+
   // A raven notification can ask the page to reveal one specific answer.
   useEffect(() => {
     if (!focusAnswer) return;
+    setSearch('');
+    const position = items.findIndex(item => item.id === focusAnswer.id);
+    if (position >= 0) setVisibleCount(n => Math.max(n, position + 1));
     setOpenIds((prev) => new Set(prev).add(focusAnswer.id));
 
     let attempts = 0;
     let timer = 0;
     const reveal = () => {
-      const el = document.getElementById(`qna-answer-${focusAnswer.id}`);
+      const el = document.getElementById(`qna-answer-${focusAnswer.id}`) ?? document.getElementById(`qna-mine-${focusAnswer.id}`);
       if (el) {
         el.scrollIntoView({ behavior: 'smooth', block: 'center' });
         onFocusConsumed?.();
@@ -133,7 +144,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     };
     timer = window.setTimeout(reveal, 260);
     return () => window.clearTimeout(timer);
-  }, [focusAnswer, onFocusConsumed]);
+  }, [focusAnswer, onFocusConsumed, items]);
 
   const toggleOpen = (id: string) => {
     setOpenIds((prev) => {
@@ -202,6 +213,8 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
 
   const readMyAnswer = (id: string) => {
     setSearch('');
+    const position = items.findIndex(item => item.id === id);
+    if (position >= 0) setVisibleCount(n => Math.max(n, position + 1));
     setOpenIds((prev) => new Set(prev).add(id));
     window.setTimeout(() => {
       document.getElementById(`qna-answer-${id}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -213,7 +226,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     setMyQuestions(readMyQuestions());
   };
 
-  const myAnsweredIds = useMemo(() => new Set(items.map((item) => item.id)), [items]);
+  const myAnswers = useMemo(() => new Map([...items, ...privateAnswers].map(item => [item.id, item])), [items, privateAnswers]);
 
   /* ================================================================ */
   /* SERVICE OFF                                                       */
@@ -319,7 +332,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
                     <h3 className="mt-3 font-cinzel text-lg font-bold text-white">Your raven is on its way</h3>
                     <p className="mx-auto mt-2 max-w-sm text-[13px] leading-relaxed text-bone-dim">
                       {isSupabaseConfigured
-                        ? 'The core organising committee has received your question. Once it is answered it will appear publicly on this page.'
+                        ? 'The core organising committee has received your question. You can check for an answer below. Organisers may choose whether it appears publicly.'
                         : 'This preview saved your question in this browser only. Connect Supabase to deliver it to the committee.'}
                     </p>
                     {submittedRef && (
@@ -498,17 +511,19 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
               </h2>
               <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-bone-dim">
                 Follow the questions you sent from this browser. A question is private until an organiser
-                answers it — then it is published on the board below. No account needed.
+                answers it. Some answers may be private and appear only here on this device. No account needed.
               </p>
             </div>
 
             <ul className="mt-5 space-y-3">
               {myQuestions.map((mine) => {
-                const answered = myAnsweredIds.has(mine.id);
-                const unknown = Boolean(loadError);
+                const answer = myAnswers.get(mine.id);
+                const answered = Boolean(answer);
+                const unknown = Boolean(loadError || (mine.privateToken && privateError) || (!mine.privateToken && isSupabaseConfigured && !answered));
                 return (
                   <li
                     key={mine.id}
+                    id={`qna-mine-${mine.id}`}
                     className={`rounded-xl border p-4 sm:p-5 ${
                       answered ? 'border-gold/40 bg-ink-2/70' : 'border-iron/80 bg-ink-2/50'
                     }`}
@@ -560,18 +575,14 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
                       </div>
                     </div>
 
-                    {answered && (
+                    {answer && (
                       <div className="mt-3 border-t border-iron/60 pt-3">
-                        <button
-                          type="button"
-                          onClick={() => readMyAnswer(mine.id)}
-                          className="inline-flex items-center gap-2 font-cinzel text-[10px] font-semibold uppercase tracking-[0.16em] text-gold-2 transition-colors hover:text-white"
-                        >
-                          Read the Council’s answer
-                          <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                        </button>
+                        <p className="font-cinzel text-[10px] uppercase tracking-[0.16em] text-gold-2">The Council answers</p>
+                        <p className="mt-2 whitespace-pre-line text-sm text-bone">{answer.answer}</p>
+                        {items.some(item => item.id === mine.id) && <button type="button" onClick={() => readMyAnswer(mine.id)} className="mt-3 inline-flex items-center gap-2 font-cinzel text-[10px] uppercase tracking-[0.16em] text-gold-2">View on public board <ArrowRight className="h-3.5 w-3.5" /></button>}
                       </div>
                     )}
+                    {unknown && !mine.privateToken && isSupabaseConfigured && <p className="mt-2 text-xs text-ash">This older question was sent before private replies were available. Hidden answers cannot be retrieved securely for it.</p>}
                   </li>
                 );
               })}
@@ -690,7 +701,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
 
             {!loading && !loadError && filtered.length > 0 && (
               <div className="space-y-3.5">
-                {filtered.map((item, index) => {
+                {filtered.slice(0, visibleCount).map((item, index) => {
                   const open = openIds.has(item.id);
                   return (
                     <Reveal key={item.id} direction="up" delay={Math.min(index * 45, 220)}>
@@ -771,6 +782,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
                     </Reveal>
                   );
                 })}
+                {visibleCount < filtered.length && <div className="mt-5 text-center"><Button onClick={() => setVisibleCount(n => n + 5)}>Read More</Button></div>}
               </div>
             )}
           </div>
