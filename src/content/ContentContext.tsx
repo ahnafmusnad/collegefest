@@ -75,6 +75,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('cubeAndColourMigrationDone' in stored)) {
     merged.cubeAndColourMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('chessMigrationDone' in stored)) {
+    merged.chessMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 

@@ -183,6 +183,7 @@ export interface SiteContent {
   adjudicatorsEnabled: boolean;
   /** One-time migration marker, retained in published snapshots. */
   cubeAndColourMigrationDone?: boolean;
+  chessMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -273,6 +274,7 @@ export function buildDefaultContent(): SiteContent {
     adjudicators: structuredClone(DEFAULT_ADJUDICATORS),
     adjudicatorsEnabled: true,
     cubeAndColourMigrationDone: true,
+    chessMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -523,6 +525,17 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       if (cube) out.segments.push(structuredClone(cube));
     }
     out.cubeAndColourMigrationDone = true;
+  }
+
+  // Add chess once to existing published snapshots without reviving it after
+  // an administrator later deletes it or overwriting an existing chess entry.
+  if (!out.chessMigrationDone) {
+    const hasChess = out.segments.some(segment => segment.id === 'seg-chess' || /\bchess\b/i.test(segment.title));
+    if (!hasChess) {
+      const chess = FACTORY_SEGMENTS_BY_ID.get('seg-chess');
+      if (chess) out.segments.push(structuredClone(chess));
+    }
+    out.chessMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots
