@@ -78,6 +78,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('chessMigrationDone' in stored)) {
     merged.chessMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('onlineRosterMigrationDone' in stored)) {
+    merged.onlineRosterMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
@@ -141,7 +144,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({
   children,
 }) => {
   const [content, setContent] = useState<SiteContent>(
-    () => readCache() ?? buildDefaultContent()
+    () => readCache() ?? normalizeContent(buildDefaultContent())
   );
   const [remoteStatus, setRemoteStatus] = useState<RemoteStatus>(
     isSupabaseConfigured ? 'loading' : 'preview'
@@ -246,7 +249,7 @@ export const ContentProvider: React.FC<{ children: React.ReactNode }> = ({
   );
 
   const resetToFactoryDefaults = useCallback(async (): Promise<PublishResult> => {
-    const factory = buildDefaultContent();
+    const factory = normalizeContent(buildDefaultContent());
     if (!supabase) {
       clearCache();
       setContent(factory);
