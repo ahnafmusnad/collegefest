@@ -400,6 +400,53 @@ export const FEST_SEGMENTS: Segment[] = [
     isFeatured: false
   },
   {
+    id: 'seg-chess',
+    title: 'Chess Tournament',
+    gotTitle: 'The Battle of Minds',
+    houseId: '',
+    category: 'Gaming & Fun',
+    segmentGroup: 'solo',
+    prizePool: 'TBA',
+    goldDragons: 0,
+    teamSize: 'Solo',
+    entryFee: 'TBA',
+    venue: 'TBA',
+    date: 'TBA',
+    time: 'TBA',
+    description: 'Every move matters. Every second counts. Only the sharpest mind will prevail. Get ready to showcase your strategic thinking and compete for the ultimate Chess Champion title. The final checkmate awaits. Bring your best strategies, stay focused, and remember — in chess, one move can change everything.',
+    detailSections: [
+      {
+        title: 'Knockout Stage',
+        items: [
+          '64 participants compete in a knockout format.',
+          'A total of 60 matches will be played; four players qualify for the playoffs.',
+          'Time control: 5 minutes with a 5-second increment per move.',
+        ],
+      },
+      {
+        title: 'Playoffs',
+        items: [
+          'Semi-Final 1: Player 1 vs Player 3.',
+          'Semi-Final 2: Player 2 vs Player 4.',
+          'Time control: 10 minutes with a 10-second increment per move.',
+          'The winners advance to the Grand Final.',
+        ],
+      },
+      {
+        title: 'Grand Final',
+        items: [
+          'The two semi-final winners compete for the championship.',
+          'Time control: 15 minutes with a 10-second increment per move.',
+          'The winner is crowned Chess Tournament Champion.',
+        ],
+      },
+    ],
+    rules: [],
+    judgingCriteria: [],
+    tags: ['Chess', 'Strategy', 'Solo'],
+    isFeatured: false
+  },
+  {
     id: 'seg-rubiks-cube',
     title: 'Rubik’s Cube',
     gotTitle: 'The Cube Wars: A Battle of Wits Beyond the Wall',

@@ -9,16 +9,16 @@ test('segment count follows deletions and subsequent publishes', () => {
   const doc = normalizeContent(buildDefaultContent());
   doc.segments = doc.segments.filter(s => s.title !== 'Treasure Hunt');
   const updated = normalizeContent(doc);
-  assert.equal(updated.segments.length, 18);
-  assert.match(updated.pageHeroes.segments.description, /18 trials/i);
-  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /18 trials/i);
-  assert.match(updated.seo.pages.segments.title, /18 competition segments/i);
+  assert.equal(updated.segments.length, 19);
+  assert.match(updated.pageHeroes.segments.description, /19 trials/i);
+  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /19 trials/i);
+  assert.match(updated.seo.pages.segments.title, /19 competition segments/i);
   assert.doesNotMatch(updated.faqs.find(f => /what segments/i.test(f.q)).a, /Treasure Hunt/i);
   assert.doesNotMatch(updated.seo.pages.segments.description, /Treasure Hunt/i);
   updated.segments.pop();
   const again = normalizeContent(updated);
-  assert.match(again.pageHeroes.segments.description, /17 trials/i);
-  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /17 trials/i);
+  assert.match(again.pageHeroes.segments.description, /18 trials/i);
+  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /18 trials/i);
 });
 
 test('handles zero, larger counts, and custom FAQ text', () => {
@@ -75,4 +75,21 @@ test('existing Masud profile gains the supplied portrait without overwriting a c
   assert.equal(normalizeContent(doc).adjudicators[0].image, '/images/adjudicators/zh-masud.webp');
   doc.adjudicators[0].image = 'https://example.com/custom.jpg';
   assert.equal(normalizeContent(doc).adjudicators[0].image, 'https://example.com/custom.jpg');
+});
+
+
+test('chess migrates once without re-adding deleted or duplicating custom entries', () => {
+  const doc = buildDefaultContent();
+  const chess = doc.segments.find(s => s.id === 'seg-chess');
+  assert.equal(chess.segmentGroup, 'solo');
+  assert.match(chess.detailSections[0].items.join(' '), /60 matches/);
+  assert.match(chess.detailSections[2].items.join(' '), /15 minutes/);
+  doc.segments = doc.segments.filter(s => s.id !== 'seg-chess');
+  doc.chessMigrationDone = false;
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.segments.filter(s => s.id === 'seg-chess').length, 1);
+  migrated.segments = migrated.segments.filter(s => s.id !== 'seg-chess');
+  assert.equal(normalizeContent(migrated).segments.some(s => s.id === 'seg-chess'), false);
+  doc.segments.push({ ...chess, id: 'custom-chess', title: 'Chess' });
+  assert.equal(normalizeContent(doc).segments.filter(s => /chess/i.test(s.title)).length, 1);
 });
