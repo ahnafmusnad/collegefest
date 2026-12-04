@@ -9,7 +9,6 @@ import {
   Gem,
   CalendarDays,
   Swords,
-  Coins,
   BookOpen,
   Layers,
 } from 'lucide-react';
@@ -19,8 +18,6 @@ import {
   resolvePreRegisterUrl,
   resolveSegmentGroup,
   segmentGroupLabel,
-  timeLabel,
-  TIME_TBA_TITLE,
 } from '../utils/segments';
 import Button from './ui/Button';
 import AdjudicatorPanel from './AdjudicatorPanel';
@@ -102,9 +99,6 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   const isGroupSegment = resolveSegmentGroup(segment) === 'group';
   const preRegUrl = isGroupSegment ? resolvePreRegisterUrl(segment.preRegisterLink) : null;
 
-  const trimmedFee = segment.entryFee?.trim() ?? '';
-  const showFeeFact = Boolean(trimmedFee) && (registrationOpen || !/tickify/i.test(trimmedFee));
-
   const facts: { icon: React.ReactNode; label: string; value: string; title?: string }[] = [];
   if (segment.date?.trim()) {
     facts.push({ icon: <CalendarDays className="h-3.5 w-3.5" />, label: 'Date', value: segment.date });
@@ -117,19 +111,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   }
   if (segment.duration?.trim()) {
     facts.push({ icon: <Clock className="h-3.5 w-3.5" />, label: 'Duration', value: segment.duration });
-  } else {
-    facts.push({
-      icon: <Clock className="h-3.5 w-3.5" />,
-      label: 'Schedule',
-      value: timeLabel(segment.time),
-      title: TIME_TBA_TITLE,
-    });
   }
   if (segment.format?.trim()) {
     facts.push({ icon: <Swords className="h-3.5 w-3.5" />, label: 'Format', value: segment.format });
-  }
-  if (showFeeFact) {
-    facts.push({ icon: <Coins className="h-3.5 w-3.5" />, label: 'Reg. Fee', value: trimmedFee });
   }
 
   const categories = (segment.categories ?? []).filter((c) => c.trim().length > 0);
