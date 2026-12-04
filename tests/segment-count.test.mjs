@@ -159,31 +159,25 @@ test('announced registration fees backfill placeholders but keep custom amounts'
   assert.equal(feeOf('seg-macro-photography'), '350 TK');
 });
 
-test('legacy fee table upgrades to the official list; solo packages stay editable', () => {
+test('retired fee table is dropped; solo packages default and stay editable', () => {
   const doc = buildDefaultContent();
+  assert.equal('registrationFees' in doc, false);
+  // An older published snapshot still carrying the standalone fee table.
   doc.registrationFees = [
     { label: 'Physics Olympiad', amount: '300 TK' },
-    { label: 'English Olympiad', amount: '300 TK' },
-    { label: 'Macro Photography', amount: '300 TK' },
-    { label: 'Rubik’s Cube', amount: '300 TK' },
-    { label: 'Any 2 Individual Segments', amount: '400 TK' },
-    { label: 'Any 3 Individual Segments', amount: '450 TK' },
-    { label: 'All Individual Segments', amount: '500 TK' },
     { label: 'Online Segment (Individual)', amount: '50 TK' },
   ];
   delete doc.soloPackages;
   const updated = normalizeContent(doc);
-  assert.deepEqual(updated.registrationFees.map(f => f.amount), ['300 TK', '300 TK', '300 TK', '300 TK', '1260 TK', '900 TK', '900 TK', '50 TK']);
+  assert.equal('registrationFees' in updated, false);
   assert.deepEqual(updated.soloPackages.map(p => p.amount), ['400 TK', '450 TK', '500 TK']);
-  updated.registrationFees[0].amount = '350 TK';
   updated.soloPackages[0].amount = '420 TK';
   const later = normalizeContent(updated);
-  assert.equal(later.registrationFees[0].amount, '350 TK');
   assert.equal(later.soloPackages[0].amount, '420 TK');
 });
 
 
-test('online roster and registration fees migrate once and remain editable', () => {
+test('online roster migrates once and remains editable', () => {
   const doc = buildDefaultContent();
   doc.onlineRosterMigrationDone = false;
   doc.segments = doc.segments.filter(s => s.segmentGroup !== 'online');
@@ -200,15 +194,11 @@ test('online roster and registration fees migrate once and remain editable', () 
   }
   assert.ok(migrated.segments.some(s => s.id === 'seg-chess' && s.segmentGroup === 'online'));
   assert.equal(migrated.segments.some(s => s.segmentGroup === 'solo' && /chess/i.test(s.title)), false);
-  assert.equal(migrated.registrationFees.length, 8);
-  assert.equal(migrated.registrationFees[4].amount, '1260 TK');
   assert.equal(migrated.soloPackages.length, 3);
   assert.equal(migrated.segments.find(s => s.id === 'seg-rubiks-cube').entryFee, '300 TK');
   migrated.segments = migrated.segments.filter(s => s.id !== 'seg-album-cover');
-  migrated.registrationFees[0].amount = '350 TK';
   const later = normalizeContent(migrated);
   assert.equal(later.segments.some(s => s.id === 'seg-album-cover'), false);
-  assert.equal(later.registrationFees[0].amount, '350 TK');
 });
 
 

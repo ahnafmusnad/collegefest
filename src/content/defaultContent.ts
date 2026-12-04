@@ -183,30 +183,6 @@ export interface RegistrationFee {
   amount: string;
 }
 
-const DEFAULT_REGISTRATION_FEES: RegistrationFee[] = [
-  { label: 'Physics Olympiad', amount: '300 TK' },
-  { label: 'English Olympiad', amount: '300 TK' },
-  { label: 'Macro Photography', amount: '300 TK' },
-  { label: 'Rubik’s Cube', amount: '300 TK' },
-  { label: 'National Debate Fest', amount: '1260 TK' },
-  { label: 'English Team Quiz', amount: '900 TK' },
-  { label: 'Physics Auction', amount: '900 TK' },
-  { label: 'Online Segment (Each)', amount: '50 TK' },
-];
-
-/** The fee table shipped before the group-segment fees were announced —
- *  a snapshot still holding it verbatim is upgraded to the official list. */
-const LEGACY_REGISTRATION_FEES: RegistrationFee[] = [
-  { label: 'Physics Olympiad', amount: '300 TK' },
-  { label: 'English Olympiad', amount: '300 TK' },
-  { label: 'Macro Photography', amount: '300 TK' },
-  { label: 'Rubik’s Cube', amount: '300 TK' },
-  { label: 'Any 2 Individual Segments', amount: '400 TK' },
-  { label: 'Any 3 Individual Segments', amount: '450 TK' },
-  { label: 'All Individual Segments', amount: '500 TK' },
-  { label: 'Online Segment (Individual)', amount: '50 TK' },
-];
-
 /** Bundle offers shown inside the Solo Segments banner. */
 const DEFAULT_SOLO_PACKAGES: RegistrationFee[] = [
   { label: 'Any 2 Individual Segments', amount: '400 TK' },
@@ -215,7 +191,6 @@ const DEFAULT_SOLO_PACKAGES: RegistrationFee[] = [
 ];
 
 export interface SiteContent {
-  registrationFees: RegistrationFee[];
   /** Combo offers rendered in the Solo Segments section. */
   soloPackages: RegistrationFee[];
   onlineRosterMigrationDone?: boolean;
@@ -313,7 +288,6 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
-    registrationFees: structuredClone(DEFAULT_REGISTRATION_FEES),
     soloPackages: structuredClone(DEFAULT_SOLO_PACKAGES),
     onlineRosterMigrationDone: true,
     adjudicators: structuredClone(DEFAULT_ADJUDICATORS),
@@ -434,13 +408,10 @@ const syncSegmentCountInText = (text: string, count: number): string => {
  */
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
-  if (!Array.isArray(out.registrationFees)) out.registrationFees = structuredClone(DEFAULT_REGISTRATION_FEES);
-  // Snapshots still carrying the pre-announcement fee table verbatim get the
-  // official list (group fees in, combo offers moved to the Solo banner).
-  // Any table the committee edited by hand is left untouched.
-  if (JSON.stringify(out.registrationFees) === JSON.stringify(LEGACY_REGISTRATION_FEES)) {
-    out.registrationFees = structuredClone(DEFAULT_REGISTRATION_FEES);
-  }
+  // The standalone Registration Fee table was retired — fees now live on each
+  // segment (its details modal) and in the Solo Packages banner. Drop the
+  // retired field from older published snapshots so it never lingers.
+  delete (out as SiteContent & { registrationFees?: unknown }).registrationFees;
   if (!Array.isArray(out.soloPackages)) out.soloPackages = structuredClone(DEFAULT_SOLO_PACKAGES);
   if (!Array.isArray(out.adjudicators)) out.adjudicators = structuredClone(DEFAULT_ADJUDICATORS);
   // Remove the empty placeholder cards shipped in older versions, while

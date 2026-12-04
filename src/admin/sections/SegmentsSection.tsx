@@ -121,18 +121,7 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
         })}
       </div>
 
-      <div className="mb-6 space-y-4">
-        <Card title="Registration fees" subtitle="Displayed on the Segments page">
-          {draft.registrationFees.map((fee, i) => (
-            <div key={i} className="grid gap-2 sm:grid-cols-[1fr_150px_auto] sm:items-end">
-              <Field label="Description"><Text value={fee.label} onChange={v => patch(d => { d.registrationFees[i].label = v; })} /></Field>
-              <Field label="Amount"><Text value={fee.amount} onChange={v => patch(d => { d.registrationFees[i].amount = v; })} /></Field>
-              <button type="button" onClick={() => patch(d => { d.registrationFees.splice(i, 1); })} className="border border-iron px-3 py-2 text-xs text-bone-dim hover:text-white" aria-label={`Remove fee ${fee.label}`}>Remove</button>
-            </div>
-          ))}
-          <button type="button" onClick={() => patch(d => { d.registrationFees.push({ label: '', amount: '' }); })} className={addItemButtonClass}><Plus className="h-4 w-4" /> Add fee</button>
-        </Card>
-
+      <div className="mb-6">
         <Card title="Solo packages" subtitle="Bundle offers shown inside the Solo Segments banner">
           {draft.soloPackages.map((pkg, i) => (
             <div key={i} className="grid gap-2 sm:grid-cols-[1fr_150px_auto] sm:items-end">
