@@ -22,7 +22,6 @@ import {
   HelpCircle,
   Compass,
   Image as ImageIcon,
-  Search,
   Palette,
   Save,
   CheckCircle2,
@@ -48,7 +47,6 @@ import CouncilSection from './sections/CouncilSection';
 import FaqsSection from './sections/FaqsSection';
 import RealmMapSection from './sections/RealmMapSection';
 import HeroesSection from './sections/HeroesSection';
-import SeoSection from './sections/SeoSection';
 import ThemeSection from './sections/ThemeSection';
 import PublishSection from './sections/PublishSection';
 
@@ -65,7 +63,6 @@ type SectionKey =
   | 'faqs'
   | 'map'
   | 'heroes'
-  | 'seo'
   | 'theme'
   | 'publish';
 
@@ -82,7 +79,6 @@ const SECTIONS: { key: SectionKey; label: string; icon: React.ElementType }[] = 
   { key: 'faqs', label: 'FAQs & Sorting Quiz', icon: HelpCircle },
   { key: 'map', label: 'Realm Map', icon: Compass },
   { key: 'heroes', label: 'Page Headers', icon: ImageIcon },
-  { key: 'seo', label: 'SEO & Sharing', icon: Search },
   { key: 'theme', label: 'Theme & Colors', icon: Palette },
   { key: 'publish', label: 'Save & Publish', icon: Save },
 ];
@@ -377,7 +373,6 @@ const AdminConsole: React.FC = () => {
           {section === 'faqs' && <FaqsSection {...sectionProps} />}
           {section === 'map' && <RealmMapSection {...sectionProps} />}
           {section === 'heroes' && <HeroesSection {...sectionProps} />}
-          {section === 'seo' && <SeoSection {...sectionProps} />}
           {section === 'theme' && <ThemeSection {...sectionProps} />}
           {section === 'publish' && (
             <PublishSection
