@@ -7,6 +7,7 @@ const { buildDefaultContent, normalizeContent } = await import(`data:text/javasc
 
 test('segment count follows deletions and subsequent publishes', () => {
   const doc = normalizeContent(buildDefaultContent());
+  doc.seo.pages.segments.title = '20 competition segments';
   doc.segments = doc.segments.filter(s => s.title !== 'Treasure Hunt');
   const updated = normalizeContent(doc);
   assert.equal(updated.segments.length, 19);
@@ -205,6 +206,8 @@ test('online roster migrates once and remains editable', () => {
 test('new roster count matches every synced count and does not restore deleted group segments', () => {
   const doc = buildDefaultContent();
   doc.onlineRosterMigrationDone = false;
+  doc.seo.pages.segments.title = '20 competition segments';
+  doc.seo.pages.home.description = '20 segments';
   doc.segments = doc.segments.filter(s => s.id !== 'seg-treasure-hunt');
   doc.segments.push({ ...doc.segments[0], id: 'seg-story-writing', title: 'Retired online', segmentGroup: 'online' });
   const updated = normalizeContent(doc);
