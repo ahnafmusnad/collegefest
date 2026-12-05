@@ -15,12 +15,12 @@ const decodeKey = (key: string): Uint8Array<ArrayBuffer> => {
 };
 
 /** Must be called from a user gesture when permission is not yet granted. */
-export async function enableAnswerPush(): Promise<number> {
+export async function enableAnswerPush(questionId?: string): Promise<number> {
   if (!qnaPushConfigured || !publicKey || !supabase) throw new Error('Browser notifications are not configured yet.');
   if (!qnaPushSupported()) throw new Error('This browser does not support push notifications here. On iPhone, add the site to your Home Screen first.');
-  const questions = readMyQuestions().filter(q => q.privateToken);
+  const questions = readMyQuestions().filter(q => q.privateToken && (!questionId || q.id === questionId));
   if (!questions.length) throw new Error('No supported questions on this device. Questions sent before private replies were set up cannot use notifications.');
-  const permission = await Notification.requestPermission();
+  const permission = Notification.permission === 'granted' ? 'granted' : await Notification.requestPermission();
   if (permission !== 'granted') throw new Error('Notification permission was not granted. You can change it in your browser settings.');
   const registration = await navigator.serviceWorker.register('/qna-push-sw.js');
   let subscription = await registration.pushManager.getSubscription();
