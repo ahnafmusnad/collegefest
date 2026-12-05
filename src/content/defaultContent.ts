@@ -196,6 +196,8 @@ export interface SiteContent {
   /** Combo offers rendered in the Solo Segments section. */
   soloPackages: RegistrationFee[];
   onlineRosterMigrationDone?: boolean;
+  fiveMinuteProfessorRulesMigrationDone?: boolean;
+  colourHuntRulesMigrationDone?: boolean;
   adjudicators: Adjudicator[];
   adjudicatorsEnabled: boolean;
   /** One-time migration marker, retained in published snapshots. */
@@ -637,6 +639,40 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       out.segments.splice(anchorIndex >= 0 ? anchorIndex + 1 : out.segments.length, 0, chess);
     }
     out.chessOnlineMigrationDone = true;
+  }
+
+  // Upgrade only the untouched placeholder fields; preserve later edits and deletions.
+  if (!out.fiveMinuteProfessorRulesMigrationDone) {
+    const factory = FEST_SEGMENTS.find(s => s.id === 'seg-five-minute-professor');
+    if (factory) out.segments = out.segments.map(segment => {
+      if (segment.id !== factory.id) return segment;
+      return {
+        ...segment,
+        houseId: segment.houseId?.trim() ? segment.houseId : factory.houseId,
+        description: !segment.description?.trim() || segment.description.trim() === 'Details to be announced.' ? factory.description : segment.description,
+        venue: !segment.venue?.trim() || segment.venue.trim() === 'Online Submission' ? factory.venue : segment.venue,
+        duration: segment.duration?.trim() ? segment.duration : factory.duration,
+        rules: segment.rules?.length ? segment.rules : [...factory.rules],
+      };
+    });
+    out.fiveMinuteProfessorRulesMigrationDone = true;
+  }
+
+  // Fill Colour Hunt's previously unannounced fields once, without undoing edits.
+  if (!out.colourHuntRulesMigrationDone) {
+    const factory = FEST_SEGMENTS.find(s => s.id === 'seg-colour-hunt');
+    if (factory) out.segments = out.segments.map(segment => {
+      if (segment.id !== factory.id) return segment;
+      return {
+        ...segment,
+        houseId: segment.houseId?.trim() ? segment.houseId : factory.houseId,
+        description: !segment.description?.trim() || segment.description.trim() === 'Details to be announced.' ? factory.description : segment.description,
+        rules: segment.rules?.length ? segment.rules : [...factory.rules],
+        detailSections: segment.detailSections?.length ? segment.detailSections : structuredClone(factory.detailSections),
+        judgingCriteria: segment.judgingCriteria?.length ? segment.judgingCriteria : [...factory.judgingCriteria],
+      };
+    });
+    out.colourHuntRulesMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots
