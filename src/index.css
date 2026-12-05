@@ -4939,3 +4939,27 @@ a.btn,
   .hh-panel { padding: 1.25rem 1rem; }
   .chronicle-print { padding: 0.5rem; }
 }
+
+/* A slim proclamation, styled like the rest of the Citadel rather than an alert. */
+.announcement-ribbon {
+  background: linear-gradient(90deg, #071719 0%, #10383a 50%, #071719 100%);
+  border-bottom: 1px solid rgba(159, 224, 212, 0.28);
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+}
+.announcement-ribbon__sigil {
+  width: 25px;
+  height: 25px;
+  color: #b8e6df;
+  border: 1px solid rgba(159, 224, 212, 0.38);
+  transform: rotate(45deg);
+}
+.announcement-ribbon__sigil svg { transform: rotate(-45deg); }
+.announcement-ribbon__link {
+  color: #d7ece7;
+  border-bottom: 1px solid rgba(159, 224, 212, 0.6);
+  transition: color 0.2s, border-color 0.2s;
+}
+.announcement-ribbon__link:hover { color: #fff; border-color: #fff; }
+.announcement-ribbon__close { color: #b4d3ce; transition: color 0.2s, background 0.2s; }
+.announcement-ribbon__close:hover { color: #fff; background: rgba(159, 224, 212, 0.12); }
+.announcement-ribbon__link:focus-visible, .announcement-ribbon__close:focus-visible { outline: 2px solid #b8e6df; outline-offset: 2px; }

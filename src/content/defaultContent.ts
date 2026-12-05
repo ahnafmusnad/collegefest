@@ -152,6 +152,8 @@ export interface ThemeSettings {
 export interface AnnouncementSettings {
   show: boolean;
   text: string;
+  link?: string;
+  linkLabel?: string;
 }
 
 export interface Adjudicator {
@@ -317,7 +319,7 @@ export function buildDefaultContent(): SiteContent {
       defaultSnow: 'gentle',
       colors: { ...EMPTY_THEME_COLORS },
     },
-    announcement: { show: false, text: '' },
+    announcement: { show: false, text: '', link: '', linkLabel: '' },
     qna: structuredClone(DEFAULT_QNA_SETTINGS),
   };
   return structuredClone(defaults);
