@@ -300,15 +300,28 @@
             if (shell) shell.style.display = 'flex';
           }
 
-          // Error safeguard: if an un-updated browser throws an unhandled JS error, show the action buttons
-          window.addEventListener('error', function () {
-            if (head) head.textContent = 'Browser Compatibility Notice';
+          // Only handle failures of the application's entry script before React
+          // replaces the initial shell. Ignore extensions, other resources and
+          // errors after startup; React render failures use the ErrorBoundary.
+          window.addEventListener('error', function (event) {
+            var root = document.getElementById('root');
+            if (!root || !shell || !root.contains(shell)) return;
+            var scripts = document.querySelectorAll('script[type="module"][src], script#vite-legacy-polyfill[src]');
+            var entryFailed = false;
+            for (var i = 0; i < scripts.length; i++) {
+              if (event.target === scripts[i] || (event.filename && event.filename === scripts[i].src)) {
+                entryFailed = true;
+                break;
+              }
+            }
+            if (!entryFailed) return;
+            if (head) head.textContent = 'Unable to load the website';
             if (msg)
               msg.textContent =
-                'Your browser had trouble rendering modern scripts. Open in Chrome or Safari for the best experience.';
+                'The website could not start. Please check your connection and reload, or try another browser.';
             if (actBtns) actBtns.style.display = 'flex';
-            if (shell) shell.style.display = 'flex';
-          });
+            shell.style.display = 'flex';
+          }, true);
         } catch (e) {}
       })();
     </script>
