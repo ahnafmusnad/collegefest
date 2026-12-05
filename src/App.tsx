@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { PageType, ClubHouse, Segment, SegmentGroupKey } from './types';
 import { useContent } from './content/ContentContext';
-import { Megaphone, X as CloseIcon } from 'lucide-react';
+import { ArrowUpRight, Sparkles, X as CloseIcon } from 'lucide-react';
+import { resolveAnnouncementLink } from './utils/announcement';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ThemeLamp } from './components/ThemeLamp';
@@ -104,6 +105,8 @@ export function App() {
   const FOUR_HOUSES = content.houses;
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
   const announcementText = content.announcement.text.trim();
+  const announcementLink = resolveAnnouncementLink(content.announcement.link);
+  const announcementLinkLabel = content.announcement.linkLabel?.trim() || 'Learn more';
   const showAnnouncement =
     content.announcement.show && announcementText.length > 0 && !announcementDismissed;
 
@@ -386,23 +389,22 @@ export function App() {
 
       {/* Announcement Ribbon — editable from the Admin Console (Festival Basics) */}
       {showAnnouncement && (
-        <div
-          role="status"
-          className="fixed top-0 left-0 right-0 z-50 h-8 bg-crimson text-[#f4f1e6] flex items-center justify-center gap-2 px-10 text-center font-sans text-[11px] sm:text-xs font-semibold tracking-wide border-b border-gold-2/50"
-        >
-          <Megaphone className="w-3.5 h-3.5 shrink-0 text-gold-2" aria-hidden="true" />
-          <span className="truncate">{announcementText}</span>
-          <button
-            type="button"
-            onClick={() => setAnnouncementDismissed(true)}
-            aria-label="Dismiss announcement"
-            className="absolute right-2 sm:right-4 top-1/2 -translate-y-1/2 p-1 text-[#f4f1e6]/80 hover:text-white transition-colors"
-          >
-            <CloseIcon className="w-4 h-4" />
+        <div className="announcement-ribbon fixed inset-x-0 top-0 z-50 h-12 px-3 sm:px-6">
+          <div className="mx-auto flex h-full max-w-6xl items-center justify-center gap-2 pr-8 sm:gap-3 sm:pr-10">
+            <span className="announcement-ribbon__sigil hidden shrink-0 items-center justify-center sm:flex" aria-hidden="true"><Sparkles className="h-3.5 w-3.5" /></span>
+            <p className="min-w-0 line-clamp-2 text-left font-sans text-[11px] font-medium leading-tight text-[#e7eeea] sm:text-center sm:text-xs">{announcementText}</p>
+            {announcementLink && (
+              <a href={announcementLink.href} {...(announcementLink.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="announcement-ribbon__link inline-flex max-w-[38%] shrink-0 items-center gap-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] sm:text-[10px]">
+                <span className="truncate">{announcementLinkLabel}</span><ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </a>
+            )}
+          </div>
+          <button type="button" onClick={() => setAnnouncementDismissed(true)} aria-label="Dismiss announcement" className="announcement-ribbon__close absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center sm:right-4">
+            <CloseIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
       )}
-      {showAnnouncement && <div className="h-8 shrink-0" aria-hidden="true" />}
+      {showAnnouncement && <div className="h-12 shrink-0" aria-hidden="true" />}
 
       {/* Main Navigation Bar */}
       <Navbar

@@ -49,7 +49,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   return (
     <>
       <header
-        className={`fixed ${announcementOffset ? 'top-8' : 'top-0'} left-0 right-0 z-40 transition-all duration-300 ${
+        className={`fixed ${announcementOffset ? 'top-12' : 'top-0'} left-0 right-0 z-40 transition-all duration-300 ${
           isScrolled
             ? 'bg-ink/90 backdrop-blur-md border-b border-crimson/20 shadow-[0_4px_30px_rgba(0,0,0,0.8)] py-3'
             : 'bg-gradient-to-b from-ink/90 to-transparent py-4 md:py-5'

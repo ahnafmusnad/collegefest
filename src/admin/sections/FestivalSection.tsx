@@ -1,6 +1,7 @@
 import { CheckCircle2, Clock } from 'lucide-react';
 import { Field, SectionHeader, Text, Area, DateTime, Check } from '../fields';
 import type { SectionProps } from '../types';
+import { resolveAnnouncementLink } from '../../utils/announcement';
 
 /** Festival Basics — the facts every page quotes: name, dates, venue, countdown, registration status, tickify, announcement ribbon. */
 export default function FestivalSection({ draft, patch }: SectionProps) {
@@ -172,6 +173,17 @@ export default function FestivalSection({ draft, patch }: SectionProps) {
               onChange={(v) => patch((d) => { d.announcement.text = v; })}
               placeholder="Registration closes 20 December — grab your pass on Tickify!" />
           </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Link URL (optional)" hint="Use a full https:// link or a site path such as /segments. Leave blank for no link.">
+              <Text value={draft.announcement.link ?? ''} onChange={(v) => patch((d) => { d.announcement.link = v; })} placeholder="https://… or /segments" />
+            </Field>
+            <Field label="Link button text (optional)" hint="Defaults to Learn more when left blank.">
+              <Text value={draft.announcement.linkLabel ?? ''} onChange={(v) => patch((d) => { d.announcement.linkLabel = v; })} placeholder="Learn more" />
+            </Field>
+          </div>
+          {draft.announcement.link?.trim() && !resolveAnnouncementLink(draft.announcement.link) && (
+            <p role="alert" className="text-xs text-[#f0b9b9]">Enter a valid http or https URL, or a site path beginning with /; invalid links will not be shown.</p>
+          )}
         </div>
       </div>
     </div>
