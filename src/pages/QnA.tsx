@@ -35,7 +35,7 @@ import {
   type PublicQnaItem,
 } from '../lib/qna';
 import type { PageType } from '../types';
-import { enableAnswerPush, qnaPushConfigured, syncAnswerPush, unsubscribeQuestionPush } from '../lib/qnaPush';
+import { enableAnswerPush, qnaPushConfigured, qnaPushSupported, unsubscribeQuestionPush } from '../lib/qnaPush';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 const fieldClass =
@@ -201,6 +201,15 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     if (submitting) return;
     setSubmitting(true);
     setSubmitError(null);
+    setPushStatus('');
+    // Ask during the submit gesture; browsers cannot grant permission silently.
+    // Do not delay or block the question if notifications are denied.
+    let permission: Promise<NotificationPermission | 'unsupported'> = Promise.resolve('unsupported');
+    if (qnaPushConfigured && qnaPushSupported() && !trap && question.trim().length >= 10) {
+      permission = Notification.permission === 'default'
+        ? Notification.requestPermission().catch(() => 'default' as NotificationPermission)
+        : Promise.resolve(Notification.permission);
+    }
     const result = await askQuestion({ question, name, trap });
     setSubmitting(false);
     if (!result.ok) {
@@ -210,7 +219,23 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     setSubmitted(true);
     setSubmittedRef(result.data?.id ? qnaRef(result.data.id) : '');
     setMyQuestions(readMyQuestions());
-    if (qnaPushConfigured) void syncAnswerPush().catch(() => setPushStatus('Could not enable notifications for this question. Use the button below to retry.'));
+    if (qnaPushConfigured && result.data?.id) {
+      setPushStatus('Checking notification permission…');
+      void permission.then(async (choice) => {
+        if (choice === 'granted') {
+          try {
+            await enableAnswerPush(result.data!.id);
+            setPushStatus('Answer notifications are enabled on this device. We’ll notify you when the Council answers.');
+          } catch {
+            setPushStatus('Your question was sent, but notifications could not be enabled. You can retry under Your Ravens.');
+          }
+        } else if (choice === 'unsupported') {
+          setPushStatus('Your question was sent, but this browser cannot receive notifications here. Check Your Ravens for your answer.');
+        } else {
+          setPushStatus('Your question was sent, but notifications were not allowed. Check Your Ravens for your answer.');
+        }
+      });
+    }
     setQuestion('');
     setTrap('');
   };
@@ -350,6 +375,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
                       It is saved under <strong className="text-bone-dim">Your Ravens</strong> below, in this browser,
                       so you can check whether it has been answered — no account needed.
                     </p>
+                    {pushStatus && <p role="status" className="mx-auto mt-3 max-w-sm text-xs leading-relaxed text-[#9fe7c4]">{pushStatus}</p>}
                     <button
                       type="button"
                       onClick={resetForm}
@@ -415,6 +441,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
                       </div>
                     )}
 
+                    {qnaPushConfigured && <p className="text-xs leading-relaxed text-bone-dim">When you send your question, your browser may ask for permission to notify you when it is answered. You can still ask if you decline.</p>}
                     <div className="flex flex-wrap items-center gap-3">
                       <Button type="submit" disabled={submitting || question.trim().length < 10}>
                         {submitting ? 'Sending…' : 'Send to the Council'}
