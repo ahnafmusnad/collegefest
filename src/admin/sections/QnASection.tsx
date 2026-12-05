@@ -26,7 +26,8 @@ import {
   subscribeQna,
   type AdminQnaItem,
 } from '../../lib/qna';
-import { isSupabaseConfigured } from '../../lib/supabase';
+import { isSupabaseConfigured, supabase } from '../../lib/supabase';
+import { qnaPushConfigured } from '../../lib/qnaPush';
 import { Area, Card, Field, SectionHeader, Text } from '../fields';
 import type { SectionProps } from '../types';
 
@@ -139,6 +140,15 @@ export default function QnASection({ draft, patch }: SectionProps) {
       setError(result.error ?? 'Could not publish the answer.');
       return;
     }
+    // Push delivery is separate from saving the answer. A failure must not
+    // roll back the answer or make it look as though publishing failed.
+    let pushFailed = false;
+    if (!item.answer?.trim() && qnaPushConfigured && supabase) {
+      try {
+        const { error: pushError } = await supabase.functions.invoke('qna-answer-push', { body: { questionId: item.id } });
+        pushFailed = Boolean(pushError);
+      } catch { pushFailed = true; }
+    }
     setDrafts((prev) => {
       const next = { ...prev };
       delete next[item.id];
@@ -154,6 +164,7 @@ export default function QnASection({ draft, patch }: SectionProps) {
         : 'Answer published to the Q&A board.'
     );
     await refresh();
+    if (pushFailed) setError('Answer saved, but browser notification delivery failed or is not configured.');
     if (item.status === 'pending') setTab('answered');
   };
 

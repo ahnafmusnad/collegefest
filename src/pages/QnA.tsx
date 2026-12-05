@@ -35,6 +35,7 @@ import {
   type PublicQnaItem,
 } from '../lib/qna';
 import type { PageType } from '../types';
+import { enableAnswerPush, qnaPushConfigured, syncAnswerPush, unsubscribeQuestionPush } from '../lib/qnaPush';
 import { isSupabaseConfigured } from '../lib/supabase';
 
 const fieldClass =
@@ -76,6 +77,8 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
   const [submittedRef, setSubmittedRef] = useState('');
+  const [pushStatus, setPushStatus] = useState('');
+  const [pushBusy, setPushBusy] = useState(false);
   const [myQuestions, setMyQuestions] = useState<MyQnaQuestion[]>(() => readMyQuestions());
   const formRef = useRef<HTMLElement>(null);
 
@@ -207,6 +210,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     setSubmitted(true);
     setSubmittedRef(result.data?.id ? qnaRef(result.data.id) : '');
     setMyQuestions(readMyQuestions());
+    if (qnaPushConfigured) void syncAnswerPush().catch(() => setPushStatus('Could not enable notifications for this question. Use the button below to retry.'));
     setQuestion('');
     setTrap('');
   };
@@ -221,7 +225,9 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     }, 120);
   };
 
-  const stopTracking = (id: string) => {
+  const stopTracking = async (id: string) => {
+    try { await unsubscribeQuestionPush(id); }
+    catch { setPushStatus('Could not remove notification settings. Please reconnect and try again.'); return; }
     forgetMyQuestion(id);
     setMyQuestions(readMyQuestions());
   };
@@ -515,6 +521,20 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
               </p>
             </div>
 
+            {qnaPushConfigured && (
+              <div className="mt-4">
+                <button type="button" disabled={pushBusy} onClick={async () => {
+                  setPushBusy(true); setPushStatus('');
+                  try { const count = await enableAnswerPush(); setPushStatus(`Notifications enabled for ${count} question${count === 1 ? '' : 's'} on this device.`); }
+                  catch (error) { setPushStatus(error instanceof Error ? error.message : 'Could not enable notifications.'); }
+                  finally { setPushBusy(false); }
+                }} className="border border-gold/40 px-4 py-2 font-cinzel text-[10px] uppercase tracking-[0.16em] text-gold-2 hover:border-gold disabled:opacity-50">
+                  {pushBusy ? 'Enabling…' : 'Enable answer notifications'}
+                </button>
+                <p className="mt-2 text-xs text-ash">Optional browser notifications when your questions are answered, even when the site is closed. Browser support varies.</p>
+                {pushStatus && <p role="status" className="mt-2 text-xs text-bone-dim">{pushStatus}</p>}
+              </div>
+            )}
             <ul className="mt-5 space-y-3">
               {myQuestions.map((mine) => {
                 const answer = myAnswers.get(mine.id);
@@ -565,7 +585,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
                         )}
                         <button
                           type="button"
-                          onClick={() => stopTracking(mine.id)}
+                          onClick={() => void stopTracking(mine.id)}
                           aria-label="Stop tracking this question on this device"
                           title="Stop tracking"
                           className="rounded-md border border-iron p-1.5 text-ash transition-colors hover:border-[#8a5a5a] hover:text-[#f0b9b9]"
