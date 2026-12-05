@@ -4942,8 +4942,8 @@ a.btn,
 
 /* A slim proclamation, styled like the rest of the Citadel rather than an alert. */
 .announcement-ribbon {
-  background: linear-gradient(90deg, #071719 0%, #10383a 50%, #071719 100%);
-  border-bottom: 1px solid rgba(159, 224, 212, 0.28);
+  background: linear-gradient(180deg, rgba(2, 10, 11, 0.97), rgba(2, 10, 11, 0.92));
+  border-bottom: 1px solid rgba(159, 224, 212, 0.16);
   box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
 }
 .announcement-ribbon__sigil {
