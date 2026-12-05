@@ -101,7 +101,7 @@ const QnA: React.FC<QnAProps> = ({ onNavigate, focusAnswer, onFocusConsumed }) =
     void load();
   }, [load, qna.enabled, refreshToken]);
 
-  // Default-open the earliest answer so the board never looks empty on arrival.
+  // Default-open the newest answer so the board never looks empty on arrival.
   useEffect(() => {
     if (items.length > 0 && openIds.size === 0) {
       setOpenIds(new Set([items[0].id]));
