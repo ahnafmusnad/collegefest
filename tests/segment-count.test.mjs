@@ -187,11 +187,11 @@ test('online roster migrates once and remains editable', () => {
   const online = migrated.segments.filter(s => s.segmentGroup === 'online');
   assert.deepEqual(online.map(s => s.title), ['Colour Hunt', 'Chess Tournament', 'Science Fiction Writing', '5 Minute Professor', 'Movie Poster Design', 'AI Poster Design', 'Where Words Bloom', 'Flip the Script', 'Defend the Character', 'Canvas of Tales', 'Rewrite the History', 'Album Cover']);
   for (const segment of online) {
-    assert.equal(segment.venue, segment.id === 'seg-chess' ? 'Online' : 'Online Submission');
+    assert.equal(segment.venue, segment.id === 'seg-chess' ? 'Online' : segment.id === 'seg-five-minute-professor' ? 'Online meeting' : 'Online Submission');
     assert.equal(segment.date, 'December 25–26, 2026');
     assert.equal(segment.teamSize, 'Solo');
     assert.equal(segment.entryFee, '50 TK');
-    assert.deepEqual(segment.rules, []);
+    if (!['seg-five-minute-professor', 'seg-colour-hunt'].includes(segment.id)) assert.deepEqual(segment.rules, []);
   }
   assert.ok(migrated.segments.some(s => s.id === 'seg-chess' && s.segmentGroup === 'online'));
   assert.equal(migrated.segments.some(s => s.segmentGroup === 'solo' && /chess/i.test(s.title)), false);
@@ -224,4 +224,54 @@ test('new roster count matches every synced count and does not restore deleted g
   assert.equal(next.segments.length, 18);
   assert.match(next.pageHeroes.segments.description, /18 trials/i);
   assert.match(next.seo.pages.segments.title, /18 competition segments/i);
+});
+
+test('five-minute professor rules backfill placeholders once without overwriting customisations or deletions', () => {
+  const old = buildDefaultContent();
+  const idx = old.segments.findIndex(s => s.id === 'seg-five-minute-professor');
+  old.segments[idx] = { ...old.segments[idx], houseId: '', description: 'Details to be announced.', venue: 'Online Submission', duration: '', rules: [] };
+  const migrated = normalizeContent(old);
+  const item = migrated.segments.find(s => s.id === 'seg-five-minute-professor');
+  assert.equal(item.houseId, 'ccpac');
+  assert.equal(item.duration, '5 minutes');
+  assert.equal(item.venue, 'Online meeting');
+  assert.equal(item.rules.length, 7);
+  assert.match(item.rules[6], /penalties/i);
+  item.rules = []; item.houseId = '';
+  const later = normalizeContent(migrated);
+  assert.deepEqual(later.segments.find(s => s.id === item.id).rules, []);
+  assert.equal(later.segments.find(s => s.id === item.id).houseId, '');
+  later.segments = later.segments.filter(s => s.id !== item.id);
+  assert.equal(normalizeContent(later).segments.some(s => s.id === item.id), false);
+  const custom = buildDefaultContent();
+  const customItem = custom.segments.find(s => s.id === item.id);
+  customItem.rules = ['Custom rule']; customItem.houseId = 'muses'; customItem.venue = 'Custom venue';
+  const kept = normalizeContent(custom).segments.find(s => s.id === item.id);
+  assert.deepEqual(kept.rules, ['Custom rule']); assert.equal(kept.houseId, 'muses'); assert.equal(kept.venue, 'Custom venue');
+});
+
+
+test('colour hunt details backfill once and respect custom fields and deletion', () => {
+  const doc = buildDefaultContent();
+  const colour = doc.segments.find(s => s.id === 'seg-colour-hunt');
+  Object.assign(colour, { houseId: '', description: 'Details to be announced.', rules: [], detailSections: [], judgingCriteria: [] });
+  const migrated = normalizeContent(doc);
+  const item = migrated.segments.find(s => s.id === colour.id);
+  assert.equal(item.houseId, 'ccps');
+  assert.equal(item.segmentGroup, 'online');
+  assert.match(item.rules.join(' '), /4 photos/);
+  assert.match(JSON.stringify(item.detailSections), /4000 × 3000/);
+  assert.match(JSON.stringify(item.detailSections), /exhibited/);
+  assert.equal(item.judgingCriteria.length, 4);
+  item.rules = []; item.detailSections = []; item.houseId = '';
+  const later = normalizeContent(migrated);
+  assert.deepEqual(later.segments.find(s => s.id === item.id).rules, []);
+  assert.deepEqual(later.segments.find(s => s.id === item.id).detailSections, []);
+  later.segments = later.segments.filter(s => s.id !== item.id);
+  assert.equal(normalizeContent(later).segments.some(s => s.id === item.id), false);
+  const custom = buildDefaultContent();
+  const customItem = custom.segments.find(s => s.id === item.id);
+  customItem.rules = ['Custom rule']; customItem.houseId = 'muses'; customItem.detailSections = [{title: 'Custom', items: ['Keep']}];
+  const kept = normalizeContent(custom).segments.find(s => s.id === item.id);
+  assert.deepEqual(kept.rules, ['Custom rule']); assert.equal(kept.houseId, 'muses'); assert.equal(kept.detailSections[0].title, 'Custom');
 });
