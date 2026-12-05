@@ -4964,21 +4964,3 @@ a.btn,
 .announcement-ribbon__close:hover { color: #fff; background: rgba(159, 224, 212, 0.12); }
 .announcement-ribbon__link:focus-visible, .announcement-ribbon__close:focus-visible { outline: 2px solid #b8e6df; outline-offset: 2px; }
 
-/* On phones the two secondary hero actions share one row without clipping. */
-@media (max-width: 639px) {
-  .hero-mobile-secondary {
-    min-width: 0;
-    padding: 0.65rem 0.8rem;
-    font-size: 0.62rem;
-    letter-spacing: 0.08em;
-  }
-  .hero-mobile-preregister { min-width: 0; }
-  .hero-mobile-preregister .royal-prereg-btn__inner {
-    gap: 0.25rem;
-    padding: 0.55rem 0.6rem;
-    font-size: 0.58rem;
-    letter-spacing: 0.04em;
-  }
-  .hero-mobile-preregister .royal-prereg-btn__beacon { display: none; }
-  .hero-mobile-preregister .royal-prereg-btn__emblem { width: 0.85rem; height: 0.85rem; }
-}
