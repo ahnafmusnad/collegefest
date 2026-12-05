@@ -298,7 +298,7 @@ export async function fetchPublishedQna(): Promise<QnaResult<PublicQnaItem[]>> {
       .filter((q) => q.status === 'answered' && q.answer && q.answer.trim())
       .sort(
         (a, b) =>
-          new Date(a.created_at).getTime() - new Date(b.created_at).getTime() || a.id.localeCompare(b.id)
+          new Date(b.created_at).getTime() - new Date(a.created_at).getTime() || a.id.localeCompare(b.id)
       )
       .map(({ id, created_at, question, asker_name, answer, answered_at, answered_by_name, is_pinned }) => ({
         id,
@@ -319,7 +319,7 @@ export async function fetchPublishedQna(): Promise<QnaResult<PublicQnaItem[]>> {
     for (let offset = 0; ; offset += batchSize) {
       const { data, error } = await supabase.from('qna_questions')
         .select(PUBLIC_COLUMNS).eq('status', 'answered')
-        .order('created_at', { ascending: true }).order('id', { ascending: true })
+        .order('created_at', { ascending: false }).order('id', { ascending: true })
         .range(offset, offset + batchSize - 1);
       if (error) throw error;
       const batch = (data ?? []) as PublicQnaItem[];

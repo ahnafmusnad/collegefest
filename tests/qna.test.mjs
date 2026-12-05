@@ -6,7 +6,7 @@ globalThis.localStorage = { getItem: key => storage.get(key) ?? null, setItem: (
 const bundled = await build({ entryPoints: ['src/lib/qna.ts'], bundle: true, platform: 'node', format: 'esm', write: false, define: { 'import.meta.env.VITE_SUPABASE_URL': 'undefined', 'import.meta.env.VITE_SUPABASE_ANON_KEY': 'undefined' } });
 const qna = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString('base64')}`);
 
-test('preview board orders earliest first and excludes hidden replies while owner can read them', async () => {
+test('preview board orders newest first and excludes hidden replies while owner can read them', async () => {
   storage.clear();
   const base = { asker_name: null, answered_by_name: 'Council', is_pinned: false, answered_at: '2026-12-03T00:00:00Z' };
   storage.set('cdcc_qna_preview_v1', JSON.stringify([
@@ -15,7 +15,7 @@ test('preview board orders earliest first and excludes hidden replies while owne
     { ...base, id: 'old', question: 'Earliest question', created_at: '2026-11-30T00:00:00Z', status: 'answered', answer: 'Old answer', is_pinned: true },
   ]));
   const board = await qna.fetchPublishedQna();
-  assert.deepEqual(board.data.map(x => x.id), ['old', 'new']);
+  assert.deepEqual(board.data.map(x => x.id), ['new', 'old']);
   const own = await qna.fetchMyQnaAnswers([{ id: 'hidden', question: 'Private question', created_at: '2026-12-01T00:00:00Z' }]);
   assert.equal(own.data[0].answer, 'Private answer');
 });

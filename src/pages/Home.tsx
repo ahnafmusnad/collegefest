@@ -176,10 +176,11 @@ export const Home: React.FC<HomeProps> = ({
           )}
 
           {/* Hero CTAs */}
-          <div className="flex flex-col items-stretch gap-3 w-full max-w-[340px] mx-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5">
+          <div className="grid grid-cols-2 items-stretch gap-3 w-full max-w-[340px] mx-auto sm:max-w-none sm:flex sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5">
             {/* Direct Tickify Registration (only when registration portal is open) */}
             {registrationOpen && (
               <Button
+                className="col-span-2"
                 href={FEST_METADATA.tickifyLink}
                 external
               >
@@ -189,6 +190,7 @@ export const Home: React.FC<HomeProps> = ({
 
             {/* Explore Segments */}
             <Button
+              className="hero-mobile-secondary"
               variant={registrationOpen ? 'glass' : 'primary'}
               onClick={() => {
                 onNavigate('segments');
@@ -199,6 +201,7 @@ export const Home: React.FC<HomeProps> = ({
 
             {/* Pre-Register for Group Segments — distinct Crimson & Burnished Gold royal seal */}
             <PreRegisterButton
+              className="hero-mobile-preregister"
               onClick={() => {
                 onNavigateToGroupSegments();
               }}
