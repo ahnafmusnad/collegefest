@@ -14,8 +14,6 @@ import { SegmentRulesModal } from './components/SegmentRulesModal';
 import { ClubLoreModal } from './components/ClubLoreModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { AncientScriptureBackground } from './components/AncientScriptureBackground';
-import { InAppBrowserGate } from './components/InAppBrowserGate';
-import { detectInAppBrowser } from './utils/browserGate';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { applyPageSeo } from './utils/seo';
 import { Analytics } from '@vercel/analytics/react';
@@ -112,13 +110,12 @@ export function App() {
 
   const [currentPage, setCurrentPage] = useState<PageType>(initialPage);
   const [targetPage, setTargetPage] = useState<PageType>(initialPage);
-  // Skip the heavy 3-second loader if opened in an in-app browser so the Gate card appears instantly
-  const [isLoading, setIsLoading] = useState<boolean>(() => {
-    if (typeof window !== 'undefined' && detectInAppBrowser().isInAppBrowser) {
-      return false;
-    }
-    return true;
-  });
+  // The website renders as-is everywhere — including inside in-app
+  // WebViews (Instagram/Facebook/etc.). There is no blocking gate or
+  // auto-redirect anymore; the CSS layers degrade gracefully instead
+  // (see .sweep-text in index.css), and the pre-React shell in
+  // index.html only appears if the entry bundle fails to load.
+  const [isLoading, setIsLoading] = useState<boolean>(true);
   const [snowMode, setSnowMode] = useState<'gentle' | 'blizzard' | 'off'>(() => content.theme.defaultSnow);
   // Golden Lamp theme — false = winter (teal/silver), true = gold
   const [goldTheme, setGoldTheme] = useState<boolean>(false);
@@ -513,10 +510,9 @@ export function App() {
       />
 
 
-      {/* In-App Browser Gate — detects Instagram/Facebook/TikTok etc.
-          in-app browsers and hands the visitor over to a real browser
-          (Chrome / Firefox / device default), or offers a copy-link. */}
-      <InAppBrowserGate />
+      {/* No in-app-browser gate here by design: the site below renders
+          as-is in WebViews too. Escape-to-browser links are only
+          offered by ErrorBoundary if rendering actually crashes. */}
 
       {/* Vercel Web Analytics */}
       <Analytics />

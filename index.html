@@ -150,13 +150,13 @@
             Carnaval da Chittagong College 2026
           </div>
           <h1 id="support-heading" style="font-size:1.45rem;margin:0 0 0.75rem;color:#ffffff;font-weight:700;line-height:1.25;">
-            Open in Official Browser
+            Unable to load the website
           </h1>
           <p id="support-message" style="font-size:0.92rem;line-height:1.55;color:#b2c2c0;margin:0 0 1.5rem;">
-            You are viewing this inside an in-app preview or an un-updated browser. To render the festival banners, sound, and animations properly, open in your mobile&rsquo;s official browser.
+            The website could not start. Please check your connection and reload, or try opening it in your mobile&rsquo;s official browser.
           </p>
 
-          <div id="static-action-buttons" style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div id="static-action-buttons" style="display:none;flex-direction:column;gap:0.75rem;">
             <a id="static-chrome-btn" href="#" style="display:flex;align-items:center;justify-content:center;gap:0.5rem;padding:0.85rem 1.25rem;background:#17686e;color:#ffffff;text-decoration:none;font-size:0.85rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;border-radius:6px;border:1px solid #5bc9d6;box-shadow:0 0 16px rgba(91,201,214,0.25);">
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
               <span>Open in Chrome</span>
@@ -178,7 +178,7 @@
             </button>
 
             <button id="static-dismiss-btn" type="button" style="display:block;margin-top:0.35rem;padding:0.5rem;background:none;border:none;color:#85a09f;font-size:0.78rem;text-decoration:underline;cursor:pointer;">
-              Continue to website in this browser anyway &rarr;
+              Reload &rarr;
             </button>
           </div>
 
@@ -200,8 +200,11 @@
           var isInsta = /Instagram/i.test(ua);
           var isFB = /\b(?:FBAN|FBAV|FB_IAB|FB4A|FBIOS|Facebook|IABMV)\b/i.test(ua);
           var isOtherInApp = /TikTok|Bytedance|musical_ly|trill|WhatsApp|WAiOS|WA4A|Twitter|LinkedInApp|Snapchat|MicroMessenger|WeChat/i.test(ua);
-          var isAndroidWv = isAndroid && (/;\s?wv\)/i.test(ua) || /Version\/[\d.]+/i.test(ua));
-          var isIosWv = isIos && /AppleWebKit/i.test(ua) && !/Safari/i.test(ua);
+          // NOTE: WebView/in-app detection no longer shows this shell.
+          // The website renders as-is inside in-app browsers. This shell
+          // stays hidden and is only revealed by the boot-error handler
+          // below if the React entry bundle fails to load. The UA checks
+          // above remain only to tailor the fallback shell's buttons/tips.
 
           var pageUrl = window.location.href;
           var host = window.location.host;
@@ -281,24 +284,18 @@
 
           if (dismissBtn && shell) {
             dismissBtn.onclick = function () {
-              shell.style.display = 'none';
               try {
-                sessionStorage.setItem('cdcc_inapp_dismissed', '1');
-              } catch (e) {}
+                window.location.reload();
+              } catch (e) {
+                shell.style.display = 'none';
+              }
             };
           }
 
-          var isInApp = isInsta || isFB || isOtherInApp || isAndroidWv || isIosWv;
-          var dismissed = false;
-          try {
-            dismissed = sessionStorage.getItem('cdcc_inapp_dismissed') === '1';
-          } catch (e) {}
-
-          // Only show the support shell if actually inside an in-app browser and not dismissed
-          // Normal browsers will remain clean and only show the official loading screen
-          if (isInApp && !dismissed) {
-            if (shell) shell.style.display = 'flex';
-          }
+          // Intentionally NOT showing the shell for in-app browsers:
+          // the real website loads as-is inside WebViews too. The shell
+          // below is only revealed if the entry script fails to load,
+          // so visitors never get a blank page when JS cannot start.
 
           // Only handle failures of the application's entry script before React
           // replaces the initial shell. Ignore extensions, other resources and
