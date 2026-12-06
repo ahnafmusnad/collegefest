@@ -756,10 +756,18 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
-    tags: ['Online'],
+    description:
+      'Design the face of a record that never was. Reimagine an album, single or mixtape as sleeve art — your own composition, judged on creativity, and how unmistakably it belongs to the music it wraps.',
+    rules: [
+      'Entries are judged on creativity, composition, and their relevancy to the music.',
+      'The image should be original. Minimal editing is allowed.',
+      'One submission per person (JPG/PNG file, 3000 × 3000 pixels).',
+      'The album cover can be contradictory to the already existing cover. Singles and mixtapes are also acceptable.',
+      'The usage of AI is strictly prohibited. If detected, the submission will be disqualified.',
+      'Selected entries will be exhibited on event days.',
+    ],
+    judgingCriteria: ['Creativity', 'Composition', 'Relevancy to the music'],
+    tags: ['Online', 'Design', 'Music'],
     isFeatured: false
   }
 ];

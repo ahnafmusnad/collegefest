@@ -200,6 +200,7 @@ test('online roster migrates once and remains editable', () => {
       'seg-canvas-of-tales',
       'seg-rewrite-the-history',
       'seg-flip-the-script',
+      'seg-album-cover',
     ];
     if (!announced.includes(segment.id)) assert.deepEqual(segment.rules, []);
     else assert.ok(segment.rules.length > 0, `${segment.id} should ship its announced rules`);
