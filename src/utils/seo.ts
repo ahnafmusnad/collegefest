@@ -70,7 +70,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     title: 'Competition Segments & Rules | CDCC 2026',
     description: 'Browse competition segments, rules and registration details for Carnaval da Chittagong College.',
     keywords:
-      'CDCC Segments, National Debate Fest Chittagong College, Physics Auction, English Team Quiz, Physics Olympiad 2026, English Olympiad 2026, Macro Photography, Colour Hunt, Scientific Article Writing, Academic Meme Contest',
+      'CDCC Segments, National Debate Fest Chittagong College, Physics Auction, English Team Quiz, Physics Olympiad 2026, English Olympiad 2026, Macro Photography, Colour Hunt, Academic Meme Contest',
     image: '/images/social-share.jpg',
     imageAlt: 'Carnaval da Chittagong College',
     breadcrumbName: 'The Tournament Arenas',
