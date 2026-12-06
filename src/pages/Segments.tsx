@@ -2,7 +2,6 @@ import React from 'react';
 import { useContent } from '../content/ContentContext';
 import { ClubHouse, Segment, SegmentGroupKey } from '../types';
 import {
-  groupSegmentsByHost,
   resolvePreRegisterUrl,
   resolveSegmentGroup,
   segmentHostLabel,
@@ -28,36 +27,6 @@ import {
   Gem,
   Gift,
 } from 'lucide-react';
-
-/** The trial roster split into sections, one per presenting club. */
-interface HostSection {
-  /** Club id, or '' for trials whose host has not been named yet. */
-  key: string;
-  label: string;
-  house?: ClubHouse;
-  segments: Segment[];
-}
-
-/** Groups online trials under their club, in a fixed club order. */
-const buildHostSections = (segments: Segment[], houses: ClubHouse[]): HostSection[] => {
-  const sections: HostSection[] = [];
-  groupSegmentsByHost(segments).forEach((segment) => {
-    const house = houses.find((h) => h.id === segment.houseId);
-    const key = house?.id ?? '';
-    let section = sections.find((s) => s.key === key);
-    if (!section) {
-      section = {
-        key,
-        label: house ? segmentHostLabel(house.id, houses) : UNASSIGNED_HOST_LABEL,
-        house,
-        segments: [],
-      };
-      sections.push(section);
-    }
-    section.segments.push(segment);
-  });
-  return sections;
-};
 
 interface SegmentsProps {
   onOpenRulesModal: (segment: Segment) => void;
@@ -176,124 +145,6 @@ const GroupFrameCard: React.FC<{
       ? 'grid-cols-1'
       : 'md:grid-cols-2 lg:grid-cols-1';
 
-  /* The online banner sorts its roster into one section per presenting club;
-     the on-ground banners keep their single flat running order and show the
-     host beside each trial instead. */
-  const hostSections = React.useMemo(
-    () => (group.key === 'online' ? buildHostSections(segments, FOUR_HOUSES) : []),
-    [group.key, segments, FOUR_HOUSES]
-  );
-  const showHostLine = group.key !== 'online';
-
-  /* One roster row: the trial name, its host (on-ground banners only),
-     the hour and, for Group Segments, the Pre-Register beacon. */
-  const renderRosterRow = (seg: Segment, segIdx: number) => {
-      if (!isGroupBanner) {
-        return (
-          <button
-            key={seg.id}
-            type="button"
-            onClick={() => onOpenRulesModal(seg)}
-            className="group/row flex min-w-0 items-center gap-2 text-left px-3 py-2 rounded-lg border border-[#5bc9d6]/20 bg-ink/50 hover:bg-ink-2/85 hover:border-[#8ce8f2]/60 transition-all duration-300"
-          >
-            <Gem className="h-2.5 w-2.5 shrink-0 text-[#5bc9d6]/80 group-hover/row:text-[#8ce8f2] group-hover/row:drop-shadow-[0_0_6px_rgba(140,232,242,0.8)] transition-all" />
-
-            <span className="min-w-0 flex-1">
-              <span className="block font-cinzel text-xs sm:text-[13px] font-bold text-bone group-hover/row:text-gold-2 transition-colors truncate">
-                {seg.title}
-              </span>
-              {showHostLine && (
-                <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
-                  Hosted by {segmentHostLabel(seg.houseId, FOUR_HOUSES) || UNASSIGNED_HOST_LABEL}
-                </span>
-              )}
-            </span>
-
-            <span className="shrink-0 text-right">
-              <span
-                className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
-                title={TIME_TBA_TITLE}
-              >
-                <Clock className="h-3 w-3 text-[#5bc9d6]" />
-                {timeLabel(seg.time)}
-              </span>
-            </span>
-
-            <ScrollText className="h-3.5 w-3.5 shrink-0 text-ash opacity-0 -translate-x-1 group-hover/row:opacity-100 group-hover/row:translate-x-0 group-hover/row:text-[#8ce8f2] transition-all duration-300" />
-          </button>
-        );
-      }
-
-      const preRegUrl = resolvePreRegisterUrl(seg.preRegisterLink);
-      const pulse = GROUP_PULSE_CADENCES[segIdx % GROUP_PULSE_CADENCES.length];
-
-      return (
-        <div
-          key={seg.id}
-          className="group/row flex min-w-0 items-center gap-2 sm:gap-2.5 rounded-lg border border-[#d4a459]/22 bg-[#0a0708]/60 px-2.5 py-2 sm:px-3.5 sm:py-2.5 hover:bg-[#170b0d]/80 hover:border-[#e6c37a]/45 transition-all duration-300"
-        >
-          <button
-            type="button"
-            onClick={() => onOpenRulesModal(seg)}
-            className="flex min-w-0 flex-1 items-center gap-2 text-left rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f4da9c]"
-          >
-            <Gem className="h-2.5 w-2.5 shrink-0 text-[#d9a85b]/80 group-hover/row:text-[#f4da9c] group-hover/row:drop-shadow-[0_0_6px_rgba(244,218,156,0.75)] transition-all" />
-
-            <span className="min-w-0 flex-1">
-              <span className="block font-cinzel text-xs sm:text-[13px] font-bold leading-snug text-bone group-hover/row:text-[#f8ebd0] transition-colors sm:truncate">
-                {seg.title}
-              </span>
-              {showHostLine && (
-                <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#e7b3b3]/85 truncate">
-                  Hosted by {segmentHostLabel(seg.houseId, FOUR_HOUSES) || UNASSIGNED_HOST_LABEL}
-                </span>
-              )}
-            </span>
-
-            <span className="shrink-0 text-right">
-              <span
-                className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
-                title={TIME_TBA_TITLE}
-              >
-                <Clock className="h-3 w-3 text-[#d9a85b]" />
-                {timeLabel(seg.time)}
-              </span>
-            </span>
-          </button>
-
-          <span
-            aria-hidden="true"
-            className="h-5 w-px shrink-0 bg-gradient-to-b from-transparent via-[#d4a459]/35 to-transparent"
-          />
-
-          {preRegUrl ? (
-            <PreRegisterButton
-              size="sm"
-              href={preRegUrl}
-              external
-              pulseDelay={pulse.delay}
-              pulseDuration={pulse.duration}
-              ariaLabel={`Pre-Register for ${seg.title}`}
-            >
-              Pre-Register
-            </PreRegisterButton>
-          ) : (
-            <PreRegisterButton
-              size="sm"
-              pending
-              pulseDelay={pulse.delay}
-              pulseDuration={pulse.duration}
-              title="Pre-registration link coming soon"
-              ariaLabel={`Pre-Register for ${seg.title} (link coming soon)`}
-              onClick={() => showPendingNotice(seg.title)}
-            >
-              Pre-Register
-            </PreRegisterButton>
-          )}
-        </div>
-      );
-  };
-
   return (
     <article
       className={`seg-frame seg-frame--${group.key}${highlighted ? ' seg-frame--focus' : ''}`}
@@ -322,50 +173,110 @@ const GroupFrameCard: React.FC<{
         </header>
 
         {/* ── Roster ─────────────────────────────────────────── */}
-        {hostSections.length > 0 ? (
-          <div className="mt-5 space-y-4 xl:mt-4">
-            {hostSections.map((section) => (
-              <section
-                key={section.key || 'unassigned'}
-                aria-label={`Trials presented by ${section.label}`}
-                className="rounded-xl border border-[#5bc9d6]/20 bg-[#04171a]/45 p-2.5 sm:p-3.5"
+        <div className={`mt-5 grid gap-3.5 xl:mt-4 ${rosterGridClass}`}>
+          {segments.map((seg, segIdx) => {
+            if (!isGroupBanner) {
+              return (
+                <button
+                  key={seg.id}
+                  type="button"
+                  onClick={() => onOpenRulesModal(seg)}
+                  className="group/row flex min-w-0 items-center gap-2 text-left px-3 py-2 rounded-lg border border-[#5bc9d6]/20 bg-ink/50 hover:bg-ink-2/85 hover:border-[#8ce8f2]/60 transition-all duration-300"
+                >
+                  <Gem className="h-2.5 w-2.5 shrink-0 text-[#5bc9d6]/80 group-hover/row:text-[#8ce8f2] group-hover/row:drop-shadow-[0_0_6px_rgba(140,232,242,0.8)] transition-all" />
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-cinzel text-xs sm:text-[13px] font-bold text-bone group-hover/row:text-gold-2 transition-colors truncate">
+                      {seg.title}
+                    </span>
+                    <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
+                      Hosted by {segmentHostLabel(seg.houseId, FOUR_HOUSES) || UNASSIGNED_HOST_LABEL}
+                    </span>
+                  </span>
+
+                  <span className="shrink-0 text-right">
+                    <span
+                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
+                      title={TIME_TBA_TITLE}
+                    >
+                      <Clock className="h-3 w-3 text-[#5bc9d6]" />
+                      {timeLabel(seg.time)}
+                    </span>
+                  </span>
+
+                  <ScrollText className="h-3.5 w-3.5 shrink-0 text-ash opacity-0 -translate-x-1 group-hover/row:opacity-100 group-hover/row:translate-x-0 group-hover/row:text-[#8ce8f2] transition-all duration-300" />
+                </button>
+              );
+            }
+
+            const preRegUrl = resolvePreRegisterUrl(seg.preRegisterLink);
+            const pulse = GROUP_PULSE_CADENCES[segIdx % GROUP_PULSE_CADENCES.length];
+
+            return (
+              <div
+                key={seg.id}
+                className="group/row flex min-w-0 items-center gap-2 sm:gap-2.5 rounded-lg border border-[#d4a459]/22 bg-[#0a0708]/60 px-2.5 py-2 sm:px-3.5 sm:py-2.5 hover:bg-[#170b0d]/80 hover:border-[#e6c37a]/45 transition-all duration-300"
               >
-                <header className="flex items-center gap-2.5 px-0.5 pb-2.5">
-                  {section.house?.logo && (
-                    <img
-                      src={section.house.logo}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                      className="h-8 w-8 shrink-0 rounded-full border border-[#5bc9d6]/45 bg-ink/70 object-contain p-0.5"
-                    />
-                  )}
-                  <div className="min-w-0 flex-1">
-                    <h4 className="font-cinzel text-[11px] font-bold uppercase tracking-[0.2em] text-[#8ce8f2]">
-                      {section.label}
-                    </h4>
-                    <p className="font-cinzel text-[8.5px] uppercase tracking-[0.16em] text-bone-dim">
-                      {section.house
-                        ? `${section.house.houseName} · ${section.segments.length} ${
-                            section.segments.length === 1 ? 'trial' : 'trials'
-                          }`
-                        : `${section.segments.length} ${
-                            section.segments.length === 1 ? 'trial' : 'trials'
-                          } · host to be named`}
-                    </p>
-                  </div>
-                </header>
-                <div className={`grid gap-3 ${rosterGridClass}`}>
-                  {section.segments.map((seg, segIdx) => renderRosterRow(seg, segIdx))}
-                </div>
-              </section>
-            ))}
-          </div>
-        ) : (
-          <div className={`mt-5 grid gap-3.5 xl:mt-4 ${rosterGridClass}`}>
-            {segments.map((seg, segIdx) => renderRosterRow(seg, segIdx))}
-          </div>
-        )}
+                <button
+                  type="button"
+                  onClick={() => onOpenRulesModal(seg)}
+                  className="flex min-w-0 flex-1 items-center gap-2 text-left rounded focus:outline-none focus-visible:ring-1 focus-visible:ring-[#f4da9c]"
+                >
+                  <Gem className="h-2.5 w-2.5 shrink-0 text-[#d9a85b]/80 group-hover/row:text-[#f4da9c] group-hover/row:drop-shadow-[0_0_6px_rgba(244,218,156,0.75)] transition-all" />
+
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-cinzel text-xs sm:text-[13px] font-bold leading-snug text-bone group-hover/row:text-[#f8ebd0] transition-colors sm:truncate">
+                      {seg.title}
+                    </span>
+                    <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#e7b3b3]/85 truncate">
+                      Hosted by {segmentHostLabel(seg.houseId, FOUR_HOUSES) || UNASSIGNED_HOST_LABEL}
+                    </span>
+                  </span>
+
+                  <span className="shrink-0 text-right">
+                    <span
+                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
+                      title={TIME_TBA_TITLE}
+                    >
+                      <Clock className="h-3 w-3 text-[#d9a85b]" />
+                      {timeLabel(seg.time)}
+                    </span>
+                  </span>
+                </button>
+
+                <span
+                  aria-hidden="true"
+                  className="h-5 w-px shrink-0 bg-gradient-to-b from-transparent via-[#d4a459]/35 to-transparent"
+                />
+
+                {preRegUrl ? (
+                  <PreRegisterButton
+                    size="sm"
+                    href={preRegUrl}
+                    external
+                    pulseDelay={pulse.delay}
+                    pulseDuration={pulse.duration}
+                    ariaLabel={`Pre-Register for ${seg.title}`}
+                  >
+                    Pre-Register
+                  </PreRegisterButton>
+                ) : (
+                  <PreRegisterButton
+                    size="sm"
+                    pending
+                    pulseDelay={pulse.delay}
+                    pulseDuration={pulse.duration}
+                    title="Pre-registration link coming soon"
+                    ariaLabel={`Pre-Register for ${seg.title} (link coming soon)`}
+                    onClick={() => showPendingNotice(seg.title)}
+                  >
+                    Pre-Register
+                  </PreRegisterButton>
+                )}
+              </div>
+            );
+          })}
+        </div>
 
         {isGroupBanner && pendingNotice && (
           <p

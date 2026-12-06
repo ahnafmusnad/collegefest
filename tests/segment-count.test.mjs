@@ -351,7 +351,7 @@ test('every online trial names its club host, and the filler is never a committe
     'seg-colour-hunt': 'ccps',
     'seg-album-cover': 'ccps',
     'seg-movie-poster-design': 'ccps',
-    'seg-ai-poster-design': 'ccps',
+    'seg-ai-poster-design': 'ccpac',
     'seg-defend-the-character': 'ccds',
     'seg-science-fiction-writing': 'muses',
     'seg-where-words-bloom': 'muses',

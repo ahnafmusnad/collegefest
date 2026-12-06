@@ -612,7 +612,7 @@ export const FEST_SEGMENTS: Segment[] = [
     id: 'seg-ai-poster-design',
     title: 'AI Poster Design',
     gotTitle: '',
-    houseId: 'ccps',
+    houseId: 'ccpac',
     category: 'Online',
     segmentGroup: 'online',
     prizePool: 'TBD',

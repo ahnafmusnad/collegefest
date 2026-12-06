@@ -350,7 +350,7 @@ const ONLINE_HOST_BY_ID: Record<string, string> = {
   'seg-colour-hunt': 'ccps',
   'seg-album-cover': 'ccps',
   'seg-movie-poster-design': 'ccps',
-  'seg-ai-poster-design': 'ccps',
+  'seg-ai-poster-design': 'ccpac',
   'seg-defend-the-character': 'ccds',
   'seg-science-fiction-writing': 'muses',
   'seg-where-words-bloom': 'muses',
