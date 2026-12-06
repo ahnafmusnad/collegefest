@@ -225,6 +225,8 @@ export interface SiteContent {
   onlineHostMigrationDone?: boolean;
   /** Marks the one-time move of the festival from 25–26 to 26–27 December. */
   festDatesMigrationDone?: boolean;
+  /** Marks the one-time rebuild of the fest schedule to the announced day plan. */
+  scheduleRebuildMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -323,6 +325,7 @@ export function buildDefaultContent(): SiteContent {
     albumCoverRulesMigrationDone: true,
     onlineHostMigrationDone: true,
     festDatesMigrationDone: true,
+    scheduleRebuildMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -873,6 +876,41 @@ export function normalizeContent(doc: SiteContent): SiteContent {
     }));
     out.festDatesMigrationDone = true;
   }
+
+  // Rebuild the schedule once to the announced day plan. A snapshot published
+  // while the old programme was live still lists retired trials (Treasure
+  // Hunt among them) on the fest page's days. Replace it with the factory
+  // days, keeping the committee's own event list for any day it has edited.
+  if (!out.scheduleRebuildMigrationDone) {
+    out.schedule = FEST_SCHEDULE.map((factoryDay) => {
+      const saved = out.schedule.find((day) => day.day === factoryDay.day);
+      const savedEvents = saved?.events ?? [];
+      // An edited day keeps its events; an untouched one is taken from factory.
+      const isUntouched = savedEvents.every((event) =>
+        factoryDay.events.some(
+          (factoryEvent) =>
+            factoryEvent.title === event.title ||
+            /\((?:1\.5 Hours|Day 1|Final Rounds|On-Spot Session)\)|—/.test(event.title)
+        )
+      );
+      if (saved && savedEvents.length > 0 && !isUntouched) {
+        return { ...factoryDay, ...saved, events: savedEvents };
+      }
+      return structuredClone(factoryDay);
+    });
+    out.scheduleRebuildMigrationDone = true;
+  }
+
+  // The Main Gate stopped hosting the retired Treasure Hunt; drop it from any
+  // published campus-map listing while keeping the committee's other entries.
+  out.campusLocations = (out.campusLocations ?? []).map((location) => {
+    const kept = (location.eventsHosted ?? []).filter(
+      (hosted) => !/treasure hunt/i.test(hosted)
+    );
+    return kept.length === (location.eventsHosted ?? []).length
+      ? location
+      : { ...location, eventsHosted: kept };
+  });
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots
   const liveSegmentCount = out.segments.length;

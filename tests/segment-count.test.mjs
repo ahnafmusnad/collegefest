@@ -465,3 +465,33 @@ test('a snapshot published with the old 25–26 December dates is moved once', (
     'December 27, 2026'
   );
 });
+
+
+test('a snapshot whose schedule still lists Treasure Hunt is rebuilt once', () => {
+  const doc = buildDefaultContent();
+  doc.scheduleRebuildMigrationDone = false;
+  // The pre-fix programme: Treasure Hunt on both days, stale finals on day 2.
+  doc.schedule[0].events.push({ time: 'TBA', title: 'Treasure Hunt — The Citadel Quest', venue: 'Main Gate', type: 'competition' });
+  doc.schedule[1].events = [
+    { time: 'TBA', title: 'Physics Auction — Final Rounds', venue: 'Parade Ground', type: 'competition' },
+    { time: 'TBA', title: 'Treasure Hunt — The Citadel Quest', venue: 'Main Gate', type: 'competition' },
+  ];
+  const rebuilt = normalizeContent(doc);
+  assert.doesNotMatch(JSON.stringify(rebuilt.schedule), /Treasure Hunt/i);
+  assert.deepEqual(rebuilt.schedule.map(d => d.date), [
+    'Saturday, December 26, 2026',
+    'Sunday, December 27, 2026',
+  ]);
+  assert.deepEqual(rebuilt.schedule[1].events.map(e => e.title), [
+    'Physics Auction',
+    'English Team Quiz — Buzzer Rounds',
+    'Closing Ceremony & Coronation of Champions',
+  ]);
+  assert.equal(rebuilt.scheduleRebuildMigrationDone, true);
+
+  // A day the committee has written by hand survives, and the rebuild never
+  // runs a second time.
+  rebuilt.schedule[1].events.push({ time: '10:00 AM', title: 'Guest Performance', venue: 'Parade Ground', type: 'entertainment' });
+  const later = normalizeContent(rebuilt);
+  assert.ok(later.schedule[1].events.some(e => e.title === 'Guest Performance'));
+});
