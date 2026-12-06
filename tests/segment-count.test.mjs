@@ -287,3 +287,53 @@ test('colour hunt details backfill once and respect custom fields and deletion',
   const kept = normalizeContent(custom).segments.find(s => s.id === item.id);
   assert.deepEqual(kept.rules, ['Custom rule']); assert.equal(kept.houseId, 'muses'); assert.equal(kept.detailSections[0].title, 'Custom');
 });
+
+test('announced rulebooks reach stale published snapshots', () => {
+  const RULEBOOK_IDS = [
+    'seg-science-fiction-writing',
+    'seg-where-words-bloom',
+    'seg-canvas-of-tales',
+    'seg-rewrite-the-history',
+    'seg-flip-the-script',
+    'seg-album-cover',
+  ];
+
+  // A snapshot saved before these rulebooks existed: placeholders, no markers.
+  const stale = buildDefaultContent();
+  stale.segments = stale.segments.map(s =>
+    RULEBOOK_IDS.includes(s.id)
+      ? { ...s, description: 'Details to be announced.', rules: [], judgingCriteria: [] }
+      : s
+  );
+  delete stale.onlineWritingRulesMigrationDone;
+  delete stale.albumCoverRulesMigrationDone;
+  const refreshed = normalizeContent(stale);
+  for (const id of RULEBOOK_IDS) {
+    const segment = refreshed.segments.find(s => s.id === id);
+    assert.ok(segment, `${id} must still exist`);
+    assert.ok(segment.rules.length > 0, `${id} should get its announced rules`);
+    assert.notEqual(segment.description, 'Details to be announced.');
+  }
+  assert.equal(refreshed.onlineWritingRulesMigrationDone, true);
+  assert.equal(refreshed.albumCoverRulesMigrationDone, true);
+
+  // A snapshot that predates a segment entirely should receive it.
+  const older = buildDefaultContent();
+  older.segments = older.segments.filter(s => s.id !== 'seg-album-cover');
+  delete older.onlineWritingRulesMigrationDone;
+  delete older.albumCoverRulesMigrationDone;
+  assert.ok(normalizeContent(older).segments.some(s => s.id === 'seg-album-cover'));
+
+  // Committee edits always win over the backfill.
+  const edited = buildDefaultContent();
+  edited.segments = edited.segments.map(s =>
+    s.id === 'seg-canvas-of-tales'
+      ? { ...s, rules: ['MY CUSTOM RULE'], description: 'My custom blurb' }
+      : s
+  );
+  delete edited.onlineWritingRulesMigrationDone;
+  delete edited.albumCoverRulesMigrationDone;
+  const kept = normalizeContent(edited).segments.find(s => s.id === 'seg-canvas-of-tales');
+  assert.deepEqual(kept.rules, ['MY CUSTOM RULE']);
+  assert.equal(kept.description, 'My custom blurb');
+});

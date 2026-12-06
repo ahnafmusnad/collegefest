@@ -84,6 +84,14 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('chessOnlineMigrationDone' in stored)) {
     merged.chessOnlineMigrationDone = false;
   }
+  // Rulebook backfills: a snapshot saved before these markers existed must not
+  // inherit the factory's `true`, or its old placeholder copy is never upgraded.
+  if (!stored || typeof stored !== 'object' || !('onlineWritingRulesMigrationDone' in stored)) {
+    merged.onlineWritingRulesMigrationDone = false;
+  }
+  if (!stored || typeof stored !== 'object' || !('albumCoverRulesMigrationDone' in stored)) {
+    merged.albumCoverRulesMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
