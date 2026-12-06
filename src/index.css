@@ -338,8 +338,7 @@
    If an in-app WebKit browser (Instagram / Facebook) refuses
    to paint the animated clip-text layer, it simply drops
    Layer 2 — Layer 1 stays visible, so the worst case is calm
-   silver text, never missing text. (The InAppBrowserGate also
-   steers those users into a real browser.)
+   silver text, never missing text.
    The gradient tiles every 200% (background-repeat: repeat),
    so the 0% → 200% position slide loops with no visible seam.
    ============================================================ */
@@ -418,44 +417,11 @@
 
 
 /* ============================================================
-   IN-APP BROWSER GATE — "Open The Gates" proclamation
-   Shown when the site is opened inside Instagram / Facebook /
-   TikTok etc. in-app browsers. Offers escape routes to a real
-   browser (see components/InAppBrowserGate.tsx).
+   BREAK-GLASS BUTTON — used by ErrorBoundary's "Browser Notice"
+   fallback card. (The former in-app-browser gate overlay and its
+   fade/rise/sigil animations were removed: the site now renders
+   as-is inside in-app WebViews.)
    ============================================================ */
-@keyframes gateFade {
-  from { opacity: 0; }
-  to { opacity: 1; }
-}
-
-
-@keyframes gateRise {
-  from { opacity: 0; transform: translateY(18px) scale(0.97); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-
-
-@keyframes sigilPulse {
-  0%, 100% { box-shadow: 0 0 22px rgba(31, 143, 150, 0.28); }
-  50% { box-shadow: 0 0 42px rgba(31, 143, 150, 0.55); }
-}
-
-
-.gate-fade {
-  animation: gateFade 0.45s ease forwards;
-}
-
-
-.gate-card {
-  animation: gateRise 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
-}
-
-
-.gate-sigil {
-  animation: sigilPulse 3.2s ease-in-out infinite;
-}
-
-
 /* Hex-cut ghost button — echoes the Valyrian steel .btn silhouette */
 .gate-ghost {
   display: inline-flex;
@@ -496,21 +462,6 @@
   transform: scale(0.97);
 }
 
-
-.gate-ghost-icon {
-  width: 1em;
-  height: 1em;
-  flex-shrink: 0;
-}
-
-
-@media (prefers-reduced-motion: reduce) {
-  .gate-fade,
-  .gate-card,
-  .gate-sigil {
-    animation: none;
-  }
-}
 
 /* Shimmer scanline effect on cards */
 .shimmer-effect {

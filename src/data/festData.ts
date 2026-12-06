@@ -518,10 +518,21 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
-    tags: ['Online'],
+    description:
+      'Chart the uncharted. A competitive trial of imagination where you build a future, a civilisation, or a machine that does not yet exist — and make it feel inevitable. The festival’s flagship arena for original science fiction.',
+    rules: [
+      'Original science fiction stories only.',
+      'Maximum word limit: 1,000 words.',
+      'Entries may be submitted in English or Bangla.',
+      'AI-generated writing will be disqualified.',
+      'Multiple entries are allowed.',
+    ],
+    judgingCriteria: [
+      'Creativity and originality',
+      'Scientific imagination',
+      'Storytelling and language',
+    ],
+    tags: ['Online', 'Science Fiction', 'Writing'],
     isFeatured: false
   },
   {
@@ -607,10 +618,16 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
-    tags: ['Online'],
+    description:
+      'Every poem begins somewhere. We give you the first line — where it leads is entirely up to you. Take the line provided, let it spark an idea, and weave your thoughts, emotions and imagination into an original poem.',
+    rules: [
+      'Each participant receives one opening line.',
+      'Write an original poem that includes or grows from that line.',
+      'Word limit: 200 words (maximum).',
+      'Entries must be in English.',
+    ],
+    judgingCriteria: ['Creativity', 'Imagery', 'Language'],
+    tags: ['Online', 'Poetry', 'Writing'],
     isFeatured: false
   },
   {
@@ -627,10 +644,27 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
-    tags: ['Online'],
+    description:
+      'Every issue has more than one side, and a great speaker can speak for both. Record a short video speech on an assigned topic — arguing in favor of it for one minute, then against it for the next.',
+    duration: '2 minutes (1 minute per side)',
+    rules: [
+      'Each participant will be given a topic.',
+      'Record a 2-minute video: the first minute in favor of the topic, the last minute against it.',
+      'Clearly signal the switch between the two sides, for example, "Now, the other side of the story."',
+      'The video must be a single continuous take with no cuts, edits, filters or background music.',
+      'The speech must be original and delivered in English.',
+    ],
+    judgingCriteria: ['Strength of arguments', 'Balance between both sides', 'Delivery', 'Time management'],
+    detailSections: [
+      {
+        title: 'Note on Sharing',
+        items: [
+          'Submitted videos may be shared on the club’s official social media pages.',
+          'Participants who do not want their video shared must inform at the time of submission.',
+        ],
+      },
+    ],
+    tags: ['Online', 'Public Speaking', 'Video'],
     isFeatured: false
   },
   {
@@ -667,10 +701,16 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
-    tags: ['Online'],
+    description:
+      'Every picture captures a moment, but the story behind it is yours to tell. Observe the given image carefully, explore the possibilities it presents, and transform your interpretation into an original piece of fiction.',
+    rules: [
+      'Each participant receives one picture prompt.',
+      'Write an original story inspired by the picture.',
+      'Word limit: 2,500 words (maximum).',
+      'Entries must be in English.',
+    ],
+    judgingCriteria: ['Creativity', 'Plot', 'Language'],
+    tags: ['Online', 'Fiction', 'Writing'],
     isFeatured: false
   },
   {
@@ -687,10 +727,19 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 25–26, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
-    tags: ['Online'],
+    description:
+      'Certain moments in history changed the course of the world. Step into the shoes of a reporter who was there — write a news report on one such historic event, as though you were present at the scene.',
+    rules: [
+      'Each participant will be given one historic event.',
+      'Write an original news report from the perspective of a reporter covering the event.',
+      'You may take help from news articles and research papers about the event to gather facts and details.',
+      'Include a headline, a dateline (place and date) and a clear opening paragraph.',
+      'The facts must be correct. Imagined quotes and scenes may be added, but they must not contradict the historical record.',
+      'Word limit: 1,500 words (maximum).',
+      'Entries must be in English.',
+    ],
+    judgingCriteria: ['Accuracy', 'Creativity', 'Language'],
+    tags: ['Online', 'History', 'Journalism'],
     isFeatured: false
   },
   {

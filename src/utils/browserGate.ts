@@ -1,15 +1,20 @@
 /* ============================================================
-   IN-APP BROWSER DETECTION & ESCAPE REDIRECTION
+   IN-APP BROWSER DETECTION & ESCAPE LINKS
    ------------------------------------------------------------
    When the fest link is shared on Instagram, Facebook, Messenger,
    TikTok, etc., mobile platforms open the link inside the app's
    sandboxed WebView. Those WebViews often break animated gradient
    text, canvas compositing, WebGL shaders, and audio.
 
+   NOTE: The site now renders as-is inside in-app WebViews — there
+   is no blocking gate and no automatic redirect anymore. This
+   utility is retained only so ErrorBoundary can offer escape
+   links (Open in Chrome/Safari) if rendering actually crashes.
+
    This utility:
-     1. Accurately detects when the site is opened inside an
-        in-app browser (Instagram, Facebook, Messenger, Threads,
-        TikTok, WhatsApp, etc.) on Android and iOS.
+     1. Detects when the site is opened inside an in-app browser
+        (Instagram, Facebook, Messenger, Threads, TikTok,
+        WhatsApp, etc.) on Android and iOS.
      2. Generates verified deep-link escape URLs:
         • Android: intent:// URLs targeting Chrome, Firefox,
           or the device's system default browser, complete with
@@ -19,9 +24,6 @@
           - Instagram: native instagram://extbrowser/?url=...
           - Threads: native barcelona://extbrowser/?url=...
           - Other iOS WebViews: x-safari-https://... or googlechromes://...
-     3. Attempts automatic redirect once per session without
-        refresh loops, and provides fallback one-tap escape
-        buttons plus a clipboard copy route.
    ============================================================ */
 
 export type GatePlatform = 'android' | 'ios' | 'other';
@@ -189,53 +191,4 @@ export function buildEscapeLinks(
       pageUrl,
     };
   }
-}
-
-export const REDIRECT_SESSION_KEY = 'cdcc_inapp_redirect_attempted';
-
-/**
- * Attempts an immediate redirect out of the in-app browser once per browser session.
- * Prevents loops by saving an attempt marker in sessionStorage.
- */
-export function attemptAutoRedirect(info?: InAppBrowserInfo, links?: EscapeLinks): boolean {
-  if (typeof window === 'undefined') return false;
-
-  try {
-    if (sessionStorage.getItem(REDIRECT_SESSION_KEY) === '1') {
-      return false; // already attempted this session
-    }
-  } catch {
-    // sessionStorage might be restricted in some sandboxed webviews
-  }
-
-  const browserInfo = info || detectInAppBrowser();
-  if (!browserInfo.isInAppBrowser) return false;
-
-  const escapeLinks = links || buildEscapeLinks(browserInfo.platform, browserInfo.appName);
-
-  try {
-    sessionStorage.setItem(REDIRECT_SESSION_KEY, '1');
-  } catch {
-    // continue anyway
-  }
-
-  // Prefer the device's DEFAULT browser (system-chosen, no package pinned).
-  // If the switch is blocked, the gate card still appears as the fallback.
-  const target =
-    browserInfo.platform === 'android'
-      ? escapeLinks.defaultBrowser
-      : browserInfo.platform === 'ios'
-        ? escapeLinks.defaultBrowser || escapeLinks.safari
-        : null;
-
-  if (!target) return false;
-
-  try {
-    window.location.href = target;
-    return true;
-  } catch (err) {
-    console.warn('Auto escape navigation error:', err);
-  }
-
-  return false;
 }

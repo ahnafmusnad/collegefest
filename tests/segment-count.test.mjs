@@ -191,7 +191,18 @@ test('online roster migrates once and remains editable', () => {
     assert.equal(segment.date, 'December 25–26, 2026');
     assert.equal(segment.teamSize, 'Solo');
     assert.equal(segment.entryFee, '50 TK');
-    if (!['seg-five-minute-professor', 'seg-colour-hunt'].includes(segment.id)) assert.deepEqual(segment.rules, []);
+    // Announced trials carry rules; the still-unannounced ones stay placeholders.
+    const announced = [
+      'seg-five-minute-professor',
+      'seg-colour-hunt',
+      'seg-science-fiction-writing',
+      'seg-where-words-bloom',
+      'seg-canvas-of-tales',
+      'seg-rewrite-the-history',
+      'seg-flip-the-script',
+    ];
+    if (!announced.includes(segment.id)) assert.deepEqual(segment.rules, []);
+    else assert.ok(segment.rules.length > 0, `${segment.id} should ship its announced rules`);
   }
   assert.ok(migrated.segments.some(s => s.id === 'seg-chess' && s.segmentGroup === 'online'));
   assert.equal(migrated.segments.some(s => s.segmentGroup === 'solo' && /chess/i.test(s.title)), false);
