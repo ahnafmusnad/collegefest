@@ -4,9 +4,11 @@ import { ClubHouse, Segment, SegmentGroupKey } from '../types';
 import {
   resolvePreRegisterUrl,
   resolveSegmentGroup,
+  segmentHostLabel,
   SEGMENT_GROUP_META,
   timeLabel,
   TIME_TBA_TITLE,
+  UNASSIGNED_HOST_LABEL,
 } from '../utils/segments';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
@@ -25,14 +27,6 @@ import {
   Gem,
   Gift,
 } from 'lucide-react';
-
-/** The real club hosting a trial — its familiar abbreviation when it has one. */
-const hostLabel = (houseId: string, houses: ClubHouse[]): string => {
-  const house = houses.find((h) => h.id === houseId);
-  if (!house) return 'Organizing Committee';
-  const abbr = house.name.match(/\(([^)]+)\)/)?.[1];
-  return abbr ?? house.shortName;
-};
 
 interface SegmentsProps {
   onOpenRulesModal: (segment: Segment) => void;
@@ -196,7 +190,7 @@ const GroupFrameCard: React.FC<{
                       {seg.title}
                     </span>
                     <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#8ce8f2]/80 truncate">
-                      Hosted by {hostLabel(seg.houseId, FOUR_HOUSES)}
+                      Hosted by {segmentHostLabel(seg.houseId, FOUR_HOUSES) || UNASSIGNED_HOST_LABEL}
                     </span>
                   </span>
 
@@ -235,7 +229,7 @@ const GroupFrameCard: React.FC<{
                       {seg.title}
                     </span>
                     <span className="block font-cinzel text-[8px] sm:text-[9px] uppercase tracking-[0.14em] text-[#e7b3b3]/85 truncate">
-                      Hosted by {hostLabel(seg.houseId, FOUR_HOUSES)}
+                      Hosted by {segmentHostLabel(seg.houseId, FOUR_HOUSES) || UNASSIGNED_HOST_LABEL}
                     </span>
                   </span>
 

@@ -1,5 +1,5 @@
 import { CheckCircle2, Clock } from 'lucide-react';
-import { Field, SectionHeader, Text, Area, DateTime, Check } from '../fields';
+import { Field, SectionHeader, Text, Area, DateTime, Check, StringList } from '../fields';
 import type { SectionProps } from '../types';
 import { resolveAnnouncementLink } from '../../utils/announcement';
 
@@ -126,7 +126,7 @@ export default function FestivalSection({ draft, patch }: SectionProps) {
             <Text value={meta.tagline} onChange={set('tagline')} />
           </Field>
         </div>
-        <Field label="Dates (as shown)" hint="Display text used everywhere, e.g. “December 25–26, 2026”.">
+        <Field label="Dates (as shown)" hint="Display text used everywhere, e.g. “December 26–27, 2026”.">
           <Text value={meta.dates} onChange={set('dates')} />
         </Field>
         <Field label="Venue">
@@ -173,15 +173,53 @@ export default function FestivalSection({ draft, patch }: SectionProps) {
               onChange={(v) => patch((d) => { d.announcement.text = v; })}
               placeholder="Registration closes 20 December — grab your pass on Tickify!" />
           </Field>
+          <Check
+            checked={Boolean(draft.announcement.popup)}
+            onChange={(v) => patch((d) => { d.announcement.popup = v; })}
+            label="Open a popup instead of leaving the page"
+          />
+          <p className="-mt-1 text-[11px] leading-snug text-bone-dim">
+            When this is on, the ribbon button opens the full notice in a carved-stone popup —
+            like a segment's rules card — instead of navigating to a link. Fill in the popup
+            title, body and details below. Leave them blank to reuse the announcement text.
+          </p>
+          {draft.announcement.popup && (
+            <div className="space-y-3 rounded-lg border border-[#5bc9d6]/30 bg-[#145e62]/10 p-3.5">
+              <Field label="Popup title (optional)" hint="The heading inside the popup. Defaults to the announcement text.">
+                <Text value={draft.announcement.title ?? ''} onChange={(v) => patch((d) => { d.announcement.title = v; })} placeholder="Schedule Update" />
+              </Field>
+              <Field label="Popup body (optional)" hint="The full message. Defaults to the announcement text.">
+                <Area rows={4} value={draft.announcement.body ?? ''} onChange={(v) => patch((d) => { d.announcement.body = v; })} placeholder="Day 1 now begins at 9 AM. All registered teams should report to the Parade Ground by 8:30 AM." />
+              </Field>
+              <Field label="Popup key details (one per line, optional)" hint='Shown as a bulleted list, e.g. "Venue: Parade Ground".'>
+                <StringList
+                  values={draft.announcement.details ?? []}
+                  onChange={(v) => patch((d) => { d.announcement.details = v; })}
+                  placeholder="Venue: Parade Ground"
+                  addLabel="Add detail"
+                />
+              </Field>
+            </div>
+          )}
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Link URL (optional)" hint="Use a full https:// link or a site path such as /segments. Leave blank for no link.">
-              <Text value={draft.announcement.link ?? ''} onChange={(v) => patch((d) => { d.announcement.link = v; })} placeholder="https://… or /segments" />
-            </Field>
-            <Field label="Link button text (optional)" hint="Defaults to Learn more when left blank.">
+            <Field
+              label="Link button text (optional)"
+              hint="Defaults to Learn more when left blank."
+            >
               <Text value={draft.announcement.linkLabel ?? ''} onChange={(v) => patch((d) => { d.announcement.linkLabel = v; })} placeholder="Learn more" />
             </Field>
+            <Field
+              label={draft.announcement.popup ? 'Link URL (not used while the popup is on)' : 'Link URL (optional)'}
+              hint={
+                draft.announcement.popup
+                  ? 'Turn the popup off to use a link instead.'
+                  : 'Use a full https:// link or a site path such as /segments. Leave blank for no link.'
+              }
+            >
+              <Text value={draft.announcement.link ?? ''} onChange={(v) => patch((d) => { d.announcement.link = v; })} placeholder="https://… or /segments" />
+            </Field>
           </div>
-          {draft.announcement.link?.trim() && !resolveAnnouncementLink(draft.announcement.link) && (
+          {!draft.announcement.popup && draft.announcement.link?.trim() && !resolveAnnouncementLink(draft.announcement.link) && (
             <p role="alert" className="text-xs text-[#f0b9b9]">Enter a valid http or https URL, or a site path beginning with /; invalid links will not be shown.</p>
           )}
         </div>

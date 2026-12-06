@@ -4909,6 +4909,9 @@ a.btn,
   color: #d7ece7;
   border-bottom: 1px solid rgba(159, 224, 212, 0.6);
   transition: color 0.2s, border-color 0.2s;
+  /* Also used by the popup button, which has no anchor chrome of its own. */
+  background: none;
+  cursor: pointer;
 }
 .announcement-ribbon__link:hover { color: #fff; border-color: #fff; }
 .announcement-ribbon__close { color: #b4d3ce; transition: color 0.2s, background 0.2s; }

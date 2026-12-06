@@ -19,6 +19,7 @@ import {
   resolvePreRegisterUrl,
   resolveSegmentGroup,
   segmentGroupLabel,
+  segmentHostLabel,
 } from '../utils/segments';
 import Button from './ui/Button';
 import AdjudicatorPanel from './AdjudicatorPanel';
@@ -177,7 +178,7 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
               {house && (
                 <span className="flex items-center gap-1.5 border border-iron/70 bg-ink/70 px-2.5 py-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.2em] text-bone-dim sm:text-[10px]">
                   <span className="h-1 w-1 rotate-45 bg-[#5bc9d6]" aria-hidden="true" />
-                  {house.houseName} &middot; {house.shortName}
+                  Hosted by {segmentHostLabel(house.id, FOUR_HOUSES)}
                 </span>
               )}
             </div>

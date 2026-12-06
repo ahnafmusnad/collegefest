@@ -2,7 +2,7 @@
  * Shared segment helpers — one source of truth for how a trial's group and
  * its schedule time are labelled across the public pages and the admin console.
  */
-import type { Segment, SegmentGroupKey } from '../types';
+import type { ClubHouse, Segment, SegmentGroupKey } from '../types';
 
 export const SEGMENT_GROUP_KEYS: SegmentGroupKey[] = ['group', 'solo', 'online'];
 
@@ -37,6 +37,56 @@ export const SEGMENT_GROUP_OPTIONS = SEGMENT_GROUP_KEYS.map((key) => ({
   value: key,
   label: SEGMENT_GROUP_META[key].label,
 }));
+
+/**
+ * The order the online trials are grouped in on the Segments page: the three
+ * science clubs first, then the literary ones, then any trial whose host the
+ * committee has not yet named. Never a "no host" bucket in the middle.
+ */
+export const ONLINE_HOST_ORDER: string[] = ['ccpac', 'ccps', 'ccds', 'muses'];
+
+/** A trial with no host house recorded — grouped last, never labelled with a
+ *  made-up committee name. */
+export const UNASSIGNED_HOST_LABEL = 'Host to be announced';
+
+const hostAbbreviation = (name: string): string | null => {
+  // "Chittagong College Photographic Society (CCPS)" → "CCPS"
+  const abbr = name.match(/\(([^)]+)\)\s*$/)?.[1]?.trim();
+  return abbr ? abbr : null;
+};
+
+/**
+ * The real club presenting a trial, written the way the committee refers to it
+ * in print: "CCPAC (Physics & Astronomy)", "CCPS (Photographic Society)",
+ * "CCDS (Debating Society)", "The Muses (CCELLC)". Empty string when no host
+ * has been named — callers show UNASSIGNED_HOST_LABEL instead.
+ */
+export const segmentHostLabel = (
+  houseId: string | undefined,
+  houses: Pick<ClubHouse, 'id' | 'name' | 'shortName'>[]
+): string => {
+  const house = houses.find((h) => h.id === houseId);
+  if (!house) return '';
+  const abbr = hostAbbreviation(house.name);
+  const short = house.shortName?.trim();
+  if (abbr && short && abbr.toLowerCase() !== short.toLowerCase()) {
+    return `${abbr} (${short})`;
+  }
+  return abbr ?? short ?? house.name;
+};
+
+/** Sorts a segment's host as a section key: known clubs first, in order. */
+const hostRank = (houseId: string | undefined): number => {
+  const index = ONLINE_HOST_ORDER.indexOf(houseId ?? '');
+  return index === -1 ? ONLINE_HOST_ORDER.length : index;
+};
+
+/** Stable sort of segments into host sections (unknown hosts last). */
+export const groupSegmentsByHost = <T extends Pick<Segment, 'id' | 'houseId'>>(segments: T[]): T[] =>
+  segments
+    .map((segment, index) => ({ segment, index }))
+    .sort((a, b) => hostRank(a.segment.houseId) - hostRank(b.segment.houseId) || a.index - b.index)
+    .map(({ segment }) => segment);
 
 /** Legacy segment IDs from before the group became editable, kept so an
  *  already-published snapshot can be back-filled on load. */

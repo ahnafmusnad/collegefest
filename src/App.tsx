@@ -11,6 +11,7 @@ import { SnowfallCanvas } from './components/SnowfallCanvas';
 import { LoadingScreen } from './components/LoadingScreen';
 import { SortingQuizModal } from './components/SortingQuizModal';
 import { SegmentRulesModal } from './components/SegmentRulesModal';
+import { AnnouncementModal } from './components/AnnouncementModal';
 import { ClubLoreModal } from './components/ClubLoreModal';
 import { ScrollToTop } from './components/ScrollToTop';
 import { AncientScriptureBackground } from './components/AncientScriptureBackground';
@@ -102,9 +103,14 @@ export function App() {
   const { content } = useContent();
   const FOUR_HOUSES = content.houses;
   const [announcementDismissed, setAnnouncementDismissed] = useState(false);
+  const [announcementOpen, setAnnouncementOpen] = useState(false);
   const announcementText = content.announcement.text.trim();
   const announcementLink = resolveAnnouncementLink(content.announcement.link);
   const announcementLinkLabel = content.announcement.linkLabel?.trim() || 'Learn more';
+  /* When the committee asks for a popup, the ribbon link opens the full notice
+     on-site instead of navigating away. */
+  const announcementPopup = Boolean(content.announcement.popup);
+  const hasAnnouncementPopup = announcementPopup && announcementText.length > 0;
   const showAnnouncement =
     content.announcement.show && announcementText.length > 0 && !announcementDismissed;
 
@@ -390,7 +396,17 @@ export function App() {
           <div className="mx-auto flex h-full max-w-6xl items-center justify-center gap-2 pr-8 sm:gap-3 sm:pr-10">
             <span className="announcement-ribbon__sigil hidden shrink-0 items-center justify-center sm:flex" aria-hidden="true"><Sparkles className="h-3.5 w-3.5" /></span>
             <p className="min-w-0 line-clamp-2 text-left font-sans text-[11px] font-medium leading-tight text-[#e7eeea] sm:text-center sm:text-xs">{announcementText}</p>
-            {announcementLink && (
+            {hasAnnouncementPopup ? (
+              <button
+                type="button"
+                onClick={() => setAnnouncementOpen(true)}
+                aria-haspopup="dialog"
+                className="announcement-ribbon__link inline-flex max-w-[38%] shrink-0 items-center gap-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] sm:text-[10px]"
+              >
+                <span className="truncate">{announcementLinkLabel}</span>
+                <Sparkles className="h-3 w-3 shrink-0" aria-hidden="true" />
+              </button>
+            ) : announcementLink && (
               <a href={announcementLink.href} {...(announcementLink.external ? { target: '_blank', rel: 'noopener noreferrer' } : {})} className="announcement-ribbon__link inline-flex max-w-[38%] shrink-0 items-center gap-1 font-cinzel text-[9px] font-bold uppercase tracking-[0.12em] sm:text-[10px]">
                 <span className="truncate">{announcementLinkLabel}</span><ArrowUpRight className="h-3 w-3 shrink-0" aria-hidden="true" />
               </a>
@@ -402,6 +418,14 @@ export function App() {
         </div>
       )}
       {showAnnouncement && <div className="h-12 shrink-0" aria-hidden="true" />}
+
+      {/* The full notice, opened from the ribbon's link */}
+      {announcementOpen && hasAnnouncementPopup && (
+        <AnnouncementModal
+          announcement={content.announcement}
+          onClose={() => setAnnouncementOpen(false)}
+        />
+      )}
 
       {/* Main Navigation Bar */}
       <Navbar

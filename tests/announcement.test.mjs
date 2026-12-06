@@ -11,3 +11,18 @@ test('announcement links allow web URLs and local paths only', () => {
     assert.equal(resolveAnnouncementLink(bad), null);
   }
 });
+
+test('announcement popup fields ship with safe defaults', async () => {
+  const contentBuild = await build({
+    entryPoints: ['src/content/defaultContent.ts'],
+    bundle: true, platform: 'node', format: 'esm', write: false,
+  });
+  const { buildDefaultContent } = await import(
+    `data:text/javascript;base64,${Buffer.from(contentBuild.outputFiles[0].contents).toString('base64')}`
+  );
+  const announcement = buildDefaultContent().announcement;
+  assert.equal(announcement.popup, false);
+  assert.equal(announcement.title, '');
+  assert.equal(announcement.body, '');
+  assert.deepEqual(announcement.details, []);
+});

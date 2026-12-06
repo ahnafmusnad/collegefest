@@ -92,6 +92,16 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('albumCoverRulesMigrationDone' in stored)) {
     merged.albumCoverRulesMigrationDone = false;
   }
+  // Host names: a snapshot saved before the clubs were named must not inherit
+  // the factory's `true`, or its blank hosts would never be filled in.
+  if (!stored || typeof stored !== 'object' || !('onlineHostMigrationDone' in stored)) {
+    merged.onlineHostMigrationDone = false;
+  }
+  // A snapshot published while the festival ran 25–26 December must not inherit
+  // the factory's `true`, or its old dates would never be moved.
+  if (!stored || typeof stored !== 'object' || !('festDatesMigrationDone' in stored)) {
+    merged.festDatesMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
