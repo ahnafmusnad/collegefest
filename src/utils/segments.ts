@@ -101,7 +101,6 @@ const LEGACY_GROUP_BY_ID: Record<string, SegmentGroupKey> = {
   'seg-colour-hunt': 'online',
   'seg-rubiks-cube': 'solo',
   'seg-chess': 'online',
-  'seg-scientific-article-writing': 'online',
   'seg-why-is-it-debatable': 'online',
   'seg-explaining-the-theory': 'online',
   'seg-story-writing': 'online',

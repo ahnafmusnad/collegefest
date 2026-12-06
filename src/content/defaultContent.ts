@@ -353,7 +353,12 @@ export function buildDefaultContent(): SiteContent {
 
 /** Trials retired when the online segments were rewritten. Finding either one
  *  in a published snapshot means the document predates that rewrite. */
-const RETIRED_SEGMENT_IDS = new Set(['seg-story-writing', 'seg-beyond-the-matrics', 'seg-treasure-hunt']);
+const RETIRED_SEGMENT_IDS = new Set([
+  'seg-story-writing',
+  'seg-beyond-the-matrics',
+  'seg-treasure-hunt',
+  'seg-scientific-article-writing',
+]);
 
 /** The club presenting each online trial, announced Dec 2026. Applied once to
  *  any trial whose snapshot has no host recorded, so the committee's own
@@ -372,7 +377,6 @@ const DAY_PLAN_BY_ID: Record<string, string> = {
 
 const ONLINE_HOST_BY_ID: Record<string, string> = {
   'seg-chess': 'ccpac',
-  'seg-scientific-article-writing': 'ccpac',
   'seg-five-minute-professor': 'ccpac',
   'seg-colour-hunt': 'ccps',
   'seg-album-cover': 'ccps',
@@ -807,7 +811,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   // before the hosts were announced carries blank houseIds, which used to
   // render as "Organizing Committee"; fill only those, so a committee host
   // edit already in the snapshot always wins. Trials missing from an older
-  // snapshot entirely (e.g. Scientific Article Writing) are added too.
+  // snapshot entirely are added too.
   if (!out.onlineHostMigrationDone) {
     const hasSegment = (id: string) => out.segments.some((segment) => segment.id === id);
     const missing = FEST_SEGMENTS.filter(

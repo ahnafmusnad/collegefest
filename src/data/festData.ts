@@ -540,30 +540,6 @@ export const FEST_SEGMENTS: Segment[] = [
     isFeatured: false
   },
   {
-    id: 'seg-scientific-article-writing',
-    title: 'Scientific Article Writing',
-    gotTitle: 'The Scroll of Evidence',
-    houseId: 'ccpac',
-    category: 'Online',
-    segmentGroup: 'online',
-    prizePool: 'TBD',
-    goldDragons: 0,
-    teamSize: 'Solo',
-    entryFee: '50 TK',
-    venue: 'Online Submission',
-    date: 'December 26–27, 2026',
-    time: 'TBD',
-    description: 'Write a concise scientific article on a given theme and submit it digitally. Rigorous research, clear exposition and a scholarly tone decide the winner.',
-    rules: [
-      'Submit a written article on the announced theme before the deadline.',
-      'Articles are checked for originality and academic integrity.',
-      'Judged on content depth, clarity, and citation quality.',
-    ],
-    judgingCriteria: ['Content Quality', 'Originality', 'Clarity & Presentation'],
-    tags: ['Online', 'Writing', 'Science', 'Article'],
-    isFeatured: false
-  },
-  {
     id: 'seg-movie-poster-design',
     title: 'Movie Poster Design',
     gotTitle: '',
@@ -1164,7 +1140,7 @@ export const FAQS = [
   },
   {
     q: "What segments can I compete in?",
-    a: "The Carnaval hosts eighteen segments across group, solo and online formats: National Debate Fest, Physics Auction and English Team Quiz (group); Physics Olympiad, English Olympiad, Macro Photography and Rubik’s Cube (solo, on-ground); and Chess Tournament, Scientific Article Writing, 5 Minute Professor (hosted by CCPAC); Colour Hunt, Album Cover and Movie Poster Design (hosted by CCPS); Defend the Character (hosted by CCDS); and Where Words Bloom, Canvas of Tales, Rewrite the History and Flip the Script (hosted by The Muses). Science Fiction Writing and AI Poster Design also run online."
+    a: "The Carnaval hosts seventeen segments across group, solo and online formats: National Debate Fest, Physics Auction and English Team Quiz (group); Physics Olympiad, English Olympiad, Macro Photography and Rubik’s Cube (solo, on-ground); and Chess Tournament and 5 Minute Professor (hosted by CCPAC); Colour Hunt, Album Cover and Movie Poster Design (hosted by CCPS); Defend the Character (hosted by CCDS); and Where Words Bloom, Canvas of Tales, Rewrite the History and Flip the Script (hosted by The Muses). Science Fiction Writing and AI Poster Design also run online."
   },
   {
     q: "How do I register for the festival?",
