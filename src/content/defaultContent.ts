@@ -207,6 +207,8 @@ export interface SiteContent {
   chessOnlineMigrationDone?: boolean;
   /** Marks the one-time fill of the announced online writing & speaking rules. */
   onlineWritingRulesMigrationDone?: boolean;
+  /** Marks the one-time fill of the announced Album Cover rules. */
+  albumCoverRulesMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -302,6 +304,7 @@ export function buildDefaultContent(): SiteContent {
     chessMigrationDone: true,
     chessOnlineMigrationDone: true,
     onlineWritingRulesMigrationDone: true,
+    albumCoverRulesMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -711,6 +714,28 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       };
     });
     out.onlineWritingRulesMigrationDone = true;
+  }
+
+  // Fill the announced Album Cover rules once. Untouched placeholders are
+  // upgraded; any committee edit already in the snapshot always wins.
+  if (!out.albumCoverRulesMigrationDone) {
+    const factory = FACTORY_SEGMENTS_BY_ID.get('seg-album-cover');
+    if (factory) {
+      out.segments = out.segments.map(segment => {
+        if (segment.id !== factory.id) return segment;
+        const isPlaceholder = (text?: string) =>
+          !text?.trim() || text.trim() === 'Details to be announced.' || /^tba?d?$/i.test(text.trim());
+        return {
+          ...segment,
+          description: isPlaceholder(segment.description) ? factory.description : segment.description,
+          rules: segment.rules?.length ? segment.rules : [...factory.rules],
+          judgingCriteria: segment.judgingCriteria?.length
+            ? segment.judgingCriteria
+            : [...factory.judgingCriteria],
+        };
+      });
+    }
+    out.albumCoverRulesMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots
