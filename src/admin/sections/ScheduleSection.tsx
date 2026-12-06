@@ -74,7 +74,7 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
                 <Num min={1} value={day.day} onChange={(v) => setDay(i, (d) => { d.day = v; })} />
               </Field>
               <Field label="Date (as shown)">
-                <Text value={day.date} onChange={(v) => setDay(i, (d) => { d.date = v; })} placeholder="Friday, December 25, 2026" />
+                <Text value={day.date} onChange={(v) => setDay(i, (d) => { d.date = v; })} placeholder="Saturday, December 26, 2026" />
               </Field>
               <Field label="Day title">
                 <Text value={day.title} onChange={(v) => setDay(i, (d) => { d.title = v; })} />

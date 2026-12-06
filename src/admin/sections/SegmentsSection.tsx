@@ -74,7 +74,7 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
         teamSize: 'Solo',
         entryFee: 'Tickify Pass',
         venue: 'Chittagong College',
-        date: 'December 25, 2026',
+        date: 'December 26, 2026',
         time: 'TBA',
         description: '',
         rules: [],

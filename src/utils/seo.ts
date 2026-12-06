@@ -28,7 +28,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
   home: {
     path: '/',
     title: 'Carnaval da Chittagong College 2026 | CDCC',
-    description: 'Join Carnaval da Chittagong College on 25–26 December 2026 for competitions, culture and events at Chittagong College.',
+    description: 'Join Carnaval da Chittagong College on 26–27 December 2026 for competitions, culture and events at Chittagong College.',
     keywords:
       'Carnaval da Chittagong College, CDCC, CDCC Fest 2026, Chittagong College Fest, Chittagong College Winter Fest, Chittagong College, CCPAC, CCELLC, The Muses, CCDS, CCPS, National Debate Fest, Physics Olympiad Bangladesh, English Olympiad, Photography Contest Chattogram, College Festival Bangladesh',
     image: '/images/social-share.jpg',
@@ -50,7 +50,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
     title: 'Schedule & Campus | CDCC 2026',
     description: 'Explore the festival schedule and campus information for Carnaval da Chittagong College.',
     keywords:
-      'CDCC Schedule, Carnaval da Chittagong College Dates, Chittagong College Campus Map, December 25 26 2026 Fest, Chawkbazar Chittagong College Event, Parade Ground Chittagong College',
+      'CDCC Schedule, Carnaval da Chittagong College Dates, Chittagong College Campus Map, December 26 27 2026 Fest, Chawkbazar Chittagong College Event, Parade Ground Chittagong College',
     image: '/images/social-share.jpg',
     imageAlt: 'Carnaval da Chittagong College',
     breadcrumbName: 'The Citadel Chronicle',

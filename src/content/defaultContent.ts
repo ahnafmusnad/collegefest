@@ -71,7 +71,7 @@ export interface MetaContent {
   totalPrizePool: string;
   expectedFootfall: string;
   participatingInstitutions: string;
-  /** ISO-ish datetime, e.g. "2026-12-25T09:00:00" */
+  /** ISO-ish datetime, e.g. "2026-12-26T09:00:00" */
   countdownTarget: string;
 }
 
@@ -211,6 +211,8 @@ export interface SiteContent {
   albumCoverRulesMigrationDone?: boolean;
   /** Marks the one-time naming of the club host behind every online trial. */
   onlineHostMigrationDone?: boolean;
+  /** Marks the one-time move of the festival from 25–26 to 26–27 December. */
+  festDatesMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -308,6 +310,7 @@ export function buildDefaultContent(): SiteContent {
     onlineWritingRulesMigrationDone: true,
     albumCoverRulesMigrationDone: true,
     onlineHostMigrationDone: true,
+    festDatesMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -343,6 +346,18 @@ const RETIRED_SEGMENT_IDS = new Set(['seg-story-writing', 'seg-beyond-the-matric
 /** The club presenting each online trial, announced Dec 2026. Applied once to
  *  any trial whose snapshot has no host recorded, so the committee's own
  *  later host edits are never overwritten. */
+/** The committee's day plan for the 26–27 December festival. Trials listed
+ *  here run on a single day; everything else spans the whole window. */
+const DAY_PLAN_BY_ID: Record<string, string> = {
+  'seg-debate-fest': 'December 26, 2026',
+  'seg-physics-olympiad': 'December 26, 2026',
+  'seg-english-olympiad': 'December 26, 2026',
+  'seg-macro-photography': 'December 26, 2026',
+  'seg-rubiks-cube': 'December 26, 2026',
+  'seg-physics-auction': 'December 27, 2026',
+  'seg-team-quiz': 'December 27, 2026',
+};
+
 const ONLINE_HOST_BY_ID: Record<string, string> = {
   'seg-chess': 'ccpac',
   'seg-scientific-article-writing': 'ccpac',
@@ -377,7 +392,7 @@ const FACTORY_PRE_REGISTER_LINKS = new Map(
  */
 const LEGACY_SEGMENT_CHECKS: Record<string, (s: Segment) => boolean> = {
   'seg-debate-fest': (s) =>
-    !s.format && s.date === 'December 25, 2026' && s.entryFee === 'Tickify Pass',
+    !s.format && s.date === 'December 26, 2026' && s.entryFee === 'Tickify Pass',
   'seg-physics-auction': (s) =>
     s.gotTitle === 'The Auction of Wonders' || s.title === 'Team Physics Auction',
   'seg-team-quiz': (s) =>
@@ -652,7 +667,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
         ...existing,
         segmentGroup: 'online',
         venue: fillTba(existing.venue, 'Online'),
-        date: fillTba(existing.date, 'December 25–26, 2026'),
+        date: fillTba(existing.date, 'December 26, 2026'),
         time: fillTba(existing.time, 'TBD'),
         entryFee: fillTba(existing.entryFee, '50 TK'),
         tags: (existing.tags ?? []).map(tag => (/^solo$/i.test(tag.trim()) ? 'Online' : tag)),
@@ -796,6 +811,51 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       return host && !hasHost ? { ...segment, houseId: host } : segment;
     });
     out.onlineHostMigrationDone = true;
+  }
+
+  // Move the festival to 26–27 December once. Any snapshot published while the
+  // old dates were live still carries 25/26 December in the festival metadata,
+  // every segment, and both schedule days, so rewrite those old values — a
+  // date the committee has already changed by hand is left alone.
+  if (!out.festDatesMigrationDone) {
+    // One pass over the text: every distinct old date token is shifted once, so
+    // a range moves as a unit and nothing is moved twice.
+    const OLD_DATE = /December 25–26|December 25-26|\b25–26\b|\b25-26\b|December 25|December 26|Dec 25|\b25 December\b|\b26 December\b/g;
+    const SHIFT: Record<string, string> = {
+      'December 25–26': 'December 26–27',
+      'December 25-26': 'December 26-27',
+      '25–26': '26–27',
+      '25-26': '26-27',
+      'December 25': 'December 26',
+      'December 26': 'December 27',
+      'Dec 25': 'Dec 26',
+      '25 December': '26 December',
+      '26 December': '27 December',
+    };
+    // The weekdays move with the dates: 25 Dec 2026 was a Friday.
+    const OLD_WEEKDAY = /\bFriday\b|\bSaturday\b/g;
+    const WEEKDAY_SHIFT: Record<string, string> = { Friday: 'Saturday', Saturday: 'Sunday' };
+    const shift = (value: string | undefined): string | undefined =>
+      value
+        ? value
+            .replace(OLD_DATE, (match) => SHIFT[match])
+            .replace(OLD_WEEKDAY, (match) => WEEKDAY_SHIFT[match])
+        : value;
+    out.meta.dates = shift(out.meta.dates) ?? out.meta.dates;
+    if (out.meta.countdownTarget?.startsWith('2026-12-25')) {
+      out.meta.countdownTarget = out.meta.countdownTarget.replace('2026-12-25', '2026-12-26');
+    }
+    out.segments = out.segments.map((segment) => {
+      // A trial the committee has placed on a single day runs on that day.
+      const planned = DAY_PLAN_BY_ID[segment.id];
+      const date = planned ?? shift(segment.date);
+      return date && date !== segment.date ? { ...segment, date } : segment;
+    });
+    out.schedule = out.schedule.map((day) => ({
+      ...day,
+      date: shift(day.date) ?? day.date,
+    }));
+    out.festDatesMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots

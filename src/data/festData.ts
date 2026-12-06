@@ -4,14 +4,14 @@ export const FEST_METADATA = {
   name: "Carnaval da Chittagong College",
   tagline: "When Winter Descends Upon The Red Citadel, Four Great Houses Clash For Eternal Glory.",
   edition: "Inaugural Edition",
-  dates: "December 25–26, 2026",
+  dates: "December 26–27, 2026",
   venue: "Chittagong College Heritage Campus, Chawkbazar, Chittagong",
   registrationOpen: false,
   tickifyLink: "https://tickify.live",
   totalPrizePool: "150,000+ BDT",
   expectedFootfall: "1,000+ Students, Teachers & Guardians",
   participatingInstitutions: "25+ Institutions",
-  countdownTarget: "2026-12-25T09:00:00",
+  countdownTarget: "2026-12-26T09:00:00",
 };
 
 // Official Carnaval social channels.
@@ -166,7 +166,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: '3 Members',
     entryFee: '1260 TK',
     venue: 'Chittagong College, Chattogram',
-    date: 'December 25–26, 2026',
+    date: 'December 26, 2026',
     time: 'TBA',
     description: '“A Lannister always pays his debts.” In this arena, every argument comes with a price. Chittagong College Debating Society (CCDS), representing House Lannister, proudly unveils its flagship group segment — where teams from institutions across the nation clash in parliamentary battle.',
     categories: [
@@ -198,7 +198,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: '3 Members',
     entryFee: '900 TK',
     venue: 'Chittagong College',
-    date: 'December 25–26, 2026',
+    date: 'December 27, 2026',
     time: 'TBA',
     description: 'Where bids are blades and every second is a battlefield. Teams from across the nation sit on the Iron Throne of Physics, wagering their wisdom and outsmarting rivals in a fierce contest of strategy and knowledge. Only the sharpest minds will claim the crown.',
     categories: [
@@ -259,7 +259,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: '3 Members',
     entryFee: '900 TK',
     venue: 'Chittagong College',
-    date: 'December 25, 2026',
+    date: 'December 27, 2026',
     time: 'TBA',
     description: 'In this arena, only the quickest minds claim the throne. The Muses (CCELLC), representing House Targaryen, unveils its flagship group segment: English Team Quiz. Words will be your swords and literature your battlefield — only the sharpest readers will outlast the buzzer.',
     categories: [
@@ -291,7 +291,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: '3 Members',
     entryFee: 'Tickify Pass',
     venue: 'Chittagong College',
-    date: 'December 25, 2026',
+    date: 'TBA',
     time: 'TBA',
     description: 'Riddles, clues and hidden sigils scattered across the historic campus. Teams race from the Main Gate through the courts of the Red Citadel to unearth the hidden treasure.',
     rules: [
@@ -434,7 +434,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description: 'Capture four photographs inspired by your assigned colour.',
     rules: [
@@ -469,7 +469,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description: 'Every move matters. Every second counts. Only the sharpest mind will prevail. Get ready to showcase your strategic thinking and compete for the ultimate Chess Champion title. The final checkmate awaits. Bring your best strategies, stay focused, and remember — in chess, one move can change everything.',
     detailSections: [
@@ -516,7 +516,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description:
       'Chart the uncharted. A competitive trial of imagination where you build a future, a civilisation, or a machine that does not yet exist — and make it feel inevitable. The festival’s flagship arena for original science fiction.',
@@ -547,7 +547,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online meeting',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description: 'Present a five-minute lecture explaining an assigned physics topic.',
     duration: '5 minutes',
@@ -576,7 +576,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description: 'Write a concise scientific article on a given theme and submit it digitally. Rigorous research, clear exposition and a scholarly tone decide the winner.',
     rules: [
@@ -600,7 +600,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description: 'Details to be announced.',
     rules: [],
@@ -620,7 +620,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description: 'Details to be announced.',
     rules: [],
@@ -640,7 +640,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description:
       'Every poem begins somewhere. We give you the first line — where it leads is entirely up to you. Take the line provided, let it spark an idea, and weave your thoughts, emotions and imagination into an original poem.',
@@ -666,7 +666,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description:
       'Every issue has more than one side, and a great speaker can speak for both. Record a short video speech on an assigned topic — arguing in favor of it for one minute, then against it for the next.',
@@ -703,7 +703,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description: 'Details to be announced.',
     rules: [],
@@ -723,7 +723,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description:
       'Every picture captures a moment, but the story behind it is yours to tell. Observe the given image carefully, explore the possibilities it presents, and transform your interpretation into an original piece of fiction.',
@@ -749,7 +749,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description:
       'Certain moments in history changed the course of the world. Step into the shoes of a reporter who was there — write a news report on one such historic event, as though you were present at the scene.',
@@ -778,7 +778,7 @@ export const FEST_SEGMENTS: Segment[] = [
     teamSize: 'Solo',
     entryFee: '50 TK',
     venue: 'Online Submission',
-    date: 'December 25–26, 2026',
+    date: 'December 26–27, 2026',
     time: 'TBD',
     description:
       'Design the face of a record that never was. Reimagine an album, single or mixtape as sleeve art — your own composition, judged on creativity, and how unmistakably it belongs to the music it wraps.',
@@ -1081,32 +1081,29 @@ export const PROTECTOR_OF_THE_REALM: OrganizerMember = {
 export const FEST_SCHEDULE: FestDaySchedule[] = [
   {
     day: 1,
-    date: 'Friday, December 25, 2026',
+    date: 'Saturday, December 26, 2026',
     title: 'The Gathering of Banners',
     gotTitle: 'Prologue: When the Raven Sings',
-    description: 'The royal opening ceremony, National Debate Fest preliminaries, Physics Auction opening rounds, English Team Quiz, and the campus Treasure Hunt. Exact timings are yet to be announced.',
+    description: 'The royal opening ceremony, then a full day of trials: the National Debate Fest, the Physics and English Olympiads, Macro Photography and the Rubik’s Cube speed trial. Exact timings are yet to be announced.',
     events: [
       { time: 'TBA', title: 'Grand Opening Ceremony & Principal’s Proclamation', venue: 'Parade Ground', type: 'ceremony' },
-      { time: 'TBA', title: 'National Debate Fest — Preliminary Rounds', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
-      { time: 'TBA', title: 'Physics Auction — Day 1', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'English Team Quiz — Buzzer Rounds', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Treasure Hunt — The Citadel Quest', venue: 'Main Gate → Parade Ground', type: 'competition' },
+      { time: 'TBA', title: 'National Debate Fest', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
+      { time: 'TBA', title: 'Physics Olympiad', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
+      { time: 'TBA', title: 'English Olympiad', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
+      { time: 'TBA', title: 'Macro Photography — On-Spot Session', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
+      { time: 'TBA', title: 'Rubik’s Cube — Speed Trial', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
       { time: 'TBA', title: 'Day 1 Prize Distribution', venue: 'Parade Ground', type: 'ceremony' }
     ]
   },
   {
     day: 2,
-    date: 'Saturday, December 26, 2026',
+    date: 'Sunday, December 27, 2026',
     title: 'The Grand Finals & Coronation',
     gotTitle: 'Act II: The Clash of Champions',
-    description: 'The Physics and English Olympiads, Macro Photography, Colour Hunt, the Grand Finals of National Debate Fest and Physics Auction, and the closing coronation. Exact timings are yet to be announced.',
+    description: 'The Physics Auction and the English Team Quiz take the stage, followed by the closing ceremony and the coronation of champions. Exact timings are yet to be announced.',
     events: [
-      { time: 'TBA', title: 'National Debate Fest — Grand Final', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
-      { time: 'TBA', title: 'Physics Auction — Final Rounds', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'Physics Olympiad (1.5 Hours)', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'English Olympiad (1.5 Hours)', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Macro Photography — On-Spot Session', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
-      { time: 'TBA', title: 'Colour Hunt — Hues of the Citadel', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
+      { time: 'TBA', title: 'Physics Auction', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
+      { time: 'TBA', title: 'English Team Quiz — Buzzer Rounds', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
       { time: 'TBA', title: 'Closing Ceremony & Coronation of Champions', venue: 'Parade Ground', type: 'ceremony' }
     ]
   }
@@ -1200,7 +1197,7 @@ export const FAQS = [
   },
   {
     q: "When and where is the festival held?",
-    a: "Carnaval da Chittagong College takes place on December 25–26, 2026 at the Chittagong College heritage campus in Chawkbazar. Exact segment venues and times have not been announced yet."
+    a: "Carnaval da Chittagong College takes place on December 26–27, 2026 at the Chittagong College heritage campus in Chawkbazar. Exact segment venues and times have not been announced yet."
   },
   {
     q: "How can my organization become a sponsor?",

@@ -116,7 +116,7 @@ test('chess tournament moves online once, replacing the placeholder and keeping 
   const moved = migrated.segments.find(s => s.id === 'seg-chess');
   assert.equal(moved.segmentGroup, 'online');
   assert.equal(moved.venue, 'Online');
-  assert.equal(moved.date, 'December 25–26, 2026');
+  assert.equal(moved.date, 'December 26, 2026');
   assert.equal(moved.entryFee, '50 TK');
   assert.equal(moved.description, 'Custom chess copy');
   assert.match(moved.detailSections[0].items.join(' '), /60 matches/);
@@ -188,7 +188,7 @@ test('online roster migrates once and remains editable', () => {
   assert.deepEqual(online.map(s => s.title), ['Colour Hunt', 'Chess Tournament', 'Science Fiction Writing', '5 Minute Professor', 'Scientific Article Writing', 'Movie Poster Design', 'AI Poster Design', 'Where Words Bloom', 'Flip the Script', 'Defend the Character', 'Canvas of Tales', 'Rewrite the History', 'Album Cover']);
   for (const segment of online) {
     assert.equal(segment.venue, segment.id === 'seg-chess' ? 'Online' : segment.id === 'seg-five-minute-professor' ? 'Online meeting' : 'Online Submission');
-    assert.equal(segment.date, 'December 25–26, 2026');
+    assert.equal(segment.date, 'December 26–27, 2026');
     assert.equal(segment.teamSize, 'Solo');
     assert.equal(segment.entryFee, '50 TK');
     // Announced trials carry rules; the still-unannounced ones stay placeholders.
@@ -398,4 +398,73 @@ test('a snapshot missing Scientific Article Writing gains it once', () => {
   // Deleting it afterwards is respected.
   migrated.segments = migrated.segments.filter(s => s.id !== 'seg-scientific-article-writing');
   assert.equal(normalizeContent(migrated).segments.some(s => s.id === 'seg-scientific-article-writing'), false);
+});
+
+
+test('festival runs 26–27 December and the days carry the right trials', () => {
+  const doc = normalizeContent(buildDefaultContent());
+  assert.equal(doc.meta.dates, 'December 26–27, 2026');
+  assert.equal(doc.meta.countdownTarget, '2026-12-26T09:00:00');
+  assert.deepEqual(doc.schedule.map(d => d.date), [
+    'Saturday, December 26, 2026',
+    'Sunday, December 27, 2026',
+  ]);
+
+  const day1 = doc.schedule[0].events.map(e => e.title).join(' | ');
+  const day2 = doc.schedule[1].events.map(e => e.title).join(' | ');
+  for (const trial of ['National Debate Fest', 'Physics Olympiad', 'English Olympiad', 'Macro Photography', 'Rubik’s Cube']) {
+    assert.match(day1, new RegExp(trial), `day 1 should stage ${trial}`);
+    assert.doesNotMatch(day2, new RegExp(trial), `day 2 should not stage ${trial}`);
+  }
+  for (const trial of ['Physics Auction', 'English Team Quiz']) {
+    assert.match(day2, new RegExp(trial), `day 2 should stage ${trial}`);
+    assert.doesNotMatch(day1, new RegExp(trial), `day 1 should not stage ${trial}`);
+  }
+
+  const dateOf = id => doc.segments.find(s => s.id === id).date;
+  for (const id of ['seg-debate-fest', 'seg-physics-olympiad', 'seg-english-olympiad', 'seg-macro-photography', 'seg-rubiks-cube']) {
+    assert.equal(dateOf(id), 'December 26, 2026', `${id} runs on day 1`);
+  }
+  for (const id of ['seg-physics-auction', 'seg-team-quiz']) {
+    assert.equal(dateOf(id), 'December 27, 2026', `${id} runs on day 2`);
+  }
+  for (const id of ['seg-chess', 'seg-colour-hunt', 'seg-album-cover', 'seg-where-words-bloom']) {
+    assert.equal(dateOf(id), 'December 26–27, 2026', `${id} spans the festival window`);
+  }
+});
+
+test('a snapshot published with the old 25–26 December dates is moved once', () => {
+  const doc = buildDefaultContent();
+  doc.festDatesMigrationDone = false;
+  doc.meta.dates = 'December 25–26, 2026';
+  doc.meta.countdownTarget = '2026-12-25T09:00:00';
+  doc.schedule[0].date = 'Friday, December 25, 2026';
+  doc.schedule[1].date = 'Saturday, December 26, 2026';
+  doc.segments.find(s => s.id === 'seg-debate-fest').date = 'December 25, 2026';
+  doc.segments.find(s => s.id === 'seg-chess').date = 'December 25–26, 2026';
+  doc.segments.find(s => s.id === 'seg-physics-auction').date = 'December 25–26, 2026';
+  doc.segments.find(s => s.id === 'seg-team-quiz').date = 'December 25, 2026';
+  // A date the committee already set by hand must survive untouched.
+  doc.segments.find(s => s.id === 'seg-album-cover').date = 'January 3, 2027';
+
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.meta.dates, 'December 26–27, 2026');
+  assert.equal(migrated.meta.countdownTarget, '2026-12-26T09:00:00');
+  assert.deepEqual(migrated.schedule.map(d => d.date), [
+    'Saturday, December 26, 2026',
+    'Sunday, December 27, 2026',
+  ]);
+  assert.equal(migrated.segments.find(s => s.id === 'seg-chess').date, 'December 26–27, 2026');
+  // The announced day plan wins over the old shared range.
+  assert.equal(migrated.segments.find(s => s.id === 'seg-physics-auction').date, 'December 27, 2026');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-team-quiz').date, 'December 27, 2026');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-album-cover').date, 'January 3, 2027');
+  assert.equal(migrated.festDatesMigrationDone, true);
+
+  // Running it again does nothing (later edits survive).
+  migrated.segments.find(s => s.id === 'seg-debate-fest').date = 'December 27, 2026';
+  assert.equal(
+    normalizeContent(migrated).segments.find(s => s.id === 'seg-debate-fest').date,
+    'December 27, 2026'
+  );
 });

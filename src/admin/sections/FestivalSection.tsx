@@ -126,7 +126,7 @@ export default function FestivalSection({ draft, patch }: SectionProps) {
             <Text value={meta.tagline} onChange={set('tagline')} />
           </Field>
         </div>
-        <Field label="Dates (as shown)" hint="Display text used everywhere, e.g. “December 25–26, 2026”.">
+        <Field label="Dates (as shown)" hint="Display text used everywhere, e.g. “December 26–27, 2026”.">
           <Text value={meta.dates} onChange={set('dates')} />
         </Field>
         <Field label="Venue">
