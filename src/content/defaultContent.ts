@@ -716,6 +716,22 @@ export function normalizeContent(doc: SiteContent): SiteContent {
     out.onlineWritingRulesMigrationDone = true;
   }
 
+  // A snapshot published before a segment existed simply does not contain it,
+  // so the per-segment backfills above would silently skip it. Append any
+  // missing online trials from the factory roster so newly announced
+  // rulebooks reach older snapshots too. Deletions are still respected for
+  // segments that exist in the snapshot (they are only checked for absence).
+  if (!out.onlineWritingRulesMigrationDone || !out.albumCoverRulesMigrationDone) {
+    const presentIds = new Set(out.segments.map(segment => segment.id));
+    const missingOnline = FEST_SEGMENTS.filter(
+      segment => segment.segmentGroup === 'online' && !presentIds.has(segment.id)
+    );
+    if (missingOnline.length > 0) {
+      out.segments.push(...missingOnline.map(segment => structuredClone(segment)));
+      out.segments.sort((a, b) => segmentOrderIndex(a.id) - segmentOrderIndex(b.id));
+    }
+  }
+
   // Fill the announced Album Cover rules once. Untouched placeholders are
   // upgraded; any committee edit already in the snapshot always wins.
   if (!out.albumCoverRulesMigrationDone) {
