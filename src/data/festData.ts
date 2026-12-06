@@ -279,31 +279,6 @@ export const FEST_SEGMENTS: Segment[] = [
     isFeatured: false
   },
   {
-    id: 'seg-treasure-hunt',
-    title: 'Treasure Hunt',
-    gotTitle: 'The Citadel Quest',
-    houseId: 'ccpac',
-    category: 'Gaming & Fun',
-    segmentGroup: 'group',
-    preRegisterLink: '',
-    prizePool: 'Gold Dragon Crest & Surprises',
-    goldDragons: 3000,
-    teamSize: '3 Members',
-    entryFee: 'Tickify Pass',
-    venue: 'Chittagong College',
-    date: 'TBA',
-    time: 'TBA',
-    description: 'Riddles, clues and hidden sigils scattered across the historic campus. Teams race from the Main Gate through the courts of the Red Citadel to unearth the hidden treasure.',
-    rules: [
-      'Clue trail spans the campus — each solved riddle reveals the next location.',
-      'Teams must stay within campus bounds; no restricted buildings.',
-      'First team to reach the final treasure wins the crest.'
-    ],
-    judgingCriteria: ['Completion Time (100%)'],
-    tags: ['Treasure Hunt', 'Riddles', 'Campus Race', 'Adventure'],
-    isFeatured: false
-  },
-  {
     id: 'seg-physics-olympiad',
     title: 'Physics Olympiad',
     gotTitle: 'Winter Is Coming. And So Is The Challenge.',
@@ -1116,7 +1091,7 @@ export const CAMPUS_LOCATIONS: CampusLocation[] = [
     gotAlias: 'The North Gate of the Citadel',
     description: 'The grand entrance to the Chittagong College heritage campus, where banners fly and the realm’s warriors gather each morning.',
     coordinates: { x: 50, y: 8 },
-    eventsHosted: ['Treasure Hunt Starting Point', 'Sponsor Banners', 'Welcome & Registration']
+    eventsHosted: ['Sponsor Banners', 'Welcome & Registration']
   },
   {
     id: 'loc-admin-building',
@@ -1189,7 +1164,7 @@ export const FAQS = [
   },
   {
     q: "What segments can I compete in?",
-    a: "The Carnaval hosts nineteen segments across group, solo and online formats: National Debate Fest, Physics Auction, English Team Quiz and Treasure Hunt (group); Physics Olympiad, English Olympiad, Macro Photography and Rubik’s Cube (solo, on-ground); and Chess Tournament, Scientific Article Writing, 5 Minute Professor (hosted by CCPAC); Colour Hunt, Album Cover and Movie Poster Design (hosted by CCPS); Defend the Character (hosted by CCDS); and Where Words Bloom, Canvas of Tales, Rewrite the History and Flip the Script (hosted by The Muses). Science Fiction Writing and AI Poster Design also run online."
+    a: "The Carnaval hosts eighteen segments across group, solo and online formats: National Debate Fest, Physics Auction and English Team Quiz (group); Physics Olympiad, English Olympiad, Macro Photography and Rubik’s Cube (solo, on-ground); and Chess Tournament, Scientific Article Writing, 5 Minute Professor (hosted by CCPAC); Colour Hunt, Album Cover and Movie Poster Design (hosted by CCPS); Defend the Character (hosted by CCDS); and Where Words Bloom, Canvas of Tales, Rewrite the History and Flip the Script (hosted by The Muses). Science Fiction Writing and AI Poster Design also run online."
   },
   {
     q: "How do I register for the festival?",

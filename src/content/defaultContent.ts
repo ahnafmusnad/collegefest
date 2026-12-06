@@ -154,6 +154,18 @@ export interface AnnouncementSettings {
   text: string;
   link?: string;
   linkLabel?: string;
+  /**
+   * When true the ribbon's link opens an on-site notice popup (styled like the
+   * segment decree) instead of navigating away. The popup reads `title`,
+   * `body`, `details` and `link`.
+   */
+  popup?: boolean;
+  /** Heading of the popup. Falls back to the ribbon text. */
+  title?: string;
+  /** Body copy of the popup. Falls back to the ribbon text. */
+  body?: string;
+  /** Optional "one per line" bullet details shown inside the popup. */
+  details?: string[];
 }
 
 export interface Adjudicator {
@@ -333,7 +345,7 @@ export function buildDefaultContent(): SiteContent {
       defaultSnow: 'gentle',
       colors: { ...EMPTY_THEME_COLORS },
     },
-    announcement: { show: false, text: '', link: '', linkLabel: '' },
+    announcement: { show: false, text: '', link: '', linkLabel: '', popup: false, title: '', body: '', details: [] },
     qna: structuredClone(DEFAULT_QNA_SETTINGS),
   };
   return structuredClone(defaults);
@@ -341,7 +353,7 @@ export function buildDefaultContent(): SiteContent {
 
 /** Trials retired when the online segments were rewritten. Finding either one
  *  in a published snapshot means the document predates that rewrite. */
-const RETIRED_SEGMENT_IDS = new Set(['seg-story-writing', 'seg-beyond-the-matrics']);
+const RETIRED_SEGMENT_IDS = new Set(['seg-story-writing', 'seg-beyond-the-matrics', 'seg-treasure-hunt']);
 
 /** The club presenting each online trial, announced Dec 2026. Applied once to
  *  any trial whose snapshot has no host recorded, so the committee's own
@@ -913,7 +925,7 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       // Replace the old factory list (which may have a previously synced count)
       // with evergreen copy; custom FAQ answers remain editable.
       a: syncSegmentCountInText(
-        /^The Carnaval hosts .+ segments across group, solo and online formats: National Debate Fest, Physics Auction, English Team Quiz and Treasure Hunt \(group\);/i.test(faq.a)
+        /^The Carnaval hosts .+ segments across group, solo and online formats: National Debate Fest, Physics Auction, English Team Quiz/i.test(faq.a)
           ? 'Explore the Segments page for the current group, solo and online competitions.'
           : faq.a,
         liveSegmentCount
