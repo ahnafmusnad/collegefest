@@ -209,6 +209,8 @@ export interface SiteContent {
   onlineWritingRulesMigrationDone?: boolean;
   /** Marks the one-time fill of the announced Album Cover rules. */
   albumCoverRulesMigrationDone?: boolean;
+  /** Marks the one-time naming of the club host behind every online trial. */
+  onlineHostMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -305,6 +307,7 @@ export function buildDefaultContent(): SiteContent {
     chessOnlineMigrationDone: true,
     onlineWritingRulesMigrationDone: true,
     albumCoverRulesMigrationDone: true,
+    onlineHostMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -336,6 +339,25 @@ export function buildDefaultContent(): SiteContent {
 /** Trials retired when the online segments were rewritten. Finding either one
  *  in a published snapshot means the document predates that rewrite. */
 const RETIRED_SEGMENT_IDS = new Set(['seg-story-writing', 'seg-beyond-the-matrics']);
+
+/** The club presenting each online trial, announced Dec 2026. Applied once to
+ *  any trial whose snapshot has no host recorded, so the committee's own
+ *  later host edits are never overwritten. */
+const ONLINE_HOST_BY_ID: Record<string, string> = {
+  'seg-chess': 'ccpac',
+  'seg-scientific-article-writing': 'ccpac',
+  'seg-five-minute-professor': 'ccpac',
+  'seg-colour-hunt': 'ccps',
+  'seg-album-cover': 'ccps',
+  'seg-movie-poster-design': 'ccps',
+  'seg-ai-poster-design': 'ccps',
+  'seg-defend-the-character': 'ccds',
+  'seg-science-fiction-writing': 'muses',
+  'seg-where-words-bloom': 'muses',
+  'seg-canvas-of-tales': 'muses',
+  'seg-rewrite-the-history': 'muses',
+  'seg-flip-the-script': 'muses',
+};
 
 /** Factory order of segment IDs — the canonical running order. */
 const FACTORY_SEGMENT_ORDER = FEST_SEGMENTS.map((s) => s.id);
@@ -752,6 +774,28 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       });
     }
     out.albumCoverRulesMigrationDone = true;
+  }
+
+  // Name the real club behind every online trial once. A snapshot published
+  // before the hosts were announced carries blank houseIds, which used to
+  // render as "Organizing Committee"; fill only those, so a committee host
+  // edit already in the snapshot always wins. Trials missing from an older
+  // snapshot entirely (e.g. Scientific Article Writing) are added too.
+  if (!out.onlineHostMigrationDone) {
+    const hasSegment = (id: string) => out.segments.some((segment) => segment.id === id);
+    const missing = FEST_SEGMENTS.filter(
+      (segment) => Boolean(ONLINE_HOST_BY_ID[segment.id]) && !hasSegment(segment.id)
+    );
+    if (missing.length > 0) {
+      out.segments.push(...missing.map((segment) => structuredClone(segment)));
+      out.segments.sort((a, b) => segmentOrderIndex(a.id) - segmentOrderIndex(b.id));
+    }
+    out.segments = out.segments.map((segment) => {
+      const host = ONLINE_HOST_BY_ID[segment.id];
+      const hasHost = Boolean(segment.houseId?.trim());
+      return host && !hasHost ? { ...segment, houseId: host } : segment;
+    });
+    out.onlineHostMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots

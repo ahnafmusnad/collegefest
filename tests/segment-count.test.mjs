@@ -7,19 +7,19 @@ const { buildDefaultContent, normalizeContent } = await import(`data:text/javasc
 
 test('segment count follows deletions and subsequent publishes', () => {
   const doc = normalizeContent(buildDefaultContent());
-  doc.seo.pages.segments.title = '20 competition segments';
+  doc.seo.pages.segments.title = '21 competition segments';
   doc.segments = doc.segments.filter(s => s.title !== 'Treasure Hunt');
   const updated = normalizeContent(doc);
-  assert.equal(updated.segments.length, 19);
-  assert.match(updated.pageHeroes.segments.description, /19 trials/i);
-  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /19 trials/i);
-  assert.match(updated.seo.pages.segments.title, /19 competition segments/i);
+  assert.equal(updated.segments.length, 20);
+  assert.match(updated.pageHeroes.segments.description, /20 trials/i);
+  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /20 trials/i);
+  assert.match(updated.seo.pages.segments.title, /20 competition segments/i);
   assert.doesNotMatch(updated.faqs.find(f => /what segments/i.test(f.q)).a, /Treasure Hunt/i);
   assert.doesNotMatch(updated.seo.pages.segments.description, /Treasure Hunt/i);
   updated.segments.pop();
   const again = normalizeContent(updated);
-  assert.match(again.pageHeroes.segments.description, /18 trials/i);
-  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /18 trials/i);
+  assert.match(again.pageHeroes.segments.description, /19 trials/i);
+  assert.match(again.realmNodes.find(n => n.page === 'segments').blurb, /19 trials/i);
 });
 
 test('handles zero, larger counts, and custom FAQ text', () => {
@@ -185,7 +185,7 @@ test('online roster migrates once and remains editable', () => {
   doc.segments.push({ ...doc.segments[0], id: 'old-online', title: 'Old online contest', segmentGroup: 'online' });
   const migrated = normalizeContent(doc);
   const online = migrated.segments.filter(s => s.segmentGroup === 'online');
-  assert.deepEqual(online.map(s => s.title), ['Colour Hunt', 'Chess Tournament', 'Science Fiction Writing', '5 Minute Professor', 'Movie Poster Design', 'AI Poster Design', 'Where Words Bloom', 'Flip the Script', 'Defend the Character', 'Canvas of Tales', 'Rewrite the History', 'Album Cover']);
+  assert.deepEqual(online.map(s => s.title), ['Colour Hunt', 'Chess Tournament', 'Science Fiction Writing', '5 Minute Professor', 'Scientific Article Writing', 'Movie Poster Design', 'AI Poster Design', 'Where Words Bloom', 'Flip the Script', 'Defend the Character', 'Canvas of Tales', 'Rewrite the History', 'Album Cover']);
   for (const segment of online) {
     assert.equal(segment.venue, segment.id === 'seg-chess' ? 'Online' : segment.id === 'seg-five-minute-professor' ? 'Online meeting' : 'Online Submission');
     assert.equal(segment.date, 'December 25–26, 2026');
@@ -196,6 +196,7 @@ test('online roster migrates once and remains editable', () => {
       'seg-five-minute-professor',
       'seg-colour-hunt',
       'seg-science-fiction-writing',
+      'seg-scientific-article-writing',
       'seg-where-words-bloom',
       'seg-canvas-of-tales',
       'seg-rewrite-the-history',
@@ -218,24 +219,24 @@ test('online roster migrates once and remains editable', () => {
 test('new roster count matches every synced count and does not restore deleted group segments', () => {
   const doc = buildDefaultContent();
   doc.onlineRosterMigrationDone = false;
-  doc.seo.pages.segments.title = '20 competition segments';
-  doc.seo.pages.home.description = '20 segments';
+  doc.seo.pages.segments.title = '21 competition segments';
+  doc.seo.pages.home.description = '21 segments';
   doc.segments = doc.segments.filter(s => s.id !== 'seg-treasure-hunt');
   doc.segments.push({ ...doc.segments[0], id: 'seg-story-writing', title: 'Retired online', segmentGroup: 'online' });
   const updated = normalizeContent(doc);
-  assert.equal(updated.segments.length, 19);
+  assert.equal(updated.segments.length, 20);
   assert.equal(updated.segments.some(s => s.id === 'seg-treasure-hunt'), false);
-  assert.match(updated.pageHeroes.segments.description, /19 trials/i);
-  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /19 trials/i);
-  assert.match(updated.seo.pages.segments.title, /19 competition segments/i);
-  assert.match(updated.seo.pages.home.description, /19 segments/i);
+  assert.match(updated.pageHeroes.segments.description, /20 trials/i);
+  assert.match(updated.realmNodes.find(n => n.page === 'segments').blurb, /20 trials/i);
+  assert.match(updated.seo.pages.segments.title, /20 competition segments/i);
+  assert.match(updated.seo.pages.home.description, /20 segments/i);
   const quote = updated.smallCouncil.find(m => /one grand design/i.test(m.quote));
-  assert.match(quote.quote, /19 trials/i);
+  assert.match(quote.quote, /20 trials/i);
   updated.segments = updated.segments.filter(s => s.id !== 'seg-album-cover');
   const next = normalizeContent(updated);
-  assert.equal(next.segments.length, 18);
-  assert.match(next.pageHeroes.segments.description, /18 trials/i);
-  assert.match(next.seo.pages.segments.title, /18 competition segments/i);
+  assert.equal(next.segments.length, 19);
+  assert.match(next.pageHeroes.segments.description, /19 trials/i);
+  assert.match(next.seo.pages.segments.title, /19 competition segments/i);
 });
 
 test('five-minute professor rules backfill placeholders once without overwriting customisations or deletions', () => {
@@ -336,4 +337,65 @@ test('announced rulebooks reach stale published snapshots', () => {
   const kept = normalizeContent(edited).segments.find(s => s.id === 'seg-canvas-of-tales');
   assert.deepEqual(kept.rules, ['MY CUSTOM RULE']);
   assert.equal(kept.description, 'My custom blurb');
+});
+
+
+test('every online trial names its club host, and the filler is never a committee', () => {
+  const doc = buildDefaultContent();
+  const online = doc.segments.filter(s => s.segmentGroup === 'online');
+  assert.equal(online.length, 13);
+  const expected = {
+    'seg-chess': 'ccpac',
+    'seg-scientific-article-writing': 'ccpac',
+    'seg-five-minute-professor': 'ccpac',
+    'seg-colour-hunt': 'ccps',
+    'seg-album-cover': 'ccps',
+    'seg-movie-poster-design': 'ccps',
+    'seg-ai-poster-design': 'ccps',
+    'seg-defend-the-character': 'ccds',
+    'seg-science-fiction-writing': 'muses',
+    'seg-where-words-bloom': 'muses',
+    'seg-canvas-of-tales': 'muses',
+    'seg-rewrite-the-history': 'muses',
+    'seg-flip-the-script': 'muses',
+  };
+  for (const [id, host] of Object.entries(expected)) {
+    assert.equal(online.find(s => s.id === id)?.houseId, host, `${id} should be hosted by ${host}`);
+  }
+  // No trial falls back to a made-up committee name.
+  for (const segment of online) {
+    assert.ok(segment.houseId.trim(), `${segment.id} must name a host`);
+    assert.ok(doc.houses.some(h => h.id === segment.houseId), `${segment.id} host must be a real club`);
+  }
+});
+
+test('a published snapshot with blank hosts is filled once and later edits win', () => {
+  const doc = buildDefaultContent();
+  doc.onlineHostMigrationDone = false;
+  for (const id of ['seg-chess', 'seg-album-cover', 'seg-defend-the-character']) {
+    doc.segments.find(s => s.id === id).houseId = '';
+  }
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.segments.find(s => s.id === 'seg-chess').houseId, 'ccpac');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-album-cover').houseId, 'ccps');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-defend-the-character').houseId, 'ccds');
+  assert.equal(migrated.onlineHostMigrationDone, true);
+
+  // A later committee edit is never overwritten by the one-time backfill.
+  migrated.segments.find(s => s.id === 'seg-chess').houseId = 'muses';
+  assert.equal(normalizeContent(migrated).segments.find(s => s.id === 'seg-chess').houseId, 'muses');
+});
+
+test('a snapshot missing Scientific Article Writing gains it once', () => {
+  const doc = buildDefaultContent();
+  doc.onlineHostMigrationDone = false;
+  doc.segments = doc.segments.filter(s => s.id !== 'seg-scientific-article-writing');
+  const migrated = normalizeContent(doc);
+  const added = migrated.segments.find(s => s.id === 'seg-scientific-article-writing');
+  assert.ok(added, 'the CCPAC science-writing trial is restored');
+  assert.equal(added.houseId, 'ccpac');
+  assert.equal(added.segmentGroup, 'online');
+  // Deleting it afterwards is respected.
+  migrated.segments = migrated.segments.filter(s => s.id !== 'seg-scientific-article-writing');
+  assert.equal(normalizeContent(migrated).segments.some(s => s.id === 'seg-scientific-article-writing'), false);
 });

@@ -16,6 +16,7 @@ import type { Segment, SegmentGroupKey } from '../../types';
 import {
   resolvePreRegisterUrl,
   resolveSegmentGroup,
+  segmentHostLabel,
   SEGMENT_GROUP_OPTIONS,
   SEGMENT_GROUP_META,
 } from '../../utils/segments';
@@ -41,7 +42,10 @@ const GROUP_BADGE: Record<SegmentGroupKey, { icon: React.ReactNode; className: s
 
 export default function SegmentsSection({ draft, patch }: SectionProps) {
   const segments = draft.segments;
-  const houseOptions = draft.houses.map((h) => ({ value: h.id, label: h.shortName || h.name }));
+  const houseOptions = [
+    { value: '', label: '— No host yet —' },
+    ...draft.houses.map((h) => ({ value: h.id, label: segmentHostLabel(h.id, draft.houses) })),
+  ];
 
   const update = (i: number, fn: (s: Segment) => void) =>
     patch((d) => fn(d.segments[i]));
@@ -163,7 +167,10 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
                 <Field label="In-world subtitle" hint='Shown under the name, e.g. "The Grand Tourney of Silver Tongues".'>
                   <Text value={seg.gotTitle} onChange={(v) => update(i, (s) => { s.gotTitle = v; })} />
                 </Field>
-                <Field label="Hosted by (house)">
+                <Field
+                  label="Hosted by (house)"
+                  hint="The club presenting this trial. Shown as “Hosted by …”, and it decides which club section the trial sits under on the Online Segments banner."
+                >
                   <Select value={seg.houseId} onChange={(v) => update(i, (s) => { s.houseId = v; })} options={houseOptions} />
                 </Field>
                 <Field label="Category" hint="The subject the trial belongs to — shown as a chip on the rules card.">
