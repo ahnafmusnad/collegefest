@@ -205,6 +205,8 @@ export interface SiteContent {
   chessMigrationDone?: boolean;
   /** Marks the one-time move of the Chess Tournament into Online Segments. */
   chessOnlineMigrationDone?: boolean;
+  /** Marks the one-time fill of the announced online writing & speaking rules. */
+  onlineWritingRulesMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -299,6 +301,7 @@ export function buildDefaultContent(): SiteContent {
     cubeAndColourMigrationDone: true,
     chessMigrationDone: true,
     chessOnlineMigrationDone: true,
+    onlineWritingRulesMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -673,6 +676,41 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       };
     });
     out.colourHuntRulesMigrationDone = true;
+  }
+
+  // Fill the announced rules for the online writing & speaking trials once.
+  // Only untouched placeholders are upgraded, so committee edits always win.
+  if (!out.onlineWritingRulesMigrationDone) {
+    const isPlaceholder = (text?: string) =>
+      !text?.trim() || text.trim() === 'Details to be announced.' || /^tba?d?$/i.test(text.trim());
+    out.segments = out.segments.map(segment => {
+      const factory = FACTORY_SEGMENTS_BY_ID.get(segment.id);
+      if (!factory) return segment;
+      if (
+        ![
+          'seg-science-fiction-writing',
+          'seg-where-words-bloom',
+          'seg-canvas-of-tales',
+          'seg-rewrite-the-history',
+          'seg-flip-the-script',
+        ].includes(segment.id)
+      ) {
+        return segment;
+      }
+      return {
+        ...segment,
+        description: isPlaceholder(segment.description) ? factory.description : segment.description,
+        rules: segment.rules?.length ? segment.rules : [...factory.rules],
+        judgingCriteria: segment.judgingCriteria?.length
+          ? segment.judgingCriteria
+          : [...factory.judgingCriteria],
+        detailSections: segment.detailSections?.length
+          ? segment.detailSections
+          : structuredClone(factory.detailSections),
+        duration: segment.duration?.trim() ? segment.duration : factory.duration,
+      };
+    });
+    out.onlineWritingRulesMigrationDone = true;
   }
 
   // Keep segment counts & factual copy aligned even on older Supabase snapshots
