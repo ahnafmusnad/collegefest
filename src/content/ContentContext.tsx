@@ -102,6 +102,11 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('festDatesMigrationDone' in stored)) {
     merged.festDatesMigrationDone = false;
   }
+  // The fest page's days must be rebuilt on snapshots that still list retired
+  // trials, so the marker cannot be inherited from the factory defaults.
+  if (!stored || typeof stored !== 'object' || !('scheduleRebuildMigrationDone' in stored)) {
+    merged.scheduleRebuildMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
