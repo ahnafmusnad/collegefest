@@ -1605,6 +1605,27 @@
 .council-track[data-free="1"] { scroll-snap-type: none; }
 .council-slide { scroll-snap-align: center; scroll-snap-stop: always; }
 
+/* Adjudicator reel — same mechanics as the council track: symmetric gutters
+   let the first and last copies sit dead centre. Card widths are 180px
+   (mobile) / 232px (md+), so the gutter is half a card plus its neighbours. */
+.adj-track {
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  padding-inline: calc(50% - 90px);
+}
+@media (min-width: 768px) {
+  .adj-track { padding-inline: calc(50% - 116px); }
+}
+.adj-slide { scroll-snap-align: center; scroll-snap-stop: always; }
+
+/* Cards dissolve at the reel's left and right edges. Masking the track (instead
+   of painting a gradient over it) keeps the fade correct over the translucent
+   stone panel, whatever is behind it. */
+.adj-edge-fade {
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 6%, #000 94%, transparent 100%);
+}
+
 
 /* ===== Sorting Trial Banner =====
    No solid fill — the checkered ceremony floor now sits transparent over
