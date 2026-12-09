@@ -508,12 +508,19 @@ test('chess format update reaches old snapshots once and keeps committee edits',
     { title: 'Playoffs', items: ['Semi-Final 1: Player 1 vs Player 3.', 'Semi-Final 2: Player 2 vs Player 4.', 'Time control: 10 minutes with a 10-second increment per move.', 'The winners advance to the Grand Final.'] },
     { title: 'Grand Final', items: ['The two semi-final winners compete for the championship.', 'Time control: 15 minutes with a 10-second increment per move.', 'The winner is crowned Chess Tournament Champion.'] },
   ];
-  doc.chessFormatMigrationDone = false;
+  doc.chessFormatV2MigrationDone = false;
   const migrated = normalizeContent(doc);
   assert.deepEqual(migrated.segments.find(s => s.id === 'seg-chess').detailSections, factory);
-  assert.equal(migrated.chessFormatMigrationDone, true);
+  assert.equal(migrated.chessFormatV2MigrationDone, true);
+  const tweaked = buildDefaultContent();
+  tweaked.segments.find(s => s.id === 'seg-chess').detailSections = [{ title: 'Knockout', items: ['64 participants, edited copy.'] }];
+  tweaked.segments.find(s => s.id === 'seg-chess').rules = ['A total of 60 matches will be played.', 'Be on time.'];
+  tweaked.chessFormatV2MigrationDone = false;
+  const cleaned = normalizeContent(tweaked).segments.find(s => s.id === 'seg-chess');
+  assert.deepEqual(cleaned.detailSections, factory);
+  assert.deepEqual(cleaned.rules, ['Be on time.']);
   const edited = buildDefaultContent();
   edited.segments.find(s => s.id === 'seg-chess').detailSections = [{ title: 'Custom', items: ['Committee copy'] }];
-  edited.chessFormatMigrationDone = false;
+  edited.chessFormatV2MigrationDone = false;
   assert.equal(normalizeContent(edited).segments.find(s => s.id === 'seg-chess').detailSections[0].title, 'Custom');
 });
