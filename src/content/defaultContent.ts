@@ -231,6 +231,8 @@ export interface SiteContent {
   chessFormatV2MigrationDone?: boolean;
   /** Marks the one-time fill of the announced Movie Poster Design rules. */
   moviePosterRulesMigrationDone?: boolean;
+  /** Marks the one-time fill of the announced Defend the Character rules. */
+  defendCharacterRulesMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -332,6 +334,7 @@ export function buildDefaultContent(): SiteContent {
     scheduleRebuildMigrationDone: true,
     chessFormatV2MigrationDone: true,
     moviePosterRulesMigrationDone: true,
+    defendCharacterRulesMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -952,6 +955,33 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       });
     }
     out.moviePosterRulesMigrationDone = true;
+  }
+
+  // Fill the announced Defend the Character rulebook once. Only untouched
+  // placeholders are upgraded, so committee edits always win.
+  if (!out.defendCharacterRulesMigrationDone) {
+    const factory = FACTORY_SEGMENTS_BY_ID.get('seg-defend-the-character');
+    const isPlaceholder = (text?: string) =>
+      !text?.trim() || text.trim() === 'Details to be announced.' || /^tba?d?$/i.test(text.trim());
+    if (factory) {
+      out.segments = out.segments.map((segment) => {
+        if (segment.id !== factory.id) return segment;
+        const tags = segment.tags ?? [];
+        return {
+          ...segment,
+          description: isPlaceholder(segment.description) ? factory.description : segment.description,
+          rules: segment.rules?.length ? segment.rules : [...factory.rules],
+          detailSections: segment.detailSections?.length
+            ? segment.detailSections
+            : structuredClone(factory.detailSections),
+          judgingCriteria: segment.judgingCriteria?.length
+            ? segment.judgingCriteria
+            : [...factory.judgingCriteria],
+          tags: tags.length <= 1 && tags.every((tag) => /^online$/i.test(tag)) ? [...factory.tags] : tags,
+        };
+      });
+    }
+    out.defendCharacterRulesMigrationDone = true;
   }
 
   // The Main Gate stopped hosting the retired Treasure Hunt; drop it from any

@@ -653,10 +653,30 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 26–27, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
-    tags: ['Online'],
+    description:
+      'Every character has a reason. Take on a controversial act from a film, novel, or series, and make the case for why it makes sense. Villain or just misunderstood?',
+    rules: [
+      'Each participant will be given a brief backstory of a character from a film, novel, or series.',
+      'A description of the controversial act the character commits will follow.',
+      'Participants must present a defense of the character in no more than 300 words.',
+      'Responses should not deny or overlook the act in question.',
+      'Characters are assigned by the organizers and cannot be chosen by participants.',
+    ],
+    detailSections: [
+      {
+        title: 'Building Your Defense',
+        items: [
+          'Explain the circumstances, motivations, and background that led the character to the act.',
+          'Make a reasoned case for why the character’s choice may be understood.',
+        ],
+      },
+    ],
+    judgingCriteria: [
+      'Strength and clarity of the argument',
+      'Effective use of the character’s backstory',
+      'Overall persuasiveness',
+    ],
+    tags: ['Online', 'Writing', 'Argument'],
     isFeatured: false
   },
   {
