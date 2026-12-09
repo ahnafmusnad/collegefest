@@ -660,22 +660,12 @@ export const FEST_SEGMENTS: Segment[] = [
       'A description of the controversial act the character commits will follow.',
       'Participants must present a defense of the character in no more than 300 words.',
       'Responses should not deny or overlook the act in question.',
+      'Participants should explain the circumstances, motivations, and background that led the character to the act.',
+      'Participants should make a reasoned case for why the character’s choice may be understood.',
+      'Entries will be evaluated on the strength and clarity of the argument, effective use of the character’s backstory, and overall persuasiveness.',
       'Characters are assigned by the organizers and cannot be chosen by participants.',
     ],
-    detailSections: [
-      {
-        title: 'Building Your Defense',
-        items: [
-          'Explain the circumstances, motivations, and background that led the character to the act.',
-          'Make a reasoned case for why the character’s choice may be understood.',
-        ],
-      },
-    ],
-    judgingCriteria: [
-      'Strength and clarity of the argument',
-      'Effective use of the character’s backstory',
-      'Overall persuasiveness',
-    ],
+    judgingCriteria: [],
     tags: ['Online', 'Writing', 'Argument'],
     isFeatured: false
   },
