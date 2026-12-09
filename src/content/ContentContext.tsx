@@ -107,6 +107,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('scheduleRebuildMigrationDone' in stored)) {
     merged.scheduleRebuildMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('chessFormatMigrationDone' in stored)) {
+    merged.chessFormatMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 

@@ -495,3 +495,24 @@ test('a snapshot whose schedule still lists Treasure Hunt is rebuilt once', () =
   const later = normalizeContent(rebuilt);
   assert.ok(later.schedule[1].events.some(e => e.title === 'Guest Performance'));
 });
+
+test('chess format update reaches old snapshots once and keeps committee edits', () => {
+  const doc = buildDefaultContent();
+  const factory = structuredClone(doc.segments.find(s => s.id === 'seg-chess').detailSections);
+  assert.match(factory[0].items.join(' '), /Chess\.com/);
+  assert.match(factory[1].items.join(' '), /December 27/);
+  const chess = doc.segments.find(s => s.id === 'seg-chess');
+  chess.detailSections = [
+    { title: 'Knockout Stage', items: ['64 participants compete in a knockout format.', 'A total of 60 matches will be played; four players qualify for the playoffs.', 'Time control: 5 minutes with a 5-second increment per move.'] },
+    { title: 'Playoffs', items: ['Semi-Final 1: Player 1 vs Player 3.', 'Semi-Final 2: Player 2 vs Player 4.', 'Time control: 10 minutes with a 10-second increment per move.', 'The winners advance to the Grand Final.'] },
+    { title: 'Grand Final', items: ['The two semi-final winners compete for the championship.', 'Time control: 15 minutes with a 10-second increment per move.', 'The winner is crowned Chess Tournament Champion.'] },
+  ];
+  doc.chessFormatMigrationDone = false;
+  const migrated = normalizeContent(doc);
+  assert.deepEqual(migrated.segments.find(s => s.id === 'seg-chess').detailSections, factory);
+  assert.equal(migrated.chessFormatMigrationDone, true);
+  const edited = buildDefaultContent();
+  edited.segments.find(s => s.id === 'seg-chess').detailSections = [{ title: 'Custom', items: ['Committee copy'] }];
+  edited.chessFormatMigrationDone = false;
+  assert.equal(normalizeContent(edited).segments.find(s => s.id === 'seg-chess').detailSections[0].title, 'Custom');
+});

@@ -449,16 +449,18 @@ export const FEST_SEGMENTS: Segment[] = [
     description: 'Every move matters. Every second counts. Only the sharpest mind will prevail. Get ready to showcase your strategic thinking and compete for the ultimate Chess Champion title. The final checkmate awaits. Bring your best strategies, stay focused, and remember — in chess, one move can change everything.',
     detailSections: [
       {
-        title: 'Knockout Stage',
+        title: 'Preliminary & Quarter-Finals',
         items: [
+          'Held online on Chess.com.',
           '64 participants compete in a knockout format.',
-          'A total of 60 matches will be played; four players qualify for the playoffs.',
+          'A total of 60 matches will be played; four players qualify for the semi-finals.',
           'Time control: 5 minutes with a 5-second increment per move.',
         ],
       },
       {
-        title: 'Playoffs',
+        title: 'Semi-Finals (Playoffs)',
         items: [
+          'Held on December 27, 2026, at the event venue on fest day.',
           'Semi-Final 1: Player 1 vs Player 3.',
           'Semi-Final 2: Player 2 vs Player 4.',
           'Time control: 10 minutes with a 10-second increment per move.',
@@ -468,6 +470,7 @@ export const FEST_SEGMENTS: Segment[] = [
       {
         title: 'Grand Final',
         items: [
+          'Held on December 27, 2026, at the event venue on fest day.',
           'The two semi-final winners compete for the championship.',
           'Time control: 15 minutes with a 10-second increment per move.',
           'The winner is crowned Chess Tournament Champion.',

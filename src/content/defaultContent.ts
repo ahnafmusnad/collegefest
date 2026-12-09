@@ -227,6 +227,8 @@ export interface SiteContent {
   festDatesMigrationDone?: boolean;
   /** Marks the one-time rebuild of the fest schedule to the announced day plan. */
   scheduleRebuildMigrationDone?: boolean;
+  /** Marks the one-time update of the Chess Tournament's online/on-site format. */
+  chessFormatMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -326,6 +328,7 @@ export function buildDefaultContent(): SiteContent {
     onlineHostMigrationDone: true,
     festDatesMigrationDone: true,
     scheduleRebuildMigrationDone: true,
+    chessFormatMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -899,6 +902,49 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       return structuredClone(factoryDay);
     });
     out.scheduleRebuildMigrationDone = true;
+  }
+
+  // Announce where each chess round is played once. Only the untouched old
+  // format is replaced, so a committee edit to the tournament always wins.
+  if (!out.chessFormatMigrationDone) {
+    const factory = FACTORY_SEGMENTS_BY_ID.get('seg-chess');
+    const OLD_CHESS_SECTIONS = [
+      {
+        title: 'Knockout Stage',
+        items: [
+          '64 participants compete in a knockout format.',
+          'A total of 60 matches will be played; four players qualify for the playoffs.',
+          'Time control: 5 minutes with a 5-second increment per move.',
+        ],
+      },
+      {
+        title: 'Playoffs',
+        items: [
+          'Semi-Final 1: Player 1 vs Player 3.',
+          'Semi-Final 2: Player 2 vs Player 4.',
+          'Time control: 10 minutes with a 10-second increment per move.',
+          'The winners advance to the Grand Final.',
+        ],
+      },
+      {
+        title: 'Grand Final',
+        items: [
+          'The two semi-final winners compete for the championship.',
+          'Time control: 15 minutes with a 10-second increment per move.',
+          'The winner is crowned Chess Tournament Champion.',
+        ],
+      },
+    ];
+    if (factory) {
+      out.segments = out.segments.map((segment) => {
+        if (segment.id !== factory.id) return segment;
+        const sections = segment.detailSections ?? [];
+        const untouched =
+          sections.length === 0 || JSON.stringify(sections) === JSON.stringify(OLD_CHESS_SECTIONS);
+        return untouched ? { ...segment, detailSections: structuredClone(factory.detailSections) } : segment;
+      });
+    }
+    out.chessFormatMigrationDone = true;
   }
 
   // The Main Gate stopped hosting the retired Treasure Hunt; drop it from any
