@@ -83,8 +83,8 @@ test('chess migrates once without re-adding deleted or duplicating custom entrie
   const doc = buildDefaultContent();
   const chess = doc.segments.find(s => s.id === 'seg-chess');
   assert.equal(chess.segmentGroup, 'online');
-  assert.match(chess.detailSections[0].items.join(' '), /60 matches/);
-  assert.match(chess.detailSections[2].items.join(' '), /15 minutes/);
+  assert.match(chess.detailSections[0].items.join(' '), /Chess\.com/);
+  assert.match(chess.detailSections[1].items.join(' '), /15 minutes/);
   doc.segments = doc.segments.filter(s => s.id !== 'seg-chess');
   doc.chessMigrationDone = false;
   const migrated = normalizeContent(doc);
@@ -119,7 +119,7 @@ test('chess tournament moves online once, replacing the placeholder and keeping 
   assert.equal(moved.date, 'December 26, 2026');
   assert.equal(moved.entryFee, '50 TK');
   assert.equal(moved.description, 'Custom chess copy');
-  assert.match(moved.detailSections[0].items.join(' '), /60 matches/);
+  assert.match(moved.detailSections[0].items.join(' '), /Chess\.com/);
   assert.equal(migrated.chessOnlineMigrationDone, true);
   // Later admin decisions stick: a deleted chess is never revived again.
   migrated.segments = migrated.segments.filter(s => s.id !== 'seg-chess');
@@ -499,8 +499,9 @@ test('a snapshot whose schedule still lists Treasure Hunt is rebuilt once', () =
 test('chess format update reaches old snapshots once and keeps committee edits', () => {
   const doc = buildDefaultContent();
   const factory = structuredClone(doc.segments.find(s => s.id === 'seg-chess').detailSections);
-  assert.match(factory[0].items.join(' '), /Chess\.com/);
-  assert.match(factory[1].items.join(' '), /December 27/);
+  assert.equal(factory.length, 2);
+  assert.match(factory[0].items.join(' '), /27th December/);
+  assert.doesNotMatch(JSON.stringify(factory), /60 matches/);
   const chess = doc.segments.find(s => s.id === 'seg-chess');
   chess.detailSections = [
     { title: 'Knockout Stage', items: ['64 participants compete in a knockout format.', 'A total of 60 matches will be played; four players qualify for the playoffs.', 'Time control: 5 minutes with a 5-second increment per move.'] },
