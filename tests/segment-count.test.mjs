@@ -201,6 +201,7 @@ test('online roster migrates once and remains editable', () => {
       'seg-rewrite-the-history',
       'seg-flip-the-script',
       'seg-album-cover',
+      'seg-movie-poster-design',
     ];
     if (!announced.includes(segment.id)) assert.deepEqual(segment.rules, []);
     else assert.ok(segment.rules.length > 0, `${segment.id} should ship its announced rules`);
@@ -523,4 +524,19 @@ test('chess format update reaches old snapshots once and keeps committee edits',
   edited.segments.find(s => s.id === 'seg-chess').detailSections = [{ title: 'Custom', items: ['Committee copy'] }];
   edited.chessFormatV2MigrationDone = false;
   assert.equal(normalizeContent(edited).segments.find(s => s.id === 'seg-chess').detailSections[0].title, 'Custom');
+});
+
+test('movie poster rules fill an old placeholder snapshot once and keep edits', () => {
+  const doc = buildDefaultContent();
+  const factory = structuredClone(doc.segments.find(s => s.id === 'seg-movie-poster-design'));
+  assert.equal(factory.rules.length, 6);
+  const poster = doc.segments.find(s => s.id === factory.id);
+  Object.assign(poster, { description: 'Details to be announced.', rules: [], tags: ['Online'] });
+  doc.moviePosterRulesMigrationDone = false;
+  const migrated = normalizeContent(doc);
+  const item = migrated.segments.find(s => s.id === factory.id);
+  assert.deepEqual(item.rules, factory.rules);
+  assert.equal(item.description, factory.description);
+  item.rules = ['Committee rule'];
+  assert.deepEqual(normalizeContent(migrated).segments.find(s => s.id === factory.id).rules, ['Committee rule']);
 });

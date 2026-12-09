@@ -543,10 +543,17 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 26–27, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
+    description: 'Design your own original poster for a movie that has already been officially released.',
+    rules: [
+      'Published films only: the poster must be for a movie that has already been officially released.',
+      'Original work: all artwork and design must be your own; no copied or unlicensed material.',
+      'One entry per person: submit a single JPG or PNG file (portrait orientation, under 10 MB, 27 × 40 inches).',
+      'Required elements: include the movie title, a tagline, and a main image.',
+      'Appropriate content: no hateful, violent, or explicit material.',
+      'Selected entries will be exhibited on event days.',
+    ],
     judgingCriteria: [],
-    tags: ['Online'],
+    tags: ['Online', 'Design', 'Poster'],
     isFeatured: false
   },
   {
