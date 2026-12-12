@@ -1,6 +1,6 @@
 import { SHOW_PRE_REGISTRATION_BUTTONS } from '../content/preRegistration';
 import React from 'react';
-import { PageType, ClubHouse } from '../types';
+import { PageType, ClubHouse, Segment } from '../types';
 import { useContent } from '../content/ContentContext';
 import { Reveal } from '../components/Reveal';
 import { TiltCard } from '../components/TiltCard';
@@ -29,6 +29,7 @@ interface HomeProps {
   onNavigate: (page: PageType) => void;
   onNavigateToGroupSegments: () => void;
   onOpenSortingQuiz: () => void;
+  onOpenRulesModal: (segment: Segment) => void;
   /** Opens the house archive modal (rendered at the App root, above the navbar). */
   onOpenLore: (house: ClubHouse) => void;
   userPledgedHouse: ClubHouse | null;
@@ -38,6 +39,7 @@ export const Home: React.FC<HomeProps> = ({
   onNavigate,
   onNavigateToGroupSegments,
   onOpenSortingQuiz,
+  onOpenRulesModal,
   onOpenLore,
   userPledgedHouse
 }) => {
@@ -405,7 +407,7 @@ export const Home: React.FC<HomeProps> = ({
                 maxTilt={4}
                 scale={1.015}
                 baseShadowClassName="none"
-                onClick={() => onNavigate('segments')}
+                onClick={() => onOpenRulesModal(segment)}
                 className="seg-wrap group relative h-full cursor-pointer"
               >
                 <div className="seg-card h-full">
