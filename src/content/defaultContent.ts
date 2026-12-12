@@ -212,6 +212,9 @@ export interface SiteContent {
   colourHuntRulesMigrationDone?: boolean;
   adjudicators: Adjudicator[];
   adjudicatorsEnabled: boolean;
+  /** Council IDs whose two portrait slots have already been backfilled. */
+  migratedPortraitIds?: string[];
+  rajarshiPortraitMigrationDone?: boolean; // Legacy single-portrait marker.
   /** One-time migration marker, retained in published snapshots. */
   cubeAndColourMigrationDone?: boolean;
   chessMigrationDone?: boolean;
@@ -463,6 +466,45 @@ const syncSegmentCountInText = (text: string, count: number): string => {
   );
 };
 
+// Match the original club placeholder and the stable council ID. A committee
+// member may have reordered, renamed or removed people since the last publish.
+const PORTRAIT_SLOTS = [
+  { houseId: 'ccpac', slot: 'president', councilId: 'council-10' },
+  { houseId: 'muses', slot: 'president', councilId: 'council-12' },
+  { houseId: 'muses', slot: 'member-1', councilId: 'council-13' },
+  { houseId: 'muses', slot: 'member-2', councilId: 'council-5' },
+  { houseId: 'ccds', slot: 'member-1', councilId: 'council-8' },
+  { houseId: 'ccpac', slot: 'member-3', councilId: 'council-14' },
+];
+
+function backfillHousePortraits(doc: SiteContent) {
+  const migrated = new Set(doc.migratedPortraitIds ?? []);
+  if (doc.rajarshiPortraitMigrationDone) migrated.add('council-10');
+  delete doc.rajarshiPortraitMigrationDone;
+
+  for (const { houseId, slot, councilId } of PORTRAIT_SLOTS) {
+    const original = SMALL_COUNCIL.find(m => m.id === councilId);
+    if (!original?.image) continue;
+    const house = doc.houseDetails?.[houseId];
+    const keeper = slot === 'president'
+      ? house?.president
+      : house?.coreMembers?.find(m => m.name?.trim() === original.name);
+    const organizer = doc.smallCouncil?.find(m => m.id === councilId);
+    const placeholder = `/images/houses/${houseId}/${slot}.webp`;
+
+    for (const profile of [keeper, organizer]) {
+      if (profile?.name?.trim() !== original.name) continue;
+      const src = profile.image?.trim();
+      // Fill blanks once so later removals and custom portraits stick.
+      if (src === placeholder || (!src && !migrated.has(councilId))) {
+        profile.image = original.image;
+      }
+    }
+    migrated.add(councilId);
+  }
+  doc.migratedPortraitIds = [...migrated];
+}
+
 /**
  * Makes any stored content snapshot safe to render — run on cached content,
  * freshly fetched published content and before publishing:
@@ -572,6 +614,8 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       }
     });
   }
+
+  backfillHousePortraits(out);
 
   const needsSegmentRewrite = out.segments.some((s) => RETIRED_SEGMENT_IDS.has(s.id));
 

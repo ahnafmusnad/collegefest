@@ -1,4 +1,5 @@
 import { ClubHouse, Segment, SponsorTier, OrganizerMember, FestDaySchedule, CampusLocation } from '../types';
+import { HOUSE_PORTRAITS } from './houseDetails';
 
 export const FEST_METADATA = {
   name: "Carnaval da Chittagong College",
@@ -899,7 +900,7 @@ export const SMALL_COUNCIL: OrganizerMember[] = [
     department: 'Carnaval da Chittagong College',
     houseAllegiance: 'Administrative Vice-President, The Muses',
     quote: 'Every segment, every stall, every banner — the Citadel shall stand ready for the realm’s brightest minds.',
-    image: '',
+    image: HOUSE_PORTRAITS.apurba,
     socials: { email: 'apurbasadjoy99@gmail.com' }
   },
   {
@@ -912,7 +913,7 @@ export const SMALL_COUNCIL: OrganizerMember[] = [
     department: 'Carnaval da Chittagong College',
     houseAllegiance: 'Vice President, CCDS',
     quote: 'Let every raven carry the word — from the first banner raised to the last torch lit, the realm shall know of this Carnaval.',
-    image: '',
+    image: HOUSE_PORTRAITS.azim,
     socials: { email: 'carnavaldactgclg@gmail.com' }
   },
   {
@@ -938,7 +939,7 @@ export const SMALL_COUNCIL: OrganizerMember[] = [
     department: 'Carnaval da Chittagong College',
     houseAllegiance: 'President, CCPAC',
     quote: 'Eighteen trials, one grand design — every bout and every round shall fall in its appointed hour.',
-    image: '',
+    image: HOUSE_PORTRAITS.rajarshi,
     socials: { email: 'carnavaldactgclg@gmail.com' }
   },
   {
@@ -977,7 +978,7 @@ export const SMALL_COUNCIL: OrganizerMember[] = [
     department: 'Carnaval da Chittagong College',
     houseAllegiance: 'President, The Muses',
     quote: 'Every victory, every song, every face in the crowd — this court shall see them written into legend.',
-    image: '',
+    image: HOUSE_PORTRAITS.sudhriti,
     socials: { email: 'carnavaldactgclg@gmail.com' }
   },
   {
@@ -990,7 +991,7 @@ export const SMALL_COUNCIL: OrganizerMember[] = [
     department: 'Carnaval da Chittagong College',
     houseAllegiance: 'Academic Vice-President, The Muses',
     quote: 'A realm is only as strong as its stewardship — every coin shall serve the glory of this gathering.',
-    image: '',
+    image: HOUSE_PORTRAITS.namira,
     socials: { email: 'carnavaldactgclg@gmail.com' }
   },
   {
@@ -1003,7 +1004,7 @@ export const SMALL_COUNCIL: OrganizerMember[] = [
     department: 'Carnaval da Chittagong College',
     houseAllegiance: 'Joint Secretary, CCPAC',
     quote: 'Order at the gates makes joy within the walls — every guest shall pass in peace, and leave with honor.',
-    image: '',
+    image: HOUSE_PORTRAITS.arithra,
     socials: { email: 'carnavaldactgclg@gmail.com' }
   },
   {
