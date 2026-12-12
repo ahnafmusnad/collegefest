@@ -1,3 +1,4 @@
+import { SHOW_PRE_REGISTRATION_BUTTONS } from '../content/preRegistration';
 import React, { useEffect, useState } from 'react';
 import {
   X,
@@ -343,9 +344,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
 
           {/* ── Actions ───────────────────────────────────── */}
           <div className="mt-7 space-y-3 border-t border-[#5bc9d6]/25 pt-5">
-            {(isGroupSegment || registrationOpen) && (
+            {((isGroupSegment && SHOW_PRE_REGISTRATION_BUTTONS) || registrationOpen) && (
               <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                {isGroupSegment &&
+                {SHOW_PRE_REGISTRATION_BUTTONS && isGroupSegment &&
                   (preRegUrl ? (
                     <PreRegisterButton
                       className="w-full sm:flex-1"
