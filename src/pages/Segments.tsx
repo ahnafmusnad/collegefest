@@ -1,3 +1,4 @@
+import { SHOW_PRE_REGISTRATION_BUTTONS } from '../content/preRegistration';
 import React from 'react';
 import { useContent } from '../content/ContentContext';
 import { ClubHouse, Segment, SegmentGroupKey } from '../types';
@@ -244,12 +245,12 @@ const GroupFrameCard: React.FC<{
                   </span>
                 </button>
 
-                <span
+                {SHOW_PRE_REGISTRATION_BUTTONS && <span
                   aria-hidden="true"
                   className="h-5 w-px shrink-0 bg-gradient-to-b from-transparent via-[#d4a459]/35 to-transparent"
-                />
+                />}
 
-                {preRegUrl ? (
+                {SHOW_PRE_REGISTRATION_BUTTONS && (preRegUrl ? (
                   <PreRegisterButton
                     size="sm"
                     href={preRegUrl}
@@ -272,7 +273,7 @@ const GroupFrameCard: React.FC<{
                   >
                     Pre-Register
                   </PreRegisterButton>
-                )}
+                ))}
               </div>
             );
           })}

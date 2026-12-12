@@ -1,3 +1,4 @@
+import { SHOW_PRE_REGISTRATION_BUTTONS } from '../content/preRegistration';
 import React from 'react';
 import { PageType, ClubHouse } from '../types';
 import { useContent } from '../content/ContentContext';
@@ -198,13 +199,13 @@ export const Home: React.FC<HomeProps> = ({
             </Button>
 
             {/* Pre-Register for Group Segments — distinct Crimson & Burnished Gold royal seal */}
-            <PreRegisterButton
+            {SHOW_PRE_REGISTRATION_BUTTONS && <PreRegisterButton
               onClick={() => {
                 onNavigateToGroupSegments();
               }}
             >
               Pre-Register for Group Segments
-            </PreRegisterButton>
+            </PreRegisterButton>}
           </div>
 
           {/* Portal Opening Soon notice (shown while official registration is closed) */}
