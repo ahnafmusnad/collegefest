@@ -456,6 +456,7 @@ export function App() {
               onNavigate={handleNavigate}
               onNavigateToGroupSegments={handleNavigateToGroupSegments}
               onOpenSortingQuiz={() => setSortingQuizOpen(true)}
+              onOpenRulesModal={handleOpenRules}
               onOpenLore={setLoreHouse}
               userPledgedHouse={userPledgedHouse}
             />
