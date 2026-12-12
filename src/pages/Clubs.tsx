@@ -31,6 +31,21 @@ import {
 const ROMAN = ['I', 'II', 'III', 'IV', 'V', 'VI'];
 const PRINT_TILTS = ['-rotate-2', 'rotate-1', '-rotate-1', 'rotate-2', '-rotate-1', 'rotate-1'];
 
+// Concise excerpts from the segment information where no themed title is available.
+const TRIAL_SUMMARIES: Record<string, string> = {
+  'seg-colour-hunt': 'Capture four photographs inspired by your assigned colour.',
+  'seg-science-fiction-writing': 'Build a future, a civilisation, or a machine that does not yet exist.',
+  'seg-five-minute-professor': 'Present a five-minute lecture explaining an assigned physics topic.',
+  'seg-movie-poster-design': 'Design your own original poster for a movie that has already been officially released.',
+  'seg-ai-poster-design': 'Details to be announced.',
+  'seg-where-words-bloom': 'Weave an original poem inspired by a given first line.',
+  'seg-flip-the-script': 'Argue both sides of an assigned topic in a two-minute video speech.',
+  'seg-defend-the-character': 'Make the case for a character’s controversial act.',
+  'seg-canvas-of-tales': 'Transform your interpretation of a given image into an original story.',
+  'seg-rewrite-the-history': 'Write a news report on a historic event as though you were there.',
+  'seg-album-cover': 'Reimagine an album, single or mixtape as your own sleeve art.',
+};
+
 
 
 
@@ -705,7 +720,9 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
                       <Gem className="h-3.5 w-3.5 shrink-0 text-[#5bc9d6]" />
                       <div className="min-w-0 flex-1">
                         <p className="font-cinzel text-[14px] font-bold text-bone">{seg.title}</p>
-                        <p className="font-garamond text-[14px] italic text-bone-dim">&ldquo;{seg.gotTitle}&rdquo;</p>
+                        <p className="font-garamond text-[14px] italic text-bone-dim">
+                          &ldquo;{seg.gotTitle.trim() || TRIAL_SUMMARIES[seg.id] || seg.description}&rdquo;
+                        </p>
                         <p className="mt-1 font-cinzel text-[10px] uppercase tracking-[0.14em] text-ash sm:hidden">
                           {seg.venue} · {seg.date}
                         </p>
@@ -759,7 +776,7 @@ const Clubs: React.FC<ClubsProps> = ({ onNavigate, onPledgeHouse, userPledgedHou
                   <ul>
                     {houseSegments.map((seg) => (
                       <li key={seg.id}>
-                        {seg.title} ({seg.gotTitle}) — {seg.description}
+                        {seg.title}{seg.gotTitle.trim() && ` (${seg.gotTitle})`} — {seg.description}
                       </li>
                     ))}
                   </ul>
