@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
+import sharp from 'sharp';
 
 const bundled = await build({ entryPoints: ['src/content/defaultContent.ts'], bundle: true, platform: 'node', format: 'esm', write: false });
 const { buildDefaultContent, normalizeContent } = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString('base64')}`);
@@ -78,6 +79,59 @@ test('existing Masud profile gains the supplied portrait without overwriting a c
   assert.equal(normalizeContent(doc).adjudicators[0].image, 'https://example.com/custom.jpg');
 });
 
+for (const [name, houseId, slot, councilId] of [
+  ['Rajarshi Das Gupta', 'ccpac', 'president', 'council-10'],
+  ['Sudhriti Paul', 'muses', 'president', 'council-12'],
+  ['Khadiza Nower Namira', 'muses', 'member-1', 'council-13'],
+  ['Apurba Das Joy', 'muses', 'member-2', 'council-5'],
+  ['Ahnaf Azim', 'ccds', 'member-1', 'council-8'],
+  ['Arithra Chowdhury', 'ccpac', 'member-3', 'council-14'],
+]) {
+  test(`${name} shares a square WebP across both cards, including older snapshots`, async () => {
+    const profiles = content => {
+      const house = content.houseDetails[houseId];
+      const keeper = slot === 'president' ? house.president : house.coreMembers.find(m => m.name === name);
+      return [keeper, content.smallCouncil.find(m => m.id === councilId)];
+    };
+    const doc = buildDefaultContent();
+    const portrait = `/images/houses/${houseId}/${name.toLowerCase().replaceAll(' ', '-')}.webp`;
+    const { format, width, height } = await sharp(`public${portrait}`).metadata();
+    assert.equal(format, 'webp');
+    assert.equal(width, height);
+    for (const profile of profiles(doc)) {
+      assert.equal(profile.name, name);
+      assert.equal(profile.image, portrait);
+    }
+
+    const [keeper, organizer] = profiles(doc);
+    keeper.image = `/images/houses/${houseId}/${slot}.webp`;
+    organizer.image = '';
+    doc.houseDetails[houseId].coreMembers.reverse();
+    doc.smallCouncil.reverse();
+    const updated = normalizeContent(doc);
+    for (const profile of profiles(updated)) {
+      assert.equal(profile.image, portrait);
+      profile.image = '';
+    }
+    assert.deepEqual(profiles(normalizeContent(updated)).map(p => p.image), ['', '']);
+  });
+}
+
+test('new portrait uploads respect prior removals, custom photos and renamed profiles', () => {
+  const doc = buildDefaultContent();
+  doc.rajarshiPortraitMigrationDone = true;
+  doc.houseDetails.ccpac.president.image = '';
+  doc.houseDetails.muses.president.image = '/images/custom.webp';
+  const organizer = doc.smallCouncil.find(m => m.id === 'council-8');
+  organizer.name = 'Another organizer';
+  organizer.image = '';
+  doc.smallCouncil.find(m => m.id === 'council-14').image = '';
+  const updated = normalizeContent(doc);
+  assert.equal(updated.houseDetails.ccpac.president.image, '');
+  assert.equal(updated.houseDetails.muses.president.image, '/images/custom.webp');
+  assert.equal(updated.smallCouncil.find(m => m.id === 'council-8').image, '');
+  assert.equal(updated.smallCouncil.find(m => m.id === 'council-14').image, '/images/houses/ccpac/arithra-chowdhury.webp');
+});
 
 test('chess migrates once without re-adding deleted or duplicating custom entries', () => {
   const doc = buildDefaultContent();

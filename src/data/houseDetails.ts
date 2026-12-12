@@ -53,6 +53,16 @@ export interface HouseDetails {
 
 
 
+// Square WebPs shared by the circular house and Small Council cards.
+export const HOUSE_PORTRAITS = {
+  rajarshi: '/images/houses/ccpac/rajarshi-das-gupta.webp',
+  sudhriti: '/images/houses/muses/sudhriti-paul.webp',
+  namira: '/images/houses/muses/khadiza-nower-namira.webp',
+  apurba: '/images/houses/muses/apurba-das-joy.webp',
+  azim: '/images/houses/ccds/ahnaf-azim.webp',
+  arithra: '/images/houses/ccpac/arithra-chowdhury.webp',
+} as const;
+
 export const HOUSE_DETAILS: Record<string, HouseDetails> = {
   /* ─────────────── HOUSE STARK · CCPAC ─────────────── */
   ccpac: {
@@ -80,13 +90,13 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
       name: 'Rajarshi Das Gupta',
       role: 'President, CCPAC',
       title: 'Lord of Winterfell',
-      image: '/images/houses/ccpac/president.webp',
+      image: HOUSE_PORTRAITS.rajarshi,
       quote: 'The universe is the oldest book in the realm — we simply learn to read it together.'
     },
     coreMembers: [
       { name: 'Efaj Mahadi Bhuiyan', role: 'Vice President', title: 'Warden of the North', image: '/images/houses/ccpac/member-1.webp' },
       { name: 'Labib Hasan', role: 'General Secretary', title: 'Maester of the Stars', image: '/images/houses/ccpac/member-2.webp' },
-      { name: 'Arithra Chowdhury', role: 'Joint Secretary', title: 'First Ranger', image: '/images/houses/ccpac/member-3.webp' }
+      { name: 'Arithra Chowdhury', role: 'Joint Secretary', title: 'First Ranger', image: HOUSE_PORTRAITS.arithra }
     ],
     moments: [
       { img: '/images/houses/ccpac/moment-1.webp', title: 'Vigil Under the Stars', caption: 'An observation night on the Citadel grounds.' },
@@ -123,12 +133,12 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
       name: 'Sudhriti Paul',
       role: 'President, The Muses',
       title: 'Dragonlord of the Muses',
-      image: '/images/houses/muses/president.webp',
+      image: HOUSE_PORTRAITS.sudhriti,
       quote: 'A single well-chosen word can set a whole hall on fire.'
     },
     coreMembers: [
-      { name: 'Khadiza Nower Namira', role: 'Academic Vice-President', title: 'Hand of the Queen', image: '/images/houses/muses/member-1.webp' },
-      { name: 'Apurba Das Joy', role: 'Administrative Vice-President', title: 'Master of Scrolls', image: '/images/houses/muses/member-2.webp' },
+      { name: 'Khadiza Nower Namira', role: 'Academic Vice-President', title: 'Hand of the Queen', image: HOUSE_PORTRAITS.namira },
+      { name: 'Apurba Das Joy', role: 'Administrative Vice-President', title: 'Master of Scrolls', image: HOUSE_PORTRAITS.apurba },
       { name: 'Sheikh Faisal', role: 'General Manager', title: 'Keeper of the Flame', image: '/images/houses/muses/member-3.webp' }
     ],
     moments: [
@@ -169,7 +179,7 @@ export const HOUSE_DETAILS: Record<string, HouseDetails> = {
       quote: 'Every argument is a debt — and we always pay it in full.'
     },
     coreMembers: [
-      { name: 'Ahnaf Azim', role: 'Vice President', title: 'Hand of the Lion', image: '/images/houses/ccds/member-1.webp' },
+      { name: 'Ahnaf Azim', role: 'Vice President', title: 'Hand of the Lion', image: HOUSE_PORTRAITS.azim },
       { name: 'Jit Chowdhury', role: 'General Secretary', title: 'Master of Motions', image: '/images/houses/ccds/member-2.webp' },
       { name: 'Fairoj Zahin', role: 'Joint Secretary', title: 'Keeper of the Gold', image: '/images/houses/ccds/member-3.webp' }
     ],
