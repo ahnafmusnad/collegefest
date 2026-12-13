@@ -19,6 +19,7 @@ import { useContent } from '../content/ContentContext';
 import {
   resolvePreRegisterUrl,
   resolveSegmentGroup,
+  resolveSegmentRegisterUrl,
   segmentGroupLabel,
   segmentHostLabel,
 } from '../utils/segments';
@@ -101,6 +102,8 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const isGroupSegment = resolveSegmentGroup(segment) === 'group';
   const preRegUrl = isGroupSegment ? resolvePreRegisterUrl(segment.preRegisterLink) : null;
+  const registerUrl = resolveSegmentRegisterUrl(segment.id, FEST_METADATA.tickifyLink);
+  const usesCustomRegisterLink = registerUrl !== FEST_METADATA.tickifyLink;
 
   const facts: { icon: React.ReactNode; label: string; value: string; title?: string }[] = [];
   if (segment.date?.trim()) {
@@ -372,10 +375,10 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
                   <Button
                     variant={isGroupSegment ? 'glass' : 'primary'}
                     className="w-full sm:flex-1"
-                    href={FEST_METADATA.tickifyLink}
+                    href={registerUrl}
                     external
                   >
-                    REGISTER VIA TICKIFY
+                    {usesCustomRegisterLink ? 'REGISTER NOW' : 'REGISTER VIA TICKIFY'}
                   </Button>
                 )}
               </div>

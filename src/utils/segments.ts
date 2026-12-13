@@ -139,6 +139,21 @@ export const timeLabel = (time?: string | null): string =>
 /** Tooltip / aria text for a TBA time. */
 export const TIME_TBA_TITLE = 'To be announced';
 
+/* --------------------------------------------------- registration link overrides */
+
+/**
+ * Per-segment registration URLs that replace the festival-wide Tickify portal.
+ * Only the National Debate Fest uses its own Google Form for now.
+ */
+export const SEGMENT_REGISTER_LINK_OVERRIDES: Record<string, string> = {
+  'seg-debate-fest':
+    'https://docs.google.com/forms/d/1T-rXX69hJaQMq5HDEMhXHyiuHYhCZwRAjnHLhUwJOUw/viewform?edit_requested=true',
+};
+
+/** Returns the segment-specific registration URL when one exists, else the fallback. */
+export const resolveSegmentRegisterUrl = (segmentId: string, fallback: string): string =>
+  SEGMENT_REGISTER_LINK_OVERRIDES[segmentId] ?? fallback;
+
 /* --------------------------------------------------- pre-registration link */
 
 /**
