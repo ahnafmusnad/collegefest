@@ -270,7 +270,7 @@ const Sponsorships: React.FC = () => {
                    </p>
 
 
-                  {/* Brands sealed at this tier */}
+                  {/* Brands sealed at this tier — deployment test */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-center gap-1.5 font-cinzel text-xs font-bold uppercase tracking-widest text-bone">
                       <Landmark className="w-3.5 h-3.5 text-ember" />
