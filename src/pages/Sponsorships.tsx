@@ -278,15 +278,54 @@ const Sponsorships: React.FC = () => {
                     </div>
                     <div className="flex flex-wrap justify-center gap-1.5">
                       {(tier.brands ?? []).length > 0 ? (
-                        tier.brands!.map((brand) => (
-                          <span
-                            key={brand}
-                            className="group/brand inline-flex items-center gap-1.5 px-3 py-1.5 bg-ink/70 border border-crimson/40 text-gold-2 text-[13px] font-cinzel tracking-wide transition-colors hover:border-ember hover:bg-ink-3/70"
-                          >
-                            <span className="h-1 w-1 rotate-45 bg-ember transition-transform group-hover/brand:scale-150" />
-                            {brand}
-                          </span>
-                        ))
+                        tier.brands!.map((brand, brandIndex) => {
+                          const officialUrl = (() => {
+                            try {
+                              const parsed = new URL(brand.url ?? '');
+                              return parsed.protocol === 'https:' || parsed.protocol === 'http:' ? parsed.href : undefined;
+                            } catch {
+                              return undefined;
+                            }
+                          })();
+                          const BrandContent = (
+                            <>
+                              {brand.logo && (
+                                <span className="flex h-12 w-full items-center justify-center px-3 py-1.5">
+                                  <img
+                                    src={brand.logo}
+                                    alt={`${brand.name} logo`}
+                                    loading="lazy"
+                                    className="max-h-full max-w-full object-contain"
+                                    onError={(event) => { event.currentTarget.style.display = 'none'; }}
+                                  />
+                                </span>
+                              )}
+                              {!brand.logo && (
+                                <span className="inline-flex items-center justify-center gap-1.5 text-center">
+                                  <span className="h-1 w-1 shrink-0 rotate-45 bg-ember transition-transform group-hover/brand:scale-150" />
+                                  <span>{brand.name}</span>
+                                </span>
+                              )}
+                            </>
+                          );
+                          const brandClass = 'group/brand inline-flex min-w-[120px] max-w-[190px] flex-col items-center gap-2 border border-crimson/40 bg-ink/70 px-3 py-2 text-gold-2 text-[13px] font-cinzel tracking-wide transition-colors hover:border-ember hover:bg-ink-3/70';
+                          return officialUrl ? (
+                            <a
+                              key={`${brand.name}-${brandIndex}`}
+                              href={officialUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              aria-label={`Visit ${brand.name} official website (opens in a new tab)`}
+                              className={brandClass}
+                            >
+                              {BrandContent}
+                            </a>
+                          ) : (
+                            <span key={`${brand.name}-${brandIndex}`} className={brandClass}>
+                              {BrandContent}
+                            </span>
+                          );
+                        })
                       ) : (
                         <span className="inline-flex items-center gap-1.5 px-3 py-1.5 border border-dashed border-iron text-gold-2 text-[13px] font-cinzel tracking-wide">
                           <span className="h-1 w-1 rotate-45 bg-ember" />

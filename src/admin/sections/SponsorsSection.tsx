@@ -7,6 +7,7 @@ import {
   Area,
   Select,
   StringList,
+  ImageInput,
   addItemButtonClass,
 } from '../fields';
 import type { SectionProps } from '../types';
@@ -109,10 +110,45 @@ export default function SponsorsSection({ draft, patch }: SectionProps) {
               <StringList values={tier.perks} onChange={(v) => update(i, (t) => { t.perks = v; })}
                 placeholder="Official naming rights…" addLabel="Add perk" />
             </Field>
-            <Field label="Patron brands at this tier (one per line)" hint="The brand names printed on the card as sealed partners.">
-              <StringList values={tier.brands ?? []} onChange={(v) => update(i, (t) => { t.brands = v; })}
-                placeholder="Daraz" addLabel="Add brand" />
-            </Field>
+            <div>
+              <div className="mb-2">
+                <span className="block text-[11px] font-semibold uppercase tracking-[0.16em] text-bone-dim">Patron brands</span>
+                <span className="mt-1 block text-[11px] leading-snug text-ash">Add each partner’s name, official website, and logo. Logos can be uploaded or entered as an image path/URL.</span>
+              </div>
+              <div className="space-y-3">
+                {(tier.brands ?? []).map((brand, brandIndex) => (
+                  <div key={`${tier.id}-brand-${brandIndex}`} className="rounded-lg border border-iron bg-ink/50 p-3 space-y-3">
+                    <div className="grid gap-3 md:grid-cols-2">
+                      <Field label="Brand name">
+                        <Text value={brand.name} onChange={(value) => update(i, (t) => {
+                          if (t.brands?.[brandIndex]) t.brands[brandIndex].name = value;
+                        })} placeholder="e.g. Daraz" />
+                      </Field>
+                      <Field label="Official website" hint="Use the full https:// address.">
+                        <Text value={brand.url ?? ''} onChange={(value) => update(i, (t) => {
+                          if (t.brands?.[brandIndex]) t.brands[brandIndex].url = value;
+                        })} placeholder="https://www.example.com" />
+                      </Field>
+                    </div>
+                    <Field label="Brand logo">
+                      <ImageInput value={brand.logo ?? ''} onChange={(value) => update(i, (t) => {
+                        if (t.brands?.[brandIndex]) t.brands[brandIndex].logo = value;
+                      })} hint="For best results, use a transparent PNG or WebP logo." />
+                    </Field>
+                    <button type="button" onClick={() => update(i, (t) => {
+                      t.brands = (t.brands ?? []).filter((_, index) => index !== brandIndex);
+                    })} className="text-xs text-[#d99] hover:text-[#f0b9b9]">
+                      Remove brand
+                    </button>
+                  </div>
+                ))}
+                <button type="button" onClick={() => update(i, (t) => {
+                  t.brands = [...(t.brands ?? []), { name: '', url: '', logo: '' }];
+                })} className={addItemButtonClass}>
+                  <Plus className="h-4 w-4" /> Add brand
+                </button>
+              </div>
+            </div>
           </Card>
         ))}
         <button type="button" onClick={add} className={addItemButtonClass}>

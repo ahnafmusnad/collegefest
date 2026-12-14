@@ -811,6 +811,18 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     slots: 'Limited Brands',
     color: 'from-gold-2 via-bone to-gold',
     borderColor: 'border-gold',
+    brands: [
+      {
+        name: 'Pubali Bank PLC',
+        url: 'https://www.pubalibangla.com/',
+        logo: '/images/sponsors/pubali-bank.png',
+      },
+      {
+        name: 'NCC Bank PLC',
+        url: 'https://www.nccbank.com.bd/',
+        logo: '/images/sponsors/ncc-bank.png',
+      },
+    ],
     perks: [
       'A dedicated 20–30 minute workshop/seminar showcasing and promoting your work',
       'Leading logo placement on specific event banners, just behind the Power Sponsor',
