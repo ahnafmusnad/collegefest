@@ -236,6 +236,8 @@ export interface SiteContent {
   moviePosterRulesMigrationDone?: boolean;
   /** Marks the one-time fill of the announced Defend the Character rules. */
   defendCharacterRulesMigrationDone?: boolean;
+  /** Marks the one-time backfill of the Platinum sponsor logos and links. */
+  sponsorBrandsMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -338,6 +340,7 @@ export function buildDefaultContent(): SiteContent {
     chessFormatV2MigrationDone: true,
     moviePosterRulesMigrationDone: true,
     defendCharacterRulesMigrationDone: true,
+    sponsorBrandsMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -533,6 +536,27 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       typeof brand === 'string' ? { name: brand } : brand
     ).filter((brand) => Boolean(brand?.name?.trim())),
   }));
+  // Existing published snapshots replace tier arrays wholesale, so backfill
+  // the Platinum sponsor logos and links into older saved content once.
+  if (!out.sponsorBrandsMigrationDone) {
+    const platinum = out.sponsorTiers.find((tier) => tier.id === 'tier-platinum');
+    const factoryPlatinum = SPONSOR_TIERS.find((tier) => tier.id === 'tier-platinum');
+    if (platinum && factoryPlatinum) {
+      platinum.brands ??= [];
+      for (const factoryBrand of factoryPlatinum.brands ?? []) {
+        const existing = platinum.brands.find(
+          (brand) => brand.name.trim().toLowerCase() === factoryBrand.name.trim().toLowerCase()
+        );
+        if (existing) {
+          existing.url = existing.url?.trim() ? existing.url : factoryBrand.url;
+          existing.logo = existing.logo?.trim() ? existing.logo : factoryBrand.logo;
+        } else {
+          platinum.brands.push(structuredClone(factoryBrand));
+        }
+      }
+    }
+    out.sponsorBrandsMigrationDone = true;
+  }
   // The standalone Registration Fee table was retired — fees now live on each
   // segment (its details modal) and in the Solo Packages banner. Drop the
   // retired field from older published snapshots so it never lingers.
