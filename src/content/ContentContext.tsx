@@ -119,6 +119,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('sponsorBrandsMigrationDone' in stored)) {
     merged.sponsorBrandsMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('platinumSponsorOrderMigrationDone' in stored)) {
+    merged.platinumSponsorOrderMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 

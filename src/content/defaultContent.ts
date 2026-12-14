@@ -238,6 +238,8 @@ export interface SiteContent {
   defendCharacterRulesMigrationDone?: boolean;
   /** Marks the one-time backfill of the Platinum sponsor logos and links. */
   sponsorBrandsMigrationDone?: boolean;
+  /** Marks the one-time ordering of NCC Bank before Pubali Bank. */
+  platinumSponsorOrderMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -341,6 +343,7 @@ export function buildDefaultContent(): SiteContent {
     moviePosterRulesMigrationDone: true,
     defendCharacterRulesMigrationDone: true,
     sponsorBrandsMigrationDone: true,
+    platinumSponsorOrderMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -556,6 +559,20 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       }
     }
     out.sponsorBrandsMigrationDone = true;
+  }
+  if (!out.platinumSponsorOrderMigrationDone) {
+    const platinum = out.sponsorTiers.find((tier) => tier.id === 'tier-platinum');
+    const factoryPlatinum = SPONSOR_TIERS.find((tier) => tier.id === 'tier-platinum');
+    if (platinum && factoryPlatinum) {
+      const preferredNames = (factoryPlatinum.brands ?? []).map((brand) => brand.name.toLowerCase());
+      platinum.brands = [...(platinum.brands ?? [])].sort((a, b) => {
+        const aRank = preferredNames.indexOf(a.name.trim().toLowerCase());
+        const bRank = preferredNames.indexOf(b.name.trim().toLowerCase());
+        return (aRank < 0 ? Number.MAX_SAFE_INTEGER : aRank) -
+          (bRank < 0 ? Number.MAX_SAFE_INTEGER : bRank);
+      });
+    }
+    out.platinumSponsorOrderMigrationDone = true;
   }
   // The standalone Registration Fee table was retired — fees now live on each
   // segment (its details modal) and in the Solo Packages banner. Drop the

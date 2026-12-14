@@ -339,22 +339,6 @@ const Sponsorships: React.FC = () => {
                 </div>
 
 
-                {/* Bottom CTA — compact ghost cut so it never covers the
-                    frame's bottom ornament */}
-                <div className="relative z-10 pt-3.5 mt-3.5 border-t border-iron/60 text-center">
-                  <Button
-                    size="sm"
-                    className="btn--ghost"
-                    href="#sponsor-form"
-                    onClick={() => {
-                      setFormData(prev => ({ ...prev, tierInterested: tier.name }));
-                      setFormSubmitted(false);
-                      setSubmitError(null);
-                    }}
-                  >
-                    Select Tier
-                  </Button>
-                </div>
               </TiltCard>
               </Reveal>
             );

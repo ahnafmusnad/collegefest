@@ -813,14 +813,14 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     borderColor: 'border-gold',
     brands: [
       {
-        name: 'Pubali Bank PLC',
-        url: 'https://www.pubalibangla.com/',
-        logo: '/images/sponsors/pubali-bank.png',
-      },
-      {
         name: 'NCC Bank PLC',
         url: 'https://www.nccbank.com.bd/',
         logo: '/images/sponsors/ncc-bank.png',
+      },
+      {
+        name: 'Pubali Bank PLC',
+        url: 'https://www.pubalibangla.com/',
+        logo: '/images/sponsors/pubali-bank.png',
       },
     ],
     perks: [
