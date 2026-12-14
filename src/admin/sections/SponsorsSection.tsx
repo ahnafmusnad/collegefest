@@ -6,6 +6,7 @@ import {
   Text,
   Area,
   Select,
+  Check,
   StringList,
   ImageInput,
   addItemButtonClass,
@@ -135,6 +136,20 @@ export default function SponsorsSection({ draft, patch }: SectionProps) {
                         if (t.brands?.[brandIndex]) t.brands[brandIndex].logo = value;
                       })} hint="For best results, use a transparent PNG or WebP logo." />
                     </Field>
+                    <div className="grid gap-2 sm:grid-cols-4">
+                      <Check checked={Boolean(brand.showName)} onChange={(value) => update(i, (t) => {
+                        if (t.brands?.[brandIndex]) t.brands[brandIndex].showName = value;
+                      })} label="Show name below logo" />
+                      <Check checked={brand.logoBackground === 'white'} onChange={(value) => update(i, (t) => {
+                        if (t.brands?.[brandIndex]) t.brands[brandIndex].logoBackground = value ? 'white' : 'transparent';
+                      })} label="White logo background" />
+                      <Check checked={brand.logoSize === 'large'} onChange={(value) => update(i, (t) => {
+                        if (t.brands?.[brandIndex]) t.brands[brandIndex].logoSize = value ? 'large' : 'normal';
+                      })} label="Large logo" />
+                      <Check checked={brand.cardStyle === 'plain'} onChange={(value) => update(i, (t) => {
+                        if (t.brands?.[brandIndex]) t.brands[brandIndex].cardStyle = value ? 'plain' : 'boxed';
+                      })} label="No card box" />
+                    </div>
                     <button type="button" onClick={() => update(i, (t) => {
                       t.brands = (t.brands ?? []).filter((_, index) => index !== brandIndex);
                     })} className="text-xs text-[#d99] hover:text-[#f0b9b9]">

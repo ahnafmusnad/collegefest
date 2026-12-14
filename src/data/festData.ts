@@ -845,6 +845,17 @@ export const SPONSOR_TIERS: SponsorTier[] = [
     slots: 'Limited Brands',
     color: 'from-gold-2 to-ember',
     borderColor: 'border-ember',
+    brands: [
+      {
+        name: 'Jamuna Oil Company Limited',
+        url: 'https://jamunaoil.gov.bd/',
+        logo: '/images/sponsors/jamuna-oil.png',
+        showName: true,
+        logoBackground: 'white',
+        logoSize: 'large',
+        cardStyle: 'plain',
+      },
+    ],
     perks: [
       'Logo inclusion across selected event banners and key promotional displays throughout the venue',
       'Exclusive stall space at the venue to distribute leaflets and engage students directly',
