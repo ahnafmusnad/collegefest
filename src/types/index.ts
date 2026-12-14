@@ -85,6 +85,14 @@ export interface Segment {
   isFeatured?: boolean;
 }
 
+export interface SponsorBrand {
+  name: string;
+  /** Optional official website URL. */
+  url?: string;
+  /** Optional logo image path or URL. */
+  logo?: string;
+}
+
 export interface SponsorTier {
   id: string;
   name: string;
@@ -94,7 +102,7 @@ export interface SponsorTier {
   slots: string;
   perks: string[];
   /** Patron brands sealed at this tier — shown on the Iron Bank cards. */
-  brands?: string[];
+  brands?: SponsorBrand[];
   color: string;
   borderColor: string;
 }

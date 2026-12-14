@@ -525,6 +525,14 @@ function backfillHousePortraits(doc: SiteContent) {
  */
 export function normalizeContent(doc: SiteContent): SiteContent {
   const out = structuredClone(doc);
+  // Older published documents stored sponsors as plain strings. Upgrade them
+  // in place so the page and admin can use optional logo and official URL fields.
+  out.sponsorTiers = (out.sponsorTiers ?? []).map((tier) => ({
+    ...tier,
+    brands: (Array.isArray(tier.brands) ? tier.brands : []).map((brand) =>
+      typeof brand === 'string' ? { name: brand } : brand
+    ).filter((brand) => Boolean(brand?.name?.trim())),
+  }));
   // The standalone Registration Fee table was retired — fees now live on each
   // segment (its details modal) and in the Solo Packages banner. Drop the
   // retired field from older published snapshots so it never lingers.
