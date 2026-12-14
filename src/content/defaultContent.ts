@@ -240,6 +240,8 @@ export interface SiteContent {
   sponsorBrandsMigrationDone?: boolean;
   /** Marks the one-time ordering of NCC Bank before Pubali Bank. */
   platinumSponsorOrderMigrationDone?: boolean;
+  /** Marks the one-time backfill of Jamuna Oil in the Gold tier. */
+  jamunaGoldSponsorMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -344,6 +346,7 @@ export function buildDefaultContent(): SiteContent {
     defendCharacterRulesMigrationDone: true,
     sponsorBrandsMigrationDone: true,
     platinumSponsorOrderMigrationDone: true,
+    jamunaGoldSponsorMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -573,6 +576,29 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       });
     }
     out.platinumSponsorOrderMigrationDone = true;
+  }
+  if (!out.jamunaGoldSponsorMigrationDone) {
+    const gold = out.sponsorTiers.find((tier) => tier.id === 'tier-gold');
+    const factoryGold = SPONSOR_TIERS.find((tier) => tier.id === 'tier-gold');
+    if (gold && factoryGold) {
+      gold.brands ??= [];
+      for (const factoryBrand of factoryGold.brands ?? []) {
+        const existing = gold.brands.find(
+          (brand) => brand.name.trim().toLowerCase() === factoryBrand.name.trim().toLowerCase()
+        );
+        if (existing) {
+          existing.url = existing.url?.trim() ? existing.url : factoryBrand.url;
+          existing.logo = existing.logo?.trim() ? existing.logo : factoryBrand.logo;
+          existing.showName ??= factoryBrand.showName;
+          existing.logoBackground ??= factoryBrand.logoBackground;
+          existing.logoSize ??= factoryBrand.logoSize;
+          existing.cardStyle ??= factoryBrand.cardStyle;
+        } else {
+          gold.brands.push(structuredClone(factoryBrand));
+        }
+      }
+    }
+    out.jamunaGoldSponsorMigrationDone = true;
   }
   // The standalone Registration Fee table was retired — fees now live on each
   // segment (its details modal) and in the Solo Packages banner. Drop the

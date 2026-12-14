@@ -91,6 +91,14 @@ export interface SponsorBrand {
   url?: string;
   /** Optional logo image path or URL. */
   logo?: string;
+  /** Show the sponsor name beneath its logo. */
+  showName?: boolean;
+  /** Optional solid backdrop behind the logo. */
+  logoBackground?: 'white' | 'transparent';
+  /** Larger display size for logos that need extra visibility. */
+  logoSize?: 'normal' | 'large';
+  /** Plain display without the sponsor-card border/background. */
+  cardStyle?: 'boxed' | 'plain';
 }
 
 export interface SponsorTier {

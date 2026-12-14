@@ -290,7 +290,7 @@ const Sponsorships: React.FC = () => {
                           const BrandContent = (
                             <>
                               {brand.logo && (
-                                <span className="flex h-12 w-full items-center justify-center px-3 py-1.5">
+                                <span className={`flex ${brand.logoSize === 'large' ? 'h-20 w-20' : 'h-12 w-full'} items-center justify-center ${brand.logoBackground === 'white' ? 'rounded bg-white p-1.5' : 'px-3 py-1.5'}`}>
                                   <img
                                     src={brand.logo}
                                     alt={`${brand.name} logo`}
@@ -300,15 +300,19 @@ const Sponsorships: React.FC = () => {
                                   />
                                 </span>
                               )}
-                              {!brand.logo && (
+                              {(!brand.logo || brand.showName) && (
                                 <span className="inline-flex items-center justify-center gap-1.5 text-center">
-                                  <span className="h-1 w-1 shrink-0 rotate-45 bg-ember transition-transform group-hover/brand:scale-150" />
-                                  <span>{brand.name}</span>
+                                  <span className="h-1 w-1 shrink-0 rotate-45 bg-ember" />
+                                  <span className="transition-all duration-200 group-hover/brand:[text-shadow:0_0_10px_rgba(255,215,130,0.85)] group-focus-visible/brand:[text-shadow:0_0_10px_rgba(255,215,130,0.85)]">
+                                    {brand.name}
+                                  </span>
                                 </span>
                               )}
                             </>
                           );
-                          const brandClass = 'group/brand inline-flex min-w-[120px] max-w-[190px] flex-col items-center gap-2 border border-crimson/40 bg-ink/70 px-3 py-2 text-gold-2 text-[13px] font-cinzel tracking-wide transition-colors hover:border-ember hover:bg-ink-3/70';
+                          const brandClass = brand.cardStyle === 'plain'
+                            ? 'group/brand inline-flex min-w-[120px] max-w-[190px] flex-col items-center gap-2 px-2 py-1 text-gold-2 text-[13px] font-cinzel tracking-wide'
+                            : 'group/brand inline-flex min-w-[120px] max-w-[190px] flex-col items-center gap-2 border border-crimson/40 bg-ink/70 px-3 py-2 text-gold-2 text-[13px] font-cinzel tracking-wide transition-colors hover:border-ember hover:bg-ink-3/70';
                           return officialUrl ? (
                             <a
                               key={`${brand.name}-${brandIndex}`}

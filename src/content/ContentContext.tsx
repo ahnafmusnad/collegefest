@@ -122,6 +122,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('platinumSponsorOrderMigrationDone' in stored)) {
     merged.platinumSponsorOrderMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('jamunaGoldSponsorMigrationDone' in stored)) {
+    merged.jamunaGoldSponsorMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
