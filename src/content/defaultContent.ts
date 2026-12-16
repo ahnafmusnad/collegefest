@@ -259,7 +259,7 @@ export interface SiteContent {
   pageHeroes: PageHeroesContent;
   seo: SeoContent;
   theme: ThemeSettings;
-  mehfilAnnouncementMigrationDone?: boolean;
+  mehfilAnnouncementEnabled: boolean;
   announcement: AnnouncementSettings;
   qna: QnaSettings;
 }
@@ -328,17 +328,6 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
     'No answers have been published yet. Be the first to send a raven — the Council will answer it here.',
 };
 
-const MEHFIL_ANNOUNCEMENT: AnnouncementSettings = {
-  show: true,
-  text: 'Mehfil-E-Suroor registration is now open!',
-  link: '/#mehfil-e-suroor',
-  linkLabel: 'View details',
-  popup: false,
-  title: '',
-  body: '',
-  details: [],
-};
-
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
@@ -383,8 +372,8 @@ export function buildDefaultContent(): SiteContent {
       defaultSnow: 'gentle',
       colors: { ...EMPTY_THEME_COLORS },
     },
-    mehfilAnnouncementMigrationDone: true,
-    announcement: MEHFIL_ANNOUNCEMENT,
+    mehfilAnnouncementEnabled: true,
+    announcement: { show: false, text: '', link: '', linkLabel: '', popup: false, title: '', body: '', details: [] },
     qna: structuredClone(DEFAULT_QNA_SETTINGS),
   };
   return structuredClone(defaults);
@@ -632,13 +621,6 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
   if (/^(?:BDT\s*)?(?:150,?000|1,50,000|150\s*K)\s*\+?\s*(?:BDT)?$/i.test(out.meta.totalPrizePool?.trim())) {
     out.meta.totalPrizePool = FEST_METADATA.totalPrizePool;
-  }
-
-  if (!out.mehfilAnnouncementMigrationDone) {
-    if (!out.announcement?.text?.trim()) {
-      out.announcement = structuredClone(MEHFIL_ANNOUNCEMENT);
-    }
-    out.mehfilAnnouncementMigrationDone = true;
   }
 
   // Q&A settings introduced after the first launch — fill any gap so the

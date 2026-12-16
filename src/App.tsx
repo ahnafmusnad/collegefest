@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, Suspense, lazy } from 'react';
 import { PageType, ClubHouse, Segment, SegmentGroupKey } from './types';
 import { useContent } from './content/ContentContext';
 import { ArrowUpRight, Sparkles, X as CloseIcon } from 'lucide-react';
-import { resolveAnnouncementLink } from './utils/announcement';
+import { resolveAnnouncementLink, selectAnnouncement } from './utils/announcement';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { ThemeLamp } from './components/ThemeLamp';
@@ -107,17 +107,15 @@ const initialPage = pageFromLocation();
 export function App() {
   const { content } = useContent();
   const FOUR_HOUSES = content.houses;
-  const [announcementDismissed, setAnnouncementDismissed] = useState(false);
+  const [dismissedAnnouncements, setDismissedAnnouncements] = useState({ mehfil: false, custom: false });
   const [announcementOpen, setAnnouncementOpen] = useState(false);
-  const announcementText = content.announcement.text.trim();
-  const announcementLink = resolveAnnouncementLink(content.announcement.link);
-  const announcementLinkLabel = content.announcement.linkLabel?.trim() || 'Learn more';
-  /* When the committee asks for a popup, the ribbon link opens the full notice
-     on-site instead of navigating away. */
-  const announcementPopup = Boolean(content.announcement.popup);
-  const hasAnnouncementPopup = announcementPopup && announcementText.length > 0;
-  const showAnnouncement =
-    content.announcement.show && announcementText.length > 0 && !announcementDismissed;
+  const activeAnnouncement = selectAnnouncement(content.announcement, content.mehfilAnnouncementEnabled, dismissedAnnouncements);
+  const announcement = activeAnnouncement?.settings;
+  const announcementText = announcement?.text.trim();
+  const announcementLink = resolveAnnouncementLink(announcement?.link);
+  const announcementLinkLabel = announcement?.linkLabel?.trim() || 'Learn more';
+  const hasAnnouncementPopup = Boolean(announcement?.popup);
+  const showAnnouncement = Boolean(activeAnnouncement);
 
   const [currentPage, setCurrentPage] = useState<PageType>(initialPage);
   const [targetPage, setTargetPage] = useState<PageType>(initialPage);
@@ -410,7 +408,7 @@ export function App() {
       />
 
       {/* Announcement Ribbon — editable from the Admin Console (Festival Basics) */}
-      {showAnnouncement && (
+      {activeAnnouncement && (
         <div className="announcement-ribbon fixed inset-x-0 top-0 z-50 h-12 px-3 sm:px-6">
           <div className="mx-auto flex h-full max-w-6xl items-center justify-center gap-2 pr-8 sm:gap-3 sm:pr-10">
             <span className="announcement-ribbon__sigil hidden shrink-0 items-center justify-center sm:flex" aria-hidden="true"><Sparkles className="h-3.5 w-3.5" /></span>
@@ -431,7 +429,7 @@ export function App() {
               </a>
             )}
           </div>
-          <button type="button" onClick={() => setAnnouncementDismissed(true)} aria-label="Dismiss announcement" className="announcement-ribbon__close absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center sm:right-4">
+          <button type="button" onClick={() => setDismissedAnnouncements((prev) => ({ ...prev, [activeAnnouncement.id]: true }))} aria-label="Dismiss announcement" className="announcement-ribbon__close absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center sm:right-4">
             <CloseIcon className="h-4 w-4" aria-hidden="true" />
           </button>
         </div>
@@ -439,9 +437,9 @@ export function App() {
       {showAnnouncement && <div className="h-12 shrink-0" aria-hidden="true" />}
 
       {/* The full notice, opened from the ribbon's link */}
-      {announcementOpen && hasAnnouncementPopup && (
+      {announcementOpen && announcement?.popup && (
         <AnnouncementModal
-          announcement={content.announcement}
+          announcement={announcement}
           onClose={() => setAnnouncementOpen(false)}
         />
       )}

@@ -164,6 +164,11 @@ export default function FestivalSection({ draft, patch }: SectionProps) {
         </p>
         <div className="space-y-3">
           <Check
+            checked={draft.mehfilAnnouncementEnabled}
+            onChange={(v) => patch((d) => { d.mehfilAnnouncementEnabled = v; })}
+            label="Show the Mehfil-E-Suroor ribbon before the custom announcement"
+          />
+          <Check
             checked={draft.announcement.show}
             onChange={(v) => patch((d) => { d.announcement.show = v; })}
             label="Show the announcement ribbon on the site"

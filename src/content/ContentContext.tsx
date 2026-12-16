@@ -128,9 +128,6 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('jamunaGoldSponsorMigrationDone' in stored)) {
     merged.jamunaGoldSponsorMigrationDone = false;
   }
-  if (!stored || typeof stored !== 'object' || !('mehfilAnnouncementMigrationDone' in stored)) {
-    merged.mehfilAnnouncementMigrationDone = false;
-  }
   return normalizeContent(merged);
 };
 

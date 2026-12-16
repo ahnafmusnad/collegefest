@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { build } from 'esbuild';
 const bundled = await build({ entryPoints: ['src/utils/announcement.ts'], bundle: true, platform: 'node', format: 'esm', write: false });
-const { resolveAnnouncementLink } = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString('base64')}`);
+const { resolveAnnouncementLink, selectAnnouncement } = await import(`data:text/javascript;base64,${Buffer.from(bundled.outputFiles[0].contents).toString('base64')}`);
 
 test('announcement links allow web URLs and local paths only', () => {
   assert.deepEqual(resolveAnnouncementLink('/segments'), { href: '/segments', external: false });
@@ -17,24 +17,24 @@ test('announcement popup fields ship with safe defaults', async () => {
     entryPoints: ['src/content/defaultContent.ts'],
     bundle: true, platform: 'node', format: 'esm', write: false,
   });
-  const { buildDefaultContent, normalizeContent } = await import(
+  const { buildDefaultContent, mergeDeep } = await import(
     `data:text/javascript;base64,${Buffer.from(contentBuild.outputFiles[0].contents).toString('base64')}`
   );
-  const announcement = buildDefaultContent().announcement;
-  assert.equal(announcement.popup, false);
-  assert.equal(announcement.title, '');
-  assert.equal(announcement.body, '');
-  assert.deepEqual(announcement.details, []);
-  assert.equal(announcement.show, true);
-  assert.deepEqual(resolveAnnouncementLink(announcement.link), { href: '/#mehfil-e-suroor', external: false });
+  const defaults = buildDefaultContent();
+  assert.equal(defaults.announcement.popup, false);
+  assert.equal(defaults.announcement.title, '');
+  assert.equal(defaults.announcement.body, '');
+  assert.deepEqual(defaults.announcement.details, []);
 
-  const old = buildDefaultContent();
-  delete old.mehfilAnnouncementMigrationDone;
-  Object.assign(old.announcement, { show: false, text: '', link: '', linkLabel: '' });
-  const migrated = normalizeContent(old);
-  assert.deepEqual(migrated.announcement, announcement);
-  migrated.announcement.show = false;
-  assert.equal(normalizeContent(migrated).announcement.show, false);
-  old.announcement.text = 'Custom announcement';
-  assert.equal(normalizeContent(old).announcement.text, 'Custom announcement');
+  const published = mergeDeep(defaults, { announcement: { show: false, text: 'Saved announcement' } });
+  const mehfil = selectAnnouncement(published.announcement, published.mehfilAnnouncementEnabled, {});
+  assert.equal(mehfil.id, 'mehfil');
+  assert.deepEqual(resolveAnnouncementLink(mehfil.settings.link), { href: '/#mehfil-e-suroor', external: false });
+  assert.equal(selectAnnouncement(published.announcement, true, { mehfil: true }), null);
+
+  const custom = { show: true, text: 'Schedule update', popup: true };
+  assert.equal(selectAnnouncement(custom, true, {}).id, 'mehfil');
+  assert.deepEqual(selectAnnouncement(custom, true, { mehfil: true }), { id: 'custom', settings: custom });
+  assert.equal(selectAnnouncement(custom, false, {}).id, 'custom');
+  assert.equal(selectAnnouncement(mehfil.settings, true, { mehfil: true }), null);
 });
