@@ -134,8 +134,8 @@ const KeeperCard: React.FC<{ keeper: HouseKeeper; featured?: boolean }> = ({ kee
         key={keeper.image}
         src={keeper.image}
         alt={keeper.name}
-        className={`absolute left-1/2 top-[45.2%] aspect-square w-[66%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-2/40 ${
-          /^fairo[jz] zahin$/i.test(keeper.name.trim()) ? 'bg-ink object-contain p-[3%]' : 'object-cover'
+        className={`absolute left-1/2 top-[45.2%] aspect-square w-[66%] -translate-x-1/2 -translate-y-1/2 rounded-full border border-gold-2/40 object-cover ${
+          /^fairo[jz] zahin$/i.test(keeper.name.trim()) ? 'object-top' : ''
         }`}
         fallback={
           <span
