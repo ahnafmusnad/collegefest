@@ -91,18 +91,6 @@ export const Home: React.FC<HomeProps> = ({
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
 
-  // Deep link support for the FAQ block at the bottom of the page.
-  React.useEffect(() => {
-    if (window.location.hash !== '#faq') return;
-    const el = document.getElementById('faq');
-    if (!el) return;
-    const timer = window.setTimeout(
-      () => el.scrollIntoView({ behavior: 'smooth', block: 'start' }),
-      150
-    );
-    return () => window.clearTimeout(timer);
-  }, []);
-
   return (
     <div className="relative text-bone">
       
@@ -596,6 +584,48 @@ export const Home: React.FC<HomeProps> = ({
         </section>
       )}
 
+      <section id="mehfil-e-suroor" aria-labelledby="mehfil-title" className="relative isolate scroll-mt-36 overflow-hidden bg-ink px-4 py-20 sm:py-28">
+        <ResponsiveImg
+          src="/images/cho.png"
+          alt=""
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[58%_center] sm:object-center"
+        />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink via-ink/35 to-ink" aria-hidden="true" />
+        <Reveal direction="up" className="relative z-10 mx-auto max-w-5xl text-center">
+          <GemDivider />
+          <p className="mt-4 font-cinzel text-[10px] font-semibold uppercase tracking-[0.28em] text-gold-2">
+            Cultural Program · Registration Open
+          </p>
+          <h2 id="mehfil-title" className="mt-2 font-cinzel text-2xl font-bold text-white sm:text-3xl">Mehfil-E-Suroor</h2>
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-bone-dim">
+            Join us for an evening of Qawwali on <time dateTime="2026-12-26">26 December 2026</time> at the Chittagong College Auditorium.
+          </p>
+          <div className="mt-6 inline-flex items-center gap-2 font-cinzel text-sm font-bold text-gold-2">
+            <Ticket className="h-4 w-4" aria-hidden="true" /> Ticket Prices
+          </div>
+          <dl className="mx-auto mt-3 grid max-w-xl gap-3 text-sm sm:grid-cols-2">
+            <div className="rounded-lg border border-iron bg-ink/55 p-4">
+              <dt className="text-bone-dim">Offline segment participants</dt>
+              <dd className="mt-1 font-cinzel font-bold text-gold-2">Tk. 149</dd>
+            </div>
+            <div className="rounded-lg border border-iron bg-ink/55 p-4">
+              <dt className="text-bone-dim">Non-participants</dt>
+              <dd className="mt-1 font-cinzel font-bold text-gold-2">Tk. 299</dd>
+            </div>
+          </dl>
+          <div className="mx-auto mt-3 max-w-xl rounded-lg border border-iron bg-ink/55 p-4 text-sm">
+            <p className="font-cinzel font-bold text-gold-2">bKash Payment</p>
+            <p className="mt-1 text-bone">Personal account (Send Money): <span className="font-mono font-bold text-gold-2">01960833833</span></p>
+          </div>
+          <p className="mt-5 text-sm leading-relaxed text-bone-dim">
+            Only 250 seats are available. Register by <time dateTime="2026-12-25" className="font-semibold text-gold-2">25 December 2026</time>.
+          </p>
+          <div className="mt-5 flex flex-wrap justify-center gap-3">
+            <Button href="https://forms.gle/3aQvNecjzktjPZu18" external mobileLabel="Register for Mehfil">Register for Mehfil-E-Suroor</Button>
+            <Button href={FEST_METADATA.tickifyLink} external variant="secondary">Register for Carnaval</Button>
+          </div>
+        </Reveal>
+      </section>
     </div>
   );
 };

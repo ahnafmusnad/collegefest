@@ -145,7 +145,7 @@ export default function FestivalSection({ draft, patch }: SectionProps) {
         >
           <Text value={meta.tickifyLink} onChange={set('tickifyLink')} />
         </Field>
-        <Field label="Total prize pool" hint='Shown as “Prize Vault” — e.g. “150,000+ BDT”.'>
+        <Field label="Total prize pool" hint='Shown as “Prize Vault” — e.g. “120,000 BDT”.'>
           <Text value={meta.totalPrizePool} onChange={set('totalPrizePool')} />
         </Field>
         <Field label="Expected footfall">

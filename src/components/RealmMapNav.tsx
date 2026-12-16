@@ -565,7 +565,7 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
                       onClick={() => travel('qna')}
                       style={{ animationDelay: '90ms' }}
                       aria-current={currentPage === 'qna' ? 'page' : undefined}
-                      className={`menu-qna-cta animate-fade-up group mb-6 flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-colors sm:p-5 ${
+                      className={`animate-fade-up group mb-4 flex w-full items-center gap-4 rounded-xl border p-4 text-left transition-colors sm:p-5 ${
                         currentPage === 'qna'
                           ? 'border-gold/70 bg-crimson/35'
                           : 'border-gold/35 bg-gradient-to-r from-ink-2/95 via-ink-2/80 to-crimson/20 hover:border-gold/70'
@@ -575,13 +575,8 @@ export const RealmMapNav: React.FC<RealmMapNavProps> = ({
                         <MessageCircleQuestion className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1">
-                        <span className="flex flex-wrap items-center gap-2">
-                          <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.28em] text-gold-2">
-                            Confused about the fest?
-                          </span>
-                          <span className="rounded-full border border-gold/40 px-2 py-0.5 font-cinzel text-[8px] uppercase tracking-[0.18em] text-[#f4da9c]">
-                            New
-                          </span>
+                        <span className="font-cinzel text-[9px] font-semibold uppercase tracking-[0.28em] text-gold-2">
+                          Confused about the fest?
                         </span>
                         <span className="mt-1 block font-cinzel-dec text-base font-bold leading-tight text-white sm:text-lg">
                           Ask the Small Council

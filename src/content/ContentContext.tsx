@@ -116,6 +116,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('defendCharacterRulesMigrationDone' in stored)) {
     merged.defendCharacterRulesMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('aiPosterRulesMigrationDone' in stored)) {
+    merged.aiPosterRulesMigrationDone = false;
+  }
   if (!stored || typeof stored !== 'object' || !('sponsorBrandsMigrationDone' in stored)) {
     merged.sponsorBrandsMigrationDone = false;
   }
@@ -124,6 +127,9 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   }
   if (!stored || typeof stored !== 'object' || !('jamunaGoldSponsorMigrationDone' in stored)) {
     merged.jamunaGoldSponsorMigrationDone = false;
+  }
+  if (!stored || typeof stored !== 'object' || !('mehfilAnnouncementMigrationDone' in stored)) {
+    merged.mehfilAnnouncementMigrationDone = false;
   }
   return normalizeContent(merged);
 };

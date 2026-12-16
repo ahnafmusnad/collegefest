@@ -9,7 +9,17 @@ import { useContent } from "../content/ContentContext";
    four proclamations of the realm. No glare — just cloth
    that sways gently and lifts toward the viewer on hover.
    ============================================================ */
-const buildStats = (houseCount: number, segmentCount: number) => [
+const compactNumber = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+
+const parsePrizePool = (prizePool: string) => {
+  const prize = prizePool.trim().match(/^(?:BDT\s*)?(\d[\d,]*(?:\.\d+)?)\s*(K)?\s*(\+)?\s*(?:BDT)?$/i);
+  return {
+    end: prize ? Number(prize[1].replace(/,/g, '')) * (prize[2] ? 1000 : 1) : 0,
+    format: (v: number) => prize ? `${compactNumber.format(v)}${prize[3] ?? ''}` : prizePool,
+  };
+};
+
+const buildStats = (houseCount: number, segmentCount: number, prizePool: string) => [
   {
     icon: Landmark,
     end: houseCount,
@@ -28,11 +38,10 @@ const buildStats = (houseCount: number, segmentCount: number) => [
   },
   {
     icon: Trophy,
-    end: 150,
+    ...parsePrizePool(prizePool),
     label: "BDT Prize Vault",
     flavor: "gold for the victorious",
     accent: "#9fe0d4",
-    format: (v: number) => `${v}K+`,
   },
   {
     icon: Users,
@@ -101,7 +110,7 @@ const Divider = () => (
 );
 export default function StatsPanel() {
   const { content } = useContent();
-  const STATS = buildStats(content.houses.length, content.segments.length);
+  const STATS = buildStats(content.houses.length, content.segments.length, content.meta.totalPrizePool);
   return (
     <div className="relative mx-auto max-w-5xl">
       {/* ---- heraldic overline ---- */}

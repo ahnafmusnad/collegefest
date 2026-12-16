@@ -37,7 +37,6 @@ const TRIAL_SUMMARIES: Record<string, string> = {
   'seg-science-fiction-writing': 'Build a future, a civilisation, or a machine that does not yet exist.',
   'seg-five-minute-professor': 'Present a five-minute lecture explaining an assigned physics topic.',
   'seg-movie-poster-design': 'Design your own original poster for a movie that has already been officially released.',
-  'seg-ai-poster-design': 'Details to be announced.',
   'seg-where-words-bloom': 'Weave an original poem inspired by a given first line.',
   'seg-flip-the-script': 'Argue both sides of an assigned topic in a two-minute video speech.',
   'seg-defend-the-character': 'Make the case for a character’s controversial act.',

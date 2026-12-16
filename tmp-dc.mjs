@@ -7,7 +7,7 @@ var FEST_METADATA = {
   venue: "Chittagong College Heritage Campus, Chawkbazar, Chittagong",
   registrationOpen: false,
   tickifyLink: "https://tickify.live",
-  totalPrizePool: "150,000+ BDT",
+  totalPrizePool: "120,000 BDT",
   expectedFootfall: "1,000+ Students, Teachers & Guardians",
   participatingInstitutions: "25+ Institutions",
   countdownTarget: "2026-12-26T09:00:00"

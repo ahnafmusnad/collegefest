@@ -51,6 +51,11 @@ const pageFromLocation = (): PageType => {
   return PAGE_TYPES.includes(path as PageType) ? (path as PageType) : 'home';
 };
 
+const homeSectionFromHash = () => {
+  const id = window.location.hash.slice(1);
+  return id === 'faq' || id === 'mehfil-e-suroor' ? id : null;
+};
+
 const segmentGroupFromHash = (): SegmentGroupKey | null => {
   const hash = window.location.hash.replace(/^#/, '').toLowerCase();
   if (hash === 'group-segments') return 'group';
@@ -254,7 +259,9 @@ export function App() {
       } else {
         setFocusSegmentGroup(null);
         setFocusHouse(null);
-        window.scrollTo({ top: 0, behavior: 'smooth' });
+        if (page !== 'home' || !homeSectionFromHash()) {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
       }
     };
 
@@ -315,8 +322,20 @@ export function App() {
       setFocusHouse({ id: hashHouse, token: Date.now() });
       return;
     }
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    if (targetPage !== 'home' || !homeSectionFromHash()) {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
   }, [targetPage, FOUR_HOUSES]);
+
+  useEffect(() => {
+    if (isLoading || currentPage !== 'home') return;
+    const id = homeSectionFromHash();
+    if (!id) return;
+    const frame = window.requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView();
+    });
+    return () => window.cancelAnimationFrame(frame);
+  }, [currentPage, isLoading]);
 
   // Snow intensity toggle
   const handleToggleSnow = () => {

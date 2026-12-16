@@ -17,7 +17,7 @@ test('announcement popup fields ship with safe defaults', async () => {
     entryPoints: ['src/content/defaultContent.ts'],
     bundle: true, platform: 'node', format: 'esm', write: false,
   });
-  const { buildDefaultContent } = await import(
+  const { buildDefaultContent, normalizeContent } = await import(
     `data:text/javascript;base64,${Buffer.from(contentBuild.outputFiles[0].contents).toString('base64')}`
   );
   const announcement = buildDefaultContent().announcement;
@@ -25,4 +25,16 @@ test('announcement popup fields ship with safe defaults', async () => {
   assert.equal(announcement.title, '');
   assert.equal(announcement.body, '');
   assert.deepEqual(announcement.details, []);
+  assert.equal(announcement.show, true);
+  assert.deepEqual(resolveAnnouncementLink(announcement.link), { href: '/#mehfil-e-suroor', external: false });
+
+  const old = buildDefaultContent();
+  delete old.mehfilAnnouncementMigrationDone;
+  Object.assign(old.announcement, { show: false, text: '', link: '', linkLabel: '' });
+  const migrated = normalizeContent(old);
+  assert.deepEqual(migrated.announcement, announcement);
+  migrated.announcement.show = false;
+  assert.equal(normalizeContent(migrated).announcement.show, false);
+  old.announcement.text = 'Custom announcement';
+  assert.equal(normalizeContent(old).announcement.text, 'Custom announcement');
 });

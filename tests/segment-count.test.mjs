@@ -596,6 +596,26 @@ test('movie poster rules fill an old placeholder snapshot once and keep edits', 
   assert.deepEqual(normalizeContent(migrated).segments.find(s => s.id === factory.id).rules, ['Committee rule']);
 });
 
+test('AI Poster Design backfills its online rulebook once and preserves edits', () => {
+  const doc = buildDefaultContent();
+  const poster = doc.segments.find(s => s.id === 'seg-ai-poster-design');
+  assert.equal(poster.segmentGroup, 'online');
+  assert.match(poster.rules.join(' '), /Gemini, ChatGPT, Claude, Grok, or DeepSeek/);
+  Object.assign(poster, { gotTitle: '', description: 'Details to be announced.', rules: [], judgingCriteria: [] });
+  doc.aiPosterRulesMigrationDone = false;
+  const migrated = normalizeContent(doc);
+  const filled = migrated.segments.find(s => s.id === poster.id);
+  assert.equal(filled.gotTitle, 'House Stark AI Poster');
+  assert.match(filled.description, /science-related topic or event/);
+  assert.match(filled.rules.join(' '), /individually assigned/);
+  assert.deepEqual(filled.judgingCriteria, ['Visuals', 'Detailing', 'Aesthetics']);
+  assert.equal(migrated.aiPosterRulesMigrationDone, true);
+  filled.rules = [];
+  assert.deepEqual(normalizeContent(migrated).segments.find(s => s.id === poster.id).rules, []);
+  poster.rules = ['Committee rule'];
+  assert.deepEqual(normalizeContent(doc).segments.find(s => s.id === poster.id).rules, ['Committee rule']);
+});
+
 test('defend the character rulebook fills an old placeholder snapshot once and keeps edits', () => {
   const doc = buildDefaultContent();
   const factory = structuredClone(doc.segments.find(s => s.id === 'seg-defend-the-character'));

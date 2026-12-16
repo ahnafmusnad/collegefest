@@ -236,6 +236,7 @@ export interface SiteContent {
   moviePosterRulesMigrationDone?: boolean;
   /** Marks the one-time fill of the announced Defend the Character rules. */
   defendCharacterRulesMigrationDone?: boolean;
+  aiPosterRulesMigrationDone?: boolean;
   /** Marks the one-time backfill of the Platinum sponsor logos and links. */
   sponsorBrandsMigrationDone?: boolean;
   /** Marks the one-time ordering of NCC Bank before Pubali Bank. */
@@ -258,6 +259,7 @@ export interface SiteContent {
   pageHeroes: PageHeroesContent;
   seo: SeoContent;
   theme: ThemeSettings;
+  mehfilAnnouncementMigrationDone?: boolean;
   announcement: AnnouncementSettings;
   qna: QnaSettings;
 }
@@ -326,6 +328,17 @@ const DEFAULT_QNA_SETTINGS: QnaSettings = {
     'No answers have been published yet. Be the first to send a raven — the Council will answer it here.',
 };
 
+const MEHFIL_ANNOUNCEMENT: AnnouncementSettings = {
+  show: true,
+  text: 'Mehfil-E-Suroor registration is now open!',
+  link: '/#mehfil-e-suroor',
+  linkLabel: 'View details',
+  popup: false,
+  title: '',
+  body: '',
+  details: [],
+};
+
 /** Fresh, deep-cloned factory defaults (safe to mutate). */
 export function buildDefaultContent(): SiteContent {
   const defaults: SiteContent = {
@@ -344,6 +357,7 @@ export function buildDefaultContent(): SiteContent {
     chessFormatV2MigrationDone: true,
     moviePosterRulesMigrationDone: true,
     defendCharacterRulesMigrationDone: true,
+    aiPosterRulesMigrationDone: true,
     sponsorBrandsMigrationDone: true,
     platinumSponsorOrderMigrationDone: true,
     jamunaGoldSponsorMigrationDone: true,
@@ -369,7 +383,8 @@ export function buildDefaultContent(): SiteContent {
       defaultSnow: 'gentle',
       colors: { ...EMPTY_THEME_COLORS },
     },
-    announcement: { show: false, text: '', link: '', linkLabel: '', popup: false, title: '', body: '', details: [] },
+    mehfilAnnouncementMigrationDone: true,
+    announcement: MEHFIL_ANNOUNCEMENT,
     qna: structuredClone(DEFAULT_QNA_SETTINGS),
   };
   return structuredClone(defaults);
@@ -615,6 +630,16 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   out.adjudicators = out.adjudicators.map(member => member.id === 'adjudicator-1' && member.name.trim() === 'ZH Masud' && !member.image?.trim() ? { ...member, image: '/images/adjudicators/zh-masud.webp' } : member);
   if (typeof out.adjudicatorsEnabled !== 'boolean') out.adjudicatorsEnabled = true;
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
+  if (/^(?:BDT\s*)?(?:150,?000|1,50,000|150\s*K)\s*\+?\s*(?:BDT)?$/i.test(out.meta.totalPrizePool?.trim())) {
+    out.meta.totalPrizePool = FEST_METADATA.totalPrizePool;
+  }
+
+  if (!out.mehfilAnnouncementMigrationDone) {
+    if (!out.announcement?.text?.trim()) {
+      out.announcement = structuredClone(MEHFIL_ANNOUNCEMENT);
+    }
+    out.mehfilAnnouncementMigrationDone = true;
+  }
 
   // Q&A settings introduced after the first launch — fill any gap so the
   // page, navbar and admin console always have something valid to render.
@@ -641,12 +666,12 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   if (out.pageHeroes?.qna?.image === '/images/small-council-chamber.webp') {
     out.pageHeroes.qna.image = '/images/qna-hall.webp';
   }
-  // The Q&A seat was added to the realm map later: a previously published
-  // snapshot replaces the array wholesale, so make sure the seat exists.
   if (!Array.isArray(out.realmNodes)) out.realmNodes = structuredClone(REALM_NODES);
-  if (!out.realmNodes.some((n) => n.page === 'qna')) {
-    const qnaNode = REALM_NODES.find((n) => n.page === 'qna');
-    if (qnaNode) out.realmNodes = [...out.realmNodes, structuredClone(qnaNode)];
+  out.realmNodes = out.realmNodes.filter((node) => REALM_NODES.some((entry) => entry.page === node.page));
+  for (const node of REALM_NODES) {
+    if (!out.realmNodes.some((n) => n.page === node.page)) {
+      out.realmNodes = [...out.realmNodes, structuredClone(node)];
+    }
   }
 
   const HOUSE_ID_MIGRATIONS: Record<string, string> = {
@@ -1101,6 +1126,25 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       });
     }
     out.defendCharacterRulesMigrationDone = true;
+  }
+
+  if (!out.aiPosterRulesMigrationDone) {
+    const factory = FACTORY_SEGMENTS_BY_ID.get('seg-ai-poster-design');
+    if (factory) {
+      const isPlaceholder = (text?: string) =>
+        !text?.trim() || /^(?:Details to be announced\.|TBA|TBD)$/i.test(text.trim());
+      out.segments = out.segments.map((segment) => {
+        if (segment.id !== factory.id) return segment;
+        return {
+          ...segment,
+          gotTitle: isPlaceholder(segment.gotTitle) ? factory.gotTitle : segment.gotTitle,
+          description: isPlaceholder(segment.description) ? factory.description : segment.description,
+          rules: segment.rules?.length ? segment.rules : [...factory.rules],
+          judgingCriteria: segment.judgingCriteria?.length ? segment.judgingCriteria : [...factory.judgingCriteria],
+        };
+      });
+    }
+    out.aiPosterRulesMigrationDone = true;
   }
 
   // The Main Gate stopped hosting the retired Treasure Hunt; drop it from any

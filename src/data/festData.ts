@@ -9,7 +9,7 @@ export const FEST_METADATA = {
   venue: "Chittagong College Heritage Campus, Chawkbazar, Chittagong",
   registrationOpen: false,
   tickifyLink: "https://tickify.live",
-  totalPrizePool: "150,000+ BDT",
+  totalPrizePool: "120,000 BDT",
   expectedFootfall: "1,000+ Students, Teachers & Guardians",
   participatingInstitutions: "25+ Institutions",
   countdownTarget: "2026-12-26T09:00:00",
@@ -560,7 +560,7 @@ export const FEST_SEGMENTS: Segment[] = [
   {
     id: 'seg-ai-poster-design',
     title: 'AI Poster Design',
-    gotTitle: '',
+    gotTitle: 'House Stark AI Poster',
     houseId: 'ccpac',
     category: 'Online',
     segmentGroup: 'online',
@@ -571,9 +571,12 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Online Submission',
     date: 'December 26–27, 2026',
     time: 'TBD',
-    description: 'Details to be announced.',
-    rules: [],
-    judgingCriteria: [],
+    description: 'Create an AI-generated poster on a science-related topic or event assigned to you.',
+    rules: [
+      'Each participant will be individually assigned a science-related topic or event.',
+      'Create a poster about your assigned topic or event using Gemini, ChatGPT, Claude, Grok, or DeepSeek.',
+    ],
+    judgingCriteria: ['Visuals', 'Detailing', 'Aesthetics'],
     tags: ['Online'],
     isFeatured: false
   },
