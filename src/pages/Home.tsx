@@ -17,6 +17,7 @@ import PreRegisterButton from '../components/ui/PreRegisterButton';
 import FitText from '../components/ui/FitText';
 import SortingTrialBanner from '../components/SortingTrialBanner';
 import { 
+  Compass,
   Crown, 
   Ticket, 
   HelpCircle,
@@ -24,6 +25,8 @@ import {
   ChevronUp,
   ChevronDown,
 } from 'lucide-react';
+
+const MEHFIL_REGISTRATION_URL = 'https://forms.gle/3aQvNecjzktjPZu18';
 
 interface HomeProps {
   onNavigate: (page: PageType) => void;
@@ -584,48 +587,91 @@ export const Home: React.FC<HomeProps> = ({
         </section>
       )}
 
-      <section id="mehfil-e-suroor" aria-labelledby="mehfil-title" className="relative isolate scroll-mt-36 overflow-hidden bg-ink px-4 py-20 sm:py-28">
+      <div className="relative isolate overflow-hidden bg-ink">
         <ResponsiveImg
           src="/images/cho.png"
           alt=""
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[58%_center] sm:object-center"
+          className="pointer-events-none absolute inset-0 -z-20 h-full w-full object-cover object-[58%_center] sm:object-center"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink via-ink/35 to-ink" aria-hidden="true" />
-        <Reveal direction="up" className="relative z-10 mx-auto max-w-5xl text-center">
-          <GemDivider />
-          <p className="mt-4 font-cinzel text-[10px] font-semibold uppercase tracking-[0.28em] text-gold-2">
-            Cultural Program · Registration Open
-          </p>
-          <h2 id="mehfil-title" className="mt-2 font-cinzel text-2xl font-bold text-white sm:text-3xl">Mehfil-E-Suroor</h2>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-bone-dim">
-            Join us for an evening of Qawwali on <time dateTime="2026-12-26">26 December 2026</time> at the Chittagong College Auditorium.
-          </p>
-          <div className="mt-6 inline-flex items-center gap-2 font-cinzel text-sm font-bold text-gold-2">
-            <Ticket className="h-4 w-4" aria-hidden="true" /> Ticket Prices
-          </div>
-          <dl className="mx-auto mt-3 grid max-w-xl gap-3 text-sm sm:grid-cols-2">
-            <div className="rounded-lg border border-iron bg-ink/55 p-4">
-              <dt className="text-bone-dim">Offline segment participants</dt>
-              <dd className="mt-1 font-cinzel font-bold text-gold-2">Tk. 149</dd>
+        <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-ink via-ink/40 to-ink" aria-hidden="true" />
+
+        <section id="mehfil-e-suroor" aria-labelledby="mehfil-title" className="scroll-mt-36 px-4 py-20 sm:py-28">
+          <Reveal direction="up" className="relative mx-auto max-w-5xl text-center">
+            <GemDivider />
+            <p className="mt-4 font-cinzel text-[10px] font-semibold uppercase tracking-[0.28em] text-gold-2">
+              Cultural Program · Registration Open
+            </p>
+            <h2 id="mehfil-title" className="mt-2 font-cinzel text-2xl font-bold text-white sm:text-3xl">Mehfil-E-Suroor</h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-bone-dim">
+              Join us for an evening of Qawwali on <time dateTime="2026-12-26">26 December 2026</time> at the Chittagong College Auditorium.
+            </p>
+            <div className="mt-6 inline-flex items-center gap-2 font-cinzel text-sm font-bold text-gold-2">
+              <Ticket className="h-4 w-4" aria-hidden="true" /> Ticket Prices
             </div>
-            <div className="rounded-lg border border-iron bg-ink/55 p-4">
-              <dt className="text-bone-dim">Non-participants</dt>
-              <dd className="mt-1 font-cinzel font-bold text-gold-2">Tk. 299</dd>
+            <dl className="mx-auto mt-3 grid max-w-xl gap-3 text-sm sm:grid-cols-2">
+              <div className="rounded-lg border border-iron bg-ink/55 p-4">
+                <dt className="text-bone-dim">Offline segment participants</dt>
+                <dd className="mt-1 font-cinzel font-bold text-gold-2">Tk. 149</dd>
+              </div>
+              <div className="rounded-lg border border-iron bg-ink/55 p-4">
+                <dt className="text-bone-dim">Non-participants</dt>
+                <dd className="mt-1 font-cinzel font-bold text-gold-2">Tk. 299</dd>
+              </div>
+            </dl>
+            <div className="mx-auto mt-3 max-w-xl rounded-lg border border-iron bg-ink/55 p-4 text-sm">
+              <p className="font-cinzel font-bold text-gold-2">bKash Payment</p>
+              <p className="mt-1 text-bone">Personal account (Send Money): <span className="font-mono font-bold text-gold-2">01960833833</span></p>
             </div>
-          </dl>
-          <div className="mx-auto mt-3 max-w-xl rounded-lg border border-iron bg-ink/55 p-4 text-sm">
-            <p className="font-cinzel font-bold text-gold-2">bKash Payment</p>
-            <p className="mt-1 text-bone">Personal account (Send Money): <span className="font-mono font-bold text-gold-2">01960833833</span></p>
-          </div>
-          <p className="mt-5 text-sm leading-relaxed text-bone-dim">
-            Only 250 seats are available. Register by <time dateTime="2026-12-25" className="font-semibold text-gold-2">25 December 2026</time>.
-          </p>
-          <div className="mt-5 flex flex-wrap justify-center gap-3">
-            <Button href="https://forms.gle/3aQvNecjzktjPZu18" external mobileLabel="Register for Mehfil">Register for Mehfil-E-Suroor</Button>
-            <Button href={FEST_METADATA.tickifyLink} external variant="secondary">Register for Carnaval</Button>
-          </div>
-        </Reveal>
-      </section>
+            <p className="mt-5 text-sm leading-relaxed text-bone-dim">
+              Only 250 seats are available. Register by <time dateTime="2026-12-25" className="font-semibold text-gold-2">25 December 2026</time>.
+            </p>
+            <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <Button href={MEHFIL_REGISTRATION_URL} external mobileLabel="Register for Mehfil">Register for Mehfil-E-Suroor</Button>
+              <Button href={FEST_METADATA.tickifyLink} external variant="secondary">Register for Carnaval</Button>
+            </div>
+          </Reveal>
+        </section>
+
+        <section id="bangla-song-appreciation" aria-labelledby="bangla-song-appreciation-title" className="scroll-mt-36 px-3 pb-20 pt-6 sm:px-6 sm:pb-28 sm:pt-10">
+          <Reveal direction="up" className="partner-banner mx-auto max-w-3xl text-center">
+            <Compass className="partner-banner__compass" strokeWidth={0.24} aria-hidden="true" />
+            <p className="partner-banner__motto">Winter Is Coming</p>
+            <div className="partner-scroll__content">
+              <div className="partner-scroll__program">
+                <div>
+                  <p className="partner-scroll__caption">Cultural Fest</p>
+                  <p className="partner-scroll__night">
+                    <span>A Night of</span>{' '}
+                    <span>Ice and Fire</span>
+                  </p>
+                  <p className="partner-scroll__caption">Music and Performance</p>
+                </div>
+                <span className="partner-scroll__cross">
+                  <span aria-hidden="true">×</span>
+                  <span className="sr-only">in collaboration with</span>
+                </span>
+                <p className="partner-scroll__mehfil">
+                  <span>Mehfil</span>{' '}
+                  <span>e-Suroor</span>
+                </p>
+              </div>
+              <p className="partner-scroll__intro">Proudly presents its promotional partner</p>
+              <h2 id="bangla-song-appreciation-title" className="partner-scroll__logo">
+                <ResponsiveImg
+                  src="/images/bangla-song-appreciation-logo.webp"
+                  alt="Bangla Song Appreciation"
+                  width={1200}
+                  height={226}
+                  className="block h-auto w-full"
+                />
+              </h2>
+              <Button href={MEHFIL_REGISTRATION_URL} external variant="glass" size="sm" className="min-h-11 px-4!">
+                Register Now
+              </Button>
+            </div>
+          </Reveal>
+        </section>
+      </div>
     </div>
   );
 };

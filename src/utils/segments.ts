@@ -143,11 +143,11 @@ export const TIME_TBA_TITLE = 'To be announced';
 
 /**
  * Per-segment registration URLs that replace the festival-wide Tickify portal.
- * Only the National Debate Fest uses its own Google Form for now.
  */
 export const SEGMENT_REGISTER_LINK_OVERRIDES: Record<string, string> = {
   'seg-debate-fest':
     'https://docs.google.com/forms/d/1T-rXX69hJaQMq5HDEMhXHyiuHYhCZwRAjnHLhUwJOUw/viewform?edit_requested=true',
+  'seg-physics-auction': 'https://ssggqb9xqa.zite.so',
 };
 
 /** Returns the segment-specific registration URL when one exists, else the fallback. */

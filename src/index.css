@@ -4939,3 +4939,97 @@ a.btn,
 .announcement-ribbon__close:hover { color: #fff; background: rgba(159, 224, 212, 0.12); }
 .announcement-ribbon__link:focus-visible, .announcement-ribbon__close:focus-visible { outline: 2px solid #b8e6df; outline-offset: 2px; }
 
+.partner-banner {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(0.9rem, 2.4vw, 1.5rem) clamp(0.4rem, 2.2vw, 1.4rem) clamp(0.7rem, 2vw, 1.25rem);
+}
+
+.partner-banner__compass {
+  position: absolute;
+  inset: -1.5rem auto auto 0;
+  z-index: -1;
+  width: clamp(8rem, 19vw, 14rem);
+  height: auto;
+  color: #82aaa5;
+  opacity: 0.19;
+  rotate: -16deg;
+  pointer-events: none;
+}
+
+.partner-banner__motto {
+  margin: 0 0 0.5rem;
+  padding-inline-start: 0.38em;
+  color: #c5d7d4;
+  font: 600 clamp(0.6rem, 1.25vw, 0.78rem)/1.35 'Cinzel', serif;
+  letter-spacing: 0.38em;
+  text-transform: uppercase;
+}
+
+.partner-scroll__content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: clamp(1.6rem, 5.5vw, 3.6rem) 11% clamp(2rem, 6.7vw, 4.1rem);
+  text-shadow: 0 2px 7px rgb(0 0 0 / 65%);
+}
+
+.partner-scroll__program {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(0.3rem, 2vw, 1.15rem);
+  width: min(100%, 35rem);
+}
+
+.partner-scroll__caption {
+  color: #ebded0;
+  font: 600 clamp(0.56rem, 1.45vw, 0.76rem)/1.2 'Cinzel', serif;
+}
+
+.partner-scroll__night {
+  margin-block: 0.24em;
+  color: #e5c78c;
+  font: 800 clamp(0.94rem, 3.5vw, 2.25rem)/0.99 'Cinzel', serif;
+  letter-spacing: -0.045em;
+}
+
+.partner-scroll__night span,
+.partner-scroll__mehfil span {
+  display: block;
+}
+
+.partner-scroll__cross {
+  color: #d3ddd9;
+  font: 400 clamp(1rem, 2.6vw, 1.55rem)/1 'EB Garamond', serif;
+}
+
+.partner-scroll__mehfil {
+  color: #e8c982;
+  font: italic 500 clamp(1.42rem, 5.7vw, 3.45rem)/0.86 'EB Garamond', serif;
+}
+
+.partner-scroll__mehfil::after {
+  content: '';
+  display: block;
+  width: 72%;
+  height: 0.22em;
+  margin: -0.025em auto 0;
+  border-bottom: 1px solid #be995d;
+  border-radius: 50%;
+  transform: rotate(-4deg);
+}
+
+.partner-scroll__intro {
+  margin-top: clamp(1rem, 4vw, 2.2rem);
+  color: #edf3ef;
+  font: 700 clamp(0.62rem, 1.6vw, 0.92rem)/1.45 'Cinzel', serif;
+  text-wrap: balance;
+}
+
+.partner-scroll__logo {
+  width: min(100%, 34rem);
+  margin-block: clamp(0.8rem, 3.3vw, 1.8rem) clamp(0.9rem, 3.4vw, 1.75rem);
+  filter: drop-shadow(0 3px 6px rgb(0 0 0 / 50%));
+}
+
