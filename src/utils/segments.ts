@@ -148,6 +148,8 @@ export const SEGMENT_REGISTER_LINK_OVERRIDES: Record<string, string> = {
   'seg-debate-fest':
     'https://docs.google.com/forms/d/1T-rXX69hJaQMq5HDEMhXHyiuHYhCZwRAjnHLhUwJOUw/viewform?edit_requested=true',
   'seg-physics-auction': 'https://ssggqb9xqa.zite.so',
+  'seg-team-quiz':
+    'https://docs.google.com/forms/d/e/1FAIpQLSc5X41ZEL6JmYcEzWEyrvFcf9d-Gb2ufL8wx9sMIiMEDcuWsg/viewform?usp=publish-editor',
 };
 
 /** Returns the segment-specific registration URL when one exists, else the fallback. */

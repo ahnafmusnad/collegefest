@@ -1526,6 +1526,85 @@
 .corner-frame .corner.br { bottom: -1px; right: -1px; border-bottom: 1px solid; border-right: 1px solid; }
 .corner-frame:hover .corner { width: 26px; height: 26px; border-color: rgba(31, 138, 145, 1); }
 
+/* A layered portrait mount for the honoured guests. The photo itself stays
+   completely visible while the mat, offset plate and seal add some ceremony. */
+.guest-portrait-wrap {
+  isolation: isolate;
+  padding: clamp(10px, 2.3vw, 17px);
+}
+.guest-portrait-wrap::before {
+  position: absolute;
+  z-index: -1;
+  inset: 9% 3% 5%;
+  border: 1px solid rgba(31, 138, 145, 0.22);
+  background: linear-gradient(145deg, rgba(23, 104, 110, 0.2), rgba(2, 10, 11, 0.15) 55%, rgba(158, 159, 159, 0.1));
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.38);
+  content: "";
+  transform: rotate(2.2deg);
+  transition: transform 500ms ease, border-color 500ms ease;
+}
+.guest-portrait-wrap:hover::before {
+  border-color: rgba(31, 138, 145, 0.55);
+  transform: rotate(0.8deg) translateY(-3px);
+}
+.guest-portrait-wrap::after {
+  position: absolute;
+  z-index: -2;
+  inset: 18% 10%;
+  border-radius: 50%;
+  background: rgba(23, 104, 110, 0.22);
+  content: "";
+  filter: blur(34px);
+}
+.guest-portrait-mat {
+  padding: clamp(7px, 1.5vw, 12px);
+  border: 1px solid rgba(158, 159, 159, 0.48);
+  background: linear-gradient(135deg, #1a3435 0%, #091719 42%, #142d2e 100%);
+  box-shadow: 0 0 0 1px rgba(2, 10, 11, 0.88), 0 14px 40px rgba(0, 0, 0, 0.48), inset 0 0 24px rgba(31, 138, 145, 0.12);
+}
+.guest-portrait-mat::before {
+  position: absolute;
+  z-index: 2;
+  inset: 5px;
+  border: 1px solid rgba(216, 222, 217, 0.15);
+  content: "";
+  pointer-events: none;
+}
+.guest-portrait-image {
+  position: relative;
+  z-index: 1;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+.guest-portrait-caption {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 29px;
+  padding-top: 8px;
+  color: rgba(201, 210, 210, 0.72);
+  font-family: var(--font-cinzel);
+  font-size: 8px;
+  font-weight: 600;
+  letter-spacing: 0.28em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+.guest-portrait-caption span {
+  width: clamp(24px, 8%, 52px);
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(31, 138, 145, 0.8));
+}
+.guest-portrait-caption span:last-child {
+  transform: rotate(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guest-portrait-wrap::before { transition: none; }
+}
+
 
 @keyframes emberGlow {
   0%, 100% { opacity: 0.35; }
