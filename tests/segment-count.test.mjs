@@ -632,3 +632,55 @@ test('defend the character rulebook fills an old placeholder snapshot once and k
   filled.rules = ['Committee rule'];
   assert.deepEqual(normalizeContent(migrated).segments.find(s => s.id === factory.id).rules, ['Committee rule']);
 });
+
+test('english olympiad guide reaches old snapshots once and keeps committee edits', () => {
+  const doc = buildDefaultContent();
+  assert.equal(doc.englishOlympiadGuideMigrationDone, true);
+  const guide = doc.segments.find(s => s.id === 'seg-english-olympiad');
+  assert.equal(guide.gotTitle, 'Everything You Need to Know');
+  assert.match(guide.description, /^A Clash of Words/);
+  assert.equal(guide.detailSections.length, 4);
+  assert.equal(guide.detailSections[0].title, 'Syllabus — Segment A: Language Foundations');
+  assert.match(guide.detailSections[0].items[0], /Knowing what words mean/);
+  assert.match(guide.detailSections[1].items[0], /Which word doesn’t belong/);
+  assert.equal(guide.detailSections[3].title, 'Syllabus — Segment D: Writing');
+  assert.equal(guide.rules.length, 1);
+  assert.match(guide.rules[0], /perfect at everything/);
+
+  // Reconstruct a snapshot published before the guide existed.
+  const stale = buildDefaultContent();
+  stale.englishOlympiadGuideMigrationDone = false;
+  const seg = stale.segments.find(s => s.id === 'seg-english-olympiad');
+  seg.gotTitle = 'A Clash of Words: The Battle for the Crown of English';
+  seg.description =
+    'Representing House Targaryen, The Muses brings you the English Olympiad, a segment built to test the depth of your command over the language. From vocabulary and etymology to literary analysis and creative writing, it challenges participants across every dimension of English.';
+  seg.detailSections = [
+    { title: 'Syllabus — Segment A', items: ['Vocabulary', 'Etymology (Popular Greek and Latin words)', 'Mechanics (Mistake Identification)'] },
+    { title: 'Syllabus — Segment B', items: ['Verbal Logic', 'Rhetorics', 'Re-arrangements'] },
+    { title: 'Syllabus — Segment C', items: ['Critical Reading', 'Literary Analysis (19th and 20th Century)'] },
+    { title: 'Syllabus — Segment D', items: ['Analytical / Creative Essay'] },
+  ];
+  seg.rules = [];
+  const migrated = normalizeContent(stale);
+  const moved = migrated.segments.find(s => s.id === 'seg-english-olympiad');
+  assert.equal(migrated.englishOlympiadGuideMigrationDone, true);
+  assert.equal(moved.gotTitle, 'Everything You Need to Know');
+  assert.match(moved.description, /^A Clash of Words/);
+  assert.equal(moved.detailSections.length, 4);
+  assert.match(moved.detailSections[0].items[0], /Knowing what words mean/);
+  assert.equal(moved.rules.length, 1);
+
+  // A committee that already rewrote the guide keeps every custom field.
+  const edited = buildDefaultContent();
+  edited.englishOlympiadGuideMigrationDone = false;
+  const custom = edited.segments.find(s => s.id === 'seg-english-olympiad');
+  custom.gotTitle = 'My Custom Subtitle';
+  custom.description = 'My custom blurb.';
+  custom.detailSections = [{ title: 'My Block', items: ['Keep me'] }];
+  custom.rules = ['My own rule'];
+  const kept = normalizeContent(edited).segments.find(s => s.id === 'seg-english-olympiad');
+  assert.equal(kept.gotTitle, 'My Custom Subtitle');
+  assert.equal(kept.description, 'My custom blurb.');
+  assert.deepEqual(kept.detailSections, [{ title: 'My Block', items: ['Keep me'] }]);
+  assert.deepEqual(kept.rules, ['My own rule']);
+});
