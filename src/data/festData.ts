@@ -303,7 +303,7 @@ export const FEST_SEGMENTS: Segment[] = [
   {
     id: 'seg-english-olympiad',
     title: 'English Olympiad',
-    gotTitle: 'A Clash of Words: The Battle for the Crown of English',
+    gotTitle: 'Everything You Need to Know',
     houseId: 'muses',
     category: 'Language & Literature',
     segmentGroup: 'solo',
@@ -315,30 +315,45 @@ export const FEST_SEGMENTS: Segment[] = [
     venue: 'Chittagong College',
     date: 'December 26, 2026',
     time: 'TBA',
-    description: 'Representing House Targaryen, The Muses brings you the English Olympiad, a segment built to test the depth of your command over the language. From vocabulary and etymology to literary analysis and creative writing, it challenges participants across every dimension of English.',
+    description: 'A Clash of Words: The Battle for the Crown of English. Representing House Targaryen, The Muses brings you the English Olympiad, a segment built to test the depth of your command over the language. From vocabulary and etymology to literary analysis and creative writing, it challenges participants across every dimension of English.',
     categories: [
       'Junior: Class 8–10 & O Levels',
       'Senior: HSC 26, 27, 28 & A Levels'
     ],
     detailSections: [
       {
-        title: 'Syllabus — Segment A',
-        items: ['Vocabulary', 'Etymology (Popular Greek and Latin words)', 'Mechanics (Mistake Identification)']
+        title: 'Syllabus — Segment A: Language Foundations',
+        items: [
+          'Vocabulary: Knowing what words mean and how to use them.',
+          'Etymology (Popular Greek and Latin Words): Where words come from. Many English words are built from old Greek and Latin pieces — for example, “BIO” means life, so “BIOLOGY” is the study of life.',
+          'Mechanics (Mistake Identification): Spotting the error in a sentence, like a wrong spelling, tense, or punctuation mark.'
+        ]
       },
       {
-        title: 'Syllabus — Segment B',
-        items: ['Verbal Logic', 'Rhetorics', 'Re-arrangements']
+        title: 'Syllabus — Segment B: Logic and Style',
+        items: [
+          'Verbal Logic: Word puzzles, like “Which word doesn’t belong?” or “Dog is to puppy as cat is to...?”',
+          'Rhetorics: How people use words to be convincing — like in speeches, ads, or debates.',
+          'Re-arrangements: Jumbled sentences or paragraphs that you put back in the right order.'
+        ]
       },
       {
-        title: 'Syllabus — Segment C',
-        items: ['Critical Reading', 'Literary Analysis (19th and 20th Century)']
+        title: 'Syllabus — Segment C: Reading and Literature',
+        items: [
+          'Critical Reading: Reading a passage carefully and answering questions about what it says and what the writer means.',
+          'Literary Analysis (19th and 20th Century): Reading stories and poems from the 1800s and 1900s and talking about their themes, characters, and message.'
+        ]
       },
       {
-        title: 'Syllabus — Segment D',
-        items: ['Analytical / Creative Essay']
+        title: 'Syllabus — Segment D: Writing',
+        items: [
+          'Analytical / Creative Essay: Writing your own thoughts on a topic. You can explain an idea or get creative with a story-style piece.'
+        ]
       }
     ],
-    rules: [],
+    rules: [
+      'You don’t need to be perfect at everything — pick the parts you enjoy, practice a little each day, and have fun with it.'
+    ],
     judgingCriteria: [],
     tags: ['English', 'Olympiad', 'Literature', 'House Targaryen'],
     isFeatured: true

@@ -66,6 +66,20 @@ const Eyebrow: React.FC<{ children: React.ReactNode; align?: 'center' | 'start' 
 );
 
 
+/* Monogram shown when a guest has no portrait uploaded yet. */
+const initialsOf = (name: string): string => {
+  const clean = name.replace(/^(Prof\.|Dr\.|Md\.)\s+/i, '');
+  const letters = clean
+    .split(' ')
+    .filter((word) => word.length > 1)
+    .map((word) => word[0])
+    .slice(0, 2)
+    .join('')
+    .toUpperCase();
+  return letters || '?';
+};
+
+
 /* Pick a schedule icon from the event title / type */
 const getEventIcon = (title: string, type: string): React.ElementType => {
   const t = title.toLowerCase();
@@ -91,6 +105,7 @@ const LORE_STATS = [
 const FestDescription: React.FC = () => {
   const { content } = useContent();
   const FEST_SCHEDULE = content.schedule;
+  const SPECIAL_GUESTS = content.specialGuests ?? [];
   const FEST_METADATA = content.meta;
   const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const [selectedDay, setSelectedDay] = useState<number>(1);
@@ -497,6 +512,92 @@ const FestDescription: React.FC = () => {
               </div>
             </div>
             </Reveal>
+          </section>
+        )}
+
+
+        {/* ========================================================
+            SPECIAL GUESTS — honoured visitors of the realm
+            (portrait on one side, name · title · university on the
+            other; sides alternate per guest. Edited from
+            /admin → Special Guests.)
+        ======================================================== */}
+        {SPECIAL_GUESTS.length > 0 && (
+          <section id="special-guests">
+            <Reveal className="mx-auto max-w-3xl text-center">
+              <Eyebrow>Honoured Guests of the Realm</Eyebrow>
+              <h2 className={`font-cinzel mt-5 text-4xl font-bold tracking-wide sm:text-5xl ${SILVER}`}>
+                Special Guests
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-bone-dim sm:text-base">
+                Distinguished voices who honour the winter fest with their presence.
+              </p>
+              <OrnamentRule className="mt-8" />
+            </Reveal>
+
+
+            <div className="mt-14 space-y-16 sm:space-y-20">
+              {SPECIAL_GUESTS.map((guest, index) => {
+                const portraitFirst = index % 2 === 0;
+                return (
+                  <Reveal key={guest.id} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+                    {/* ---------- portrait ---------- */}
+                    <div className={portraitFirst ? '' : 'lg:order-2'}>
+                      <div className="corner-frame relative overflow-hidden border border-iron/40">
+                        <span className="corner tl z-10" />
+                        <span className="corner tr z-10" />
+                        <span className="corner bl z-10" />
+                        <span className="corner br z-10" />
+                        {guest.image ? (
+                          /* Full, uncropped photo: natural aspect ratio, no
+                             object-cover crop, no veil, no hover zoom — the
+                             whole picture stays visible exactly as uploaded. */
+                          <ResponsiveImg
+                            src={guest.image}
+                            alt={guest.name || 'Special guest'}
+                            sizes="(max-width: 1024px) 100vw, 50vw"
+                            loading="lazy"
+                            decoding="async"
+                            className="block h-auto w-full"
+                          />
+                        ) : (
+                          <div className="flex h-[300px] w-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_35%,rgba(23,104,110,0.28),rgba(2,10,11,0.95))] sm:h-[400px]">
+                            <span className="font-cinzel-dec text-6xl leading-none text-gold-2/85 [text-shadow:0_2px_18px_rgba(0,0,0,0.8)] sm:text-7xl">
+                              {initialsOf(guest.name)}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* ---------- name · title · university ---------- */}
+                    <div className={portraitFirst ? '' : 'lg:order-1'}>
+                      <p className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.34em] text-bone-dim">
+                        <Crown className="h-3.5 w-3.5 text-ember" />
+                        Special Guest {String(index + 1).padStart(2, '0')}
+                      </p>
+                      <h3 className={`font-cinzel mt-4 text-2xl font-bold tracking-wide sm:text-3xl ${SILVER}`}>
+                        {guest.name || 'To Be Announced'}
+                      </h3>
+                      <div className="mt-4 flex items-center gap-2.5" aria-hidden="true">
+                        <span className="h-px w-14 bg-gradient-to-r from-[#5bc9d6]/75 to-transparent" />
+                        <span className="h-1.5 w-1.5 rotate-45 bg-[#5bc9d6]/85 shadow-[0_0_8px_rgba(31,138,145,0.7)]" />
+                      </div>
+                      {guest.title?.trim() && (
+                        <p className="mt-4 font-cinzel text-[11px] font-bold uppercase tracking-[0.26em] text-[#9fd8d2] sm:text-xs">
+                          {guest.title}
+                        </p>
+                      )}
+                      {guest.institution?.trim() && (
+                        <p className="mt-2 font-garamond text-base italic leading-snug text-bone/90 sm:text-lg">
+                          {guest.institution}
+                        </p>
+                      )}
+                    </div>
+                  </Reveal>
+                );
+              })}
+            </div>
           </section>
         )}
 

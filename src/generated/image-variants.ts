@@ -51,10 +51,7 @@ export const IMAGE_VARIANTS: Record<string, number[]> = {
     1200
   ],
   "/hero-castle.webp": [
-    480,
-    800,
-    1200,
-    1600
+    480
   ],
   "/houses/ccds/moment-1.webp": [
     480,

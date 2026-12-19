@@ -192,6 +192,36 @@ const DEFAULT_ADJUDICATORS: Adjudicator[] = [
   },
 ];
 
+/** A honoured visitor shown in the Special Guests section of the Chronicle page. */
+export interface SpecialGuest {
+  id: string;
+  name: string;
+  /** Role or designation shown under the name, e.g. "Keynote Speaker". */
+  title: string;
+  /** University or organisation the guest represents. */
+  institution: string;
+  /** Portrait path; empty renders the guest's initials as a monogram. */
+  image: string;
+}
+
+/** Placeholder pair shown until the committee fills in the real guests. */
+const DEFAULT_SPECIAL_GUESTS: SpecialGuest[] = [
+  {
+    id: 'guest-1',
+    name: 'A.S.M Anas Ferdous',
+    title: 'Co-Founder, Hulkenstein',
+    institution: 'Chairman & Co-Founder, Admya Group',
+    image: '/images/guests/anas-ferdous.webp',
+  },
+  {
+    id: 'guest-2',
+    name: 'Momen Tazwoar Momit',
+    title: 'Chief Executive Officer',
+    institution: 'Protigya',
+    image: '/images/guests/momen-tazwoar-momit.webp',
+  },
+];
+
 export interface RegistrationFee {
   label: string;
   amount: string;
@@ -212,6 +242,8 @@ export interface SiteContent {
   colourHuntRulesMigrationDone?: boolean;
   adjudicators: Adjudicator[];
   adjudicatorsEnabled: boolean;
+  /** Honoured visitors shown at the end of the Chronicle (Fest) page. */
+  specialGuests: SpecialGuest[];
   /** Council IDs whose two portrait slots have already been backfilled. */
   migratedPortraitIds?: string[];
   rajarshiPortraitMigrationDone?: boolean; // Legacy single-portrait marker.
@@ -237,6 +269,8 @@ export interface SiteContent {
   /** Marks the one-time fill of the announced Defend the Character rules. */
   defendCharacterRulesMigrationDone?: boolean;
   aiPosterRulesMigrationDone?: boolean;
+  /** Marks the one-time upgrade of the English Olympiad's "Everything you need to know" guide. */
+  englishOlympiadGuideMigrationDone?: boolean;
   /** Marks the one-time backfill of the Platinum sponsor logos and links. */
   sponsorBrandsMigrationDone?: boolean;
   /** Marks the one-time ordering of NCC Bank before Pubali Bank. */
@@ -335,6 +369,7 @@ export function buildDefaultContent(): SiteContent {
     onlineRosterMigrationDone: true,
     adjudicators: structuredClone(DEFAULT_ADJUDICATORS),
     adjudicatorsEnabled: true,
+    specialGuests: structuredClone(DEFAULT_SPECIAL_GUESTS),
     cubeAndColourMigrationDone: true,
     chessMigrationDone: true,
     chessOnlineMigrationDone: true,
@@ -347,6 +382,7 @@ export function buildDefaultContent(): SiteContent {
     moviePosterRulesMigrationDone: true,
     defendCharacterRulesMigrationDone: true,
     aiPosterRulesMigrationDone: true,
+    englishOlympiadGuideMigrationDone: true,
     sponsorBrandsMigrationDone: true,
     platinumSponsorOrderMigrationDone: true,
     jamunaGoldSponsorMigrationDone: true,
@@ -618,6 +654,14 @@ export function normalizeContent(doc: SiteContent): SiteContent {
   );
   out.adjudicators = out.adjudicators.map(member => member.id === 'adjudicator-1' && member.name.trim() === 'ZH Masud' && !member.image?.trim() ? { ...member, image: '/images/adjudicators/zh-masud.webp' } : member);
   if (typeof out.adjudicatorsEnabled !== 'boolean') out.adjudicatorsEnabled = true;
+  // Special Guests were introduced after launch — older snapshots receive the
+  // placeholder pair once, fully blank entries are dropped, and a committee
+  // that removed every guest keeps the section hidden.
+  if (!Array.isArray(out.specialGuests)) out.specialGuests = structuredClone(DEFAULT_SPECIAL_GUESTS);
+  out.specialGuests = out.specialGuests.filter(
+    (guest) => guest && typeof guest === 'object' &&
+      (guest.name?.trim() || guest.title?.trim() || guest.institution?.trim() || guest.image?.trim())
+  );
   out.meta.registrationOpen = Boolean(out.meta.registrationOpen);
   if (/^(?:BDT\s*)?(?:150,?000|1,50,000|150\s*K)\s*\+?\s*(?:BDT)?$/i.test(out.meta.totalPrizePool?.trim())) {
     out.meta.totalPrizePool = FEST_METADATA.totalPrizePool;
@@ -1127,6 +1171,50 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       });
     }
     out.aiPosterRulesMigrationDone = true;
+  }
+
+  // The English Olympiad's guide ("Everything you need to know") now ships a
+  // one-line explanation per topic plus the closing encouragement. Snapshots
+  // published before it keep the bare topic list — upgrade each field once,
+  // and only where the committee has not already edited it.
+  if (!out.englishOlympiadGuideMigrationDone) {
+    const factory = FACTORY_SEGMENTS_BY_ID.get('seg-english-olympiad');
+    const OLD_GOTTITLE = 'A Clash of Words: The Battle for the Crown of English';
+    const OLD_DESCRIPTION =
+      'Representing House Targaryen, The Muses brings you the English Olympiad, a segment built to test the depth of your command over the language. From vocabulary and etymology to literary analysis and creative writing, it challenges participants across every dimension of English.';
+    const OLD_DETAIL_SECTIONS = [
+      { title: 'Syllabus — Segment A', items: ['Vocabulary', 'Etymology (Popular Greek and Latin words)', 'Mechanics (Mistake Identification)'] },
+      { title: 'Syllabus — Segment B', items: ['Verbal Logic', 'Rhetorics', 'Re-arrangements'] },
+      { title: 'Syllabus — Segment C', items: ['Critical Reading', 'Literary Analysis (19th and 20th Century)'] },
+      { title: 'Syllabus — Segment D', items: ['Analytical / Creative Essay'] },
+    ];
+    const sameAs = (value: unknown, old: unknown) =>
+      JSON.stringify(value ?? null) === JSON.stringify(old ?? null);
+    if (factory) {
+      out.segments = out.segments.map((segment) => {
+        if (segment.id !== factory.id) return segment;
+        return {
+          ...segment,
+          gotTitle:
+            segment.gotTitle == null || segment.gotTitle === OLD_GOTTITLE
+              ? factory.gotTitle
+              : segment.gotTitle,
+          description:
+            segment.description == null || segment.description === OLD_DESCRIPTION
+              ? factory.description
+              : segment.description,
+          detailSections:
+            segment.detailSections == null || sameAs(segment.detailSections, OLD_DETAIL_SECTIONS)
+              ? structuredClone(factory.detailSections)
+              : segment.detailSections,
+          rules:
+            segment.rules == null || sameAs(segment.rules, [])
+              ? [...factory.rules]
+              : segment.rules,
+        };
+      });
+    }
+    out.englishOlympiadGuideMigrationDone = true;
   }
 
   // The Main Gate stopped hosting the retired Treasure Hunt; drop it from any
