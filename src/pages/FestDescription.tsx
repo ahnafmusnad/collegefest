@@ -543,30 +543,35 @@ const FestDescription: React.FC = () => {
                   <Reveal key={guest.id} className="grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
                     {/* ---------- portrait ---------- */}
                     <div className={portraitFirst ? '' : 'lg:order-2'}>
-                      <div className="corner-frame relative overflow-hidden border border-iron/40">
-                        <span className="corner tl z-10" />
-                        <span className="corner tr z-10" />
-                        <span className="corner bl z-10" />
-                        <span className="corner br z-10" />
-                        {guest.image ? (
-                          /* Full, uncropped photo: natural aspect ratio, no
-                             object-cover crop, no veil, no hover zoom — the
-                             whole picture stays visible exactly as uploaded. */
-                          <ResponsiveImg
-                            src={guest.image}
-                            alt={guest.name || 'Special guest'}
-                            sizes="(max-width: 1024px) 100vw, 50vw"
-                            loading="lazy"
-                            decoding="async"
-                            className="block h-auto w-full"
-                          />
-                        ) : (
-                          <div className="flex h-[300px] w-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_35%,rgba(23,104,110,0.28),rgba(2,10,11,0.95))] sm:h-[400px]">
-                            <span className="font-cinzel-dec text-6xl leading-none text-gold-2/85 [text-shadow:0_2px_18px_rgba(0,0,0,0.8)] sm:text-7xl">
-                              {initialsOf(guest.name)}
-                            </span>
-                          </div>
-                        )}
+                      <div className="guest-portrait-wrap relative mx-auto w-full max-w-[560px]">
+                        <span className="guest-portrait-backplate" aria-hidden="true" />
+                        <div className="guest-portrait-mat corner-frame relative overflow-hidden">
+                          <span className="corner tl z-10" />
+                          <span className="corner tr z-10" />
+                          <span className="corner bl z-10" />
+                          <span className="corner br z-10" />
+                          {guest.image ? (
+                            /* Keep the complete uploaded portrait visible; the new
+                               treatment is a layered frame around it, not a crop. */
+                            <ResponsiveImg
+                              src={guest.image}
+                              alt={guest.name || 'Special guest'}
+                              sizes="(max-width: 1024px) 100vw, 50vw"
+                              loading="lazy"
+                              decoding="async"
+                              className="guest-portrait-image block h-auto w-full"
+                            />
+                          ) : (
+                            <div className="flex h-[300px] w-full items-center justify-center bg-[radial-gradient(80%_70%_at_50%_35%,rgba(23,104,110,0.28),rgba(2,10,11,0.95))] sm:h-[400px]">
+                              <span className="font-cinzel-dec text-6xl leading-none text-gold-2/85 [text-shadow:0_2px_18px_rgba(0,0,0,0.8)] sm:text-7xl">
+                                {initialsOf(guest.name)}
+                              </span>
+                            </div>
+                          )}
+                          <span className="guest-portrait-caption" aria-hidden="true">
+                            <span /> Honoured Guest <span />
+                          </span>
+                        </div>
                       </div>
                     </div>
 
