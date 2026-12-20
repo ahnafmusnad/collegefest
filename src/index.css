@@ -1190,6 +1190,97 @@
   .tab-label { letter-spacing: 0.28em; }
 }
 
+/* each tick re-carves the numeral: it settles down into the stone.
+   Opacity + transform only (no blur) — this runs every second. */
+.tab-roll {
+  display: inline-block;
+  animation: tab-roll 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tab-roll {
+  from { opacity: 0.15; transform: translateY(-0.28em); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* ---------- festival-state plaque (LiveCountdown.tsx) ----------
+   Replaces the tablets once the countdown reaches zero: one wide torn
+   slab reading "Winter Has Come" while the fest runs, then a quiet
+   closing line afterwards. Built on .tab-tablet / .tab-inner. */
+.fest-plaque { display: block; }
+.fest-plaque:hover { translate: none; }
+.fest-plaque__inner {
+  gap: 0.55rem;
+  padding: 1.5rem 1.25rem 1.6rem;
+  text-align: center;
+}
+.fest-plaque__status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #8ce8f2;
+}
+.fest-plaque__beacon {
+  position: relative;
+  width: 7px;
+  height: 7px;
+  rotate: 45deg;
+  background: #8ce8f2;
+  box-shadow: 0 0 10px rgba(140, 232, 242, 0.9);
+}
+.fest-plaque__beacon::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(140, 232, 242, 0.8);
+  animation: fest-beacon 2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+@keyframes fest-beacon {
+  from { transform: scale(1); opacity: 0.9; }
+  to { transform: scale(3.4); opacity: 0; }
+}
+.fest-plaque__day {
+  font-family: "Cinzel", serif;
+  font-size: clamp(1.5rem, 5vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: #e7e3d8;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7), 0 0 26px rgba(91, 201, 214, 0.3);
+}
+.fest-plaque__numeral {
+  font-family: "EB Garamond", Georgia, serif;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: #9fe0d4;
+}
+.fest-plaque__of {
+  font-size: 0.5em;
+  letter-spacing: 0.3em;
+  color: rgba(201, 210, 210, 0.75);
+}
+.fest-plaque__line {
+  max-width: 26rem;
+  margin-bottom: 0.35rem;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 0.95rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: rgba(201, 210, 210, 0.9);
+}
+.fest-plaque__line--closing { margin-bottom: 0; }
+.fest-plaque--live {
+  background: linear-gradient(165deg, rgba(140, 232, 242, 0.7) 0%, rgba(201, 210, 210, 0.16) 45%, rgba(140, 232, 242, 0.45) 100%);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-roll { animation: none; }
+  .fest-plaque__beacon::after { animation: none; opacity: 0; }
+}
+
 
 /* ---------- ornate proclamation plaque ---------- */
 .plaque-frame {
@@ -4992,6 +5083,188 @@ a.btn,
 }
 
 /* A slim proclamation, styled like the rest of the Citadel rather than an alert. */
+/* ============================================================
+   THE DRAWN BLADE (ScrollBlade.tsx) — reading progress
+   Sits on the navbar's lower edge. --blade (0 → 1) is written by
+   the component; the steel slides in with transform only.
+   The negative vertical insets on the clip let the glowing point
+   overhang the hairline while the sides stay cut at the screen.
+   ============================================================ */
+.scroll-blade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  pointer-events: none;
+  opacity: 0;
+  clip-path: inset(-12px 0 -12px 0);
+  transition: opacity 0.45s ease;
+}
+.scroll-blade--drawn { opacity: 1; }
+.scroll-blade__steel {
+  position: absolute;
+  inset: 0;
+  transform: translateX(calc((var(--blade, 0) - 1) * 100%));
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(23, 104, 110, 0.55) 35%,
+    #5bc9d6 82%,
+    #e7e3d8 100%
+  );
+  will-change: transform;
+}
+.scroll-blade__point {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 7px;
+  height: 7px;
+  translate: 0 -50%;
+  rotate: 45deg;
+  background: #e7e3d8;
+  box-shadow: 0 0 10px 2px rgba(140, 232, 242, 0.75);
+}
+
+/* ============================================================
+   THE PROCESSION OF WORDS (HouseWordsProcession.tsx)
+   An endless march of house crests + mottos between the throne
+   room and the tapestry. One transform animates the whole track
+   (compositor-only); it pauses under the pointer or keyboard
+   focus so a banner can be read and opened.
+   ============================================================ */
+.house-words {
+  --hw-gap: clamp(1.4rem, 3.2vw, 2.6rem);
+  position: relative;
+  z-index: 10;
+  overflow: hidden;
+  padding-block: 0.85rem;
+  background: linear-gradient(180deg, rgba(2, 10, 11, 0.72), rgba(6, 26, 28, 0.78) 50%, rgba(2, 10, 11, 0.72));
+  /* the cloth fades out at both ends instead of being cut by the screen */
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, #000 9%, #000 91%, transparent 100%);
+}
+/* twin hairlines: the hem of the procession */
+.house-words::before,
+.house-words::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(91, 201, 214, 0.55) 30%, rgba(216, 222, 217, 0.5) 50%, rgba(91, 201, 214, 0.55) 70%, transparent);
+}
+.house-words::before { top: 0; }
+.house-words::after { bottom: 0; }
+
+.house-words__track {
+  display: flex;
+  width: max-content;
+  animation: house-words-march 70s linear infinite;
+  will-change: transform;
+}
+.house-words:hover .house-words__track,
+.house-words:focus-within .house-words__track {
+  animation-play-state: paused;
+}
+/* two identical halves → sliding one half-width loops with no seam */
+@keyframes house-words-march {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.house-words__group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: var(--hw-gap);
+  margin: 0;
+  padding: 0 var(--hw-gap) 0 0;
+  list-style: none;
+}
+.house-words__item {
+  display: flex;
+  align-items: center;
+  gap: var(--hw-gap);
+}
+.house-words__banner {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.3rem 0.2rem;
+  white-space: nowrap;
+  color: inherit;
+  text-decoration: none;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.house-words__banner:focus-visible {
+  outline: 2px solid rgba(140, 232, 242, 0.85);
+  outline-offset: 3px;
+}
+.house-words__crest {
+  display: block;
+  width: 2.1rem;
+  height: 2.1rem;
+  flex-shrink: 0;
+  overflow: hidden;
+  border-radius: 9999px;
+  border: 1px solid rgba(91, 201, 214, 0.5);
+  background: #e7e3d8;
+  box-shadow: 0 0 0 3px rgba(2, 10, 11, 0.6), 0 0 14px -2px rgba(91, 201, 214, 0.45);
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+}
+.house-words__name {
+  font-family: "Cinzel", serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--color-gold-2);
+  transition: color 0.35s ease;
+}
+.house-words__motto {
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 1.02rem;
+  font-style: italic;
+  color: var(--color-bone-dim);
+  transition: color 0.35s ease;
+}
+.house-words__gem {
+  width: 6px;
+  height: 6px;
+  flex-shrink: 0;
+  rotate: 45deg;
+  border: 1px solid rgba(91, 201, 214, 0.8);
+  background: var(--color-ink-3);
+}
+@media (hover: hover) {
+  .house-words__banner:hover .house-words__crest {
+    transform: scale(1.12);
+    box-shadow: 0 0 0 3px rgba(2, 10, 11, 0.6), 0 0 20px 0 rgba(140, 232, 242, 0.7);
+  }
+  .house-words__banner:hover .house-words__name { color: #ffffff; }
+  .house-words__banner:hover .house-words__motto { color: #9fe0d4; }
+}
+@media (min-width: 768px) {
+  .house-words { padding-block: 1.1rem; }
+  .house-words__crest { width: 2.5rem; height: 2.5rem; }
+  .house-words__name { font-size: 0.8rem; }
+  .house-words__motto { font-size: 1.15rem; }
+}
+/* reduced motion: the march halts into a single, centred roll-call */
+@media (prefers-reduced-motion: reduce) {
+  .house-words { -webkit-mask-image: none; mask-image: none; }
+  .house-words__track { display: block; width: auto; animation: none; }
+  .house-words__group[aria-hidden="true"] { display: none; }
+  /* the one real group may now shrink and wrap instead of running off-screen */
+  .house-words__group { flex-wrap: wrap; justify-content: center; row-gap: 0.5rem; padding-inline: 1rem; }
+  .house-words__banner { flex-wrap: wrap; justify-content: center; white-space: normal; text-align: center; }
+  .house-words__gem { display: none; }
+}
+
 .announcement-ribbon {
   background: linear-gradient(180deg, rgba(2, 10, 11, 0.97), rgba(2, 10, 11, 0.92));
   border-bottom: 1px solid rgba(159, 224, 212, 0.16);
@@ -5017,6 +5290,337 @@ a.btn,
 .announcement-ribbon__close { color: #b4d3ce; transition: color 0.2s, background 0.2s; }
 .announcement-ribbon__close:hover { color: #fff; background: rgba(159, 224, 212, 0.12); }
 .announcement-ribbon__link:focus-visible, .announcement-ribbon__close:focus-visible { outline: 2px solid #b8e6df; outline-offset: 2px; }
+
+/* ============================================================
+   MEHFIL-E-SUROOR — THE ROYAL INVITATION (MehfilInvitation.tsx)
+   The one corner of the realm lit by lanterns instead of frost:
+   it borrows the warm amber of the partner banner beneath it
+   (.partner-scroll__mehfil), set on the same square-cut, hairline
+   language as every other plaque.
+   ============================================================ */
+.mehfil {
+  --amber: #e8c982;       /* lantern light — matches the partner banner */
+  --amber-deep: #be995d;  /* aged brass */
+  --amber-rgb: 232, 201, 130;
+  position: relative;
+}
+
+/* a lantern's breath behind the title */
+.mehfil__glow {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  z-index: -1;
+  width: min(34rem, 92vw);
+  height: 15rem;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgba(var(--amber-rgb), 0.2), rgba(var(--amber-rgb), 0.06) 55%, transparent);
+  pointer-events: none;
+  animation: mehfil-breathe 6s ease-in-out infinite;
+}
+@keyframes mehfil-breathe {
+  0%, 100% { opacity: 0.55; }
+  50% { opacity: 1; }
+}
+
+.mehfil-rule {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+}
+.mehfil-rule span {
+  height: 1px;
+  width: clamp(4rem, 16vw, 9rem);
+  background: linear-gradient(90deg, transparent, rgba(var(--amber-rgb), 0.85));
+}
+.mehfil-rule span:last-child { rotate: 180deg; }
+.mehfil-rule i {
+  width: 8px;
+  height: 8px;
+  rotate: 45deg;
+  background: var(--amber);
+  box-shadow: 0 0 12px rgba(var(--amber-rgb), 0.85);
+}
+
+.mehfil__eyebrow {
+  margin-top: 1.1rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.64rem;
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: #ebded0;
+}
+.mehfil__title {
+  margin-top: 0.5rem;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: clamp(2.6rem, 9.5vw, 4.6rem);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--amber);
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.85), 0 0 34px rgba(var(--amber-rgb), 0.28);
+}
+.mehfil__tagline {
+  margin-top: 0.85rem;
+  font-family: "Cinzel", serif;
+  font-size: clamp(0.68rem, 2vw, 0.82rem);
+  font-weight: 600;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--color-bone);
+}
+
+/* ---------- the card: a doubled brass hairline on smoked glass ---------- */
+.mehfil-card {
+  position: relative;
+  padding: clamp(1.5rem, 4.5vw, 2.4rem) clamp(1rem, 4vw, 2.2rem);
+  text-align: center;
+  background: linear-gradient(180deg, rgba(14, 11, 6, 0.86), rgba(2, 10, 11, 0.9));
+  border: 1px solid rgba(var(--amber-rgb), 0.42);
+  box-shadow:
+    inset 0 1px 0 rgba(var(--amber-rgb), 0.12),
+    0 30px 60px -28px rgba(0, 0, 0, 0.95),
+    0 0 46px -18px rgba(var(--amber-rgb), 0.35);
+}
+.mehfil-card::before {
+  content: "";
+  position: absolute;
+  inset: 6px;
+  border: 1px solid rgba(var(--amber-rgb), 0.14);
+  pointer-events: none;
+}
+.mehfil-card__corner {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  rotate: 45deg;
+  background: #0e0b06;
+  border: 1px solid var(--amber-deep);
+}
+.mehfil-card__corner--tl { top: -5px; left: -5px; }
+.mehfil-card__corner--tr { top: -5px; right: -5px; }
+.mehfil-card__corner--bl { bottom: -5px; left: -5px; }
+.mehfil-card__corner--br { bottom: -5px; right: -5px; }
+
+/* ---------- when · where · seats ---------- */
+.mehfil-facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem 0.75rem;
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid rgba(var(--amber-rgb), 0.18);
+}
+/* phones: When | Seats share a row, the long hall name takes its own.
+   (Visual order only — the markup still reads when → where → seats.) */
+.mehfil-facts__cell:nth-child(2) { grid-column: 1 / -1; order: 3; }
+.mehfil-facts dt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.6rem;
+  font-weight: 600;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--amber-deep);
+}
+.mehfil-facts dt svg { width: 0.85rem; height: 0.85rem; }
+.mehfil-facts dd {
+  margin-top: 0.3rem;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 1.12rem;
+  line-height: 1.25;
+  color: #f1ebe0;
+}
+@media (min-width: 640px) {
+  .mehfil-facts { grid-template-columns: 1fr 1.35fr 1fr; gap: 0; }
+  .mehfil-facts__cell { padding-inline: 0.9rem; }
+  .mehfil-facts__cell:nth-child(2) { grid-column: auto; order: 0; }
+  .mehfil-facts__cell + .mehfil-facts__cell { border-left: 1px solid rgba(var(--amber-rgb), 0.18); }
+}
+
+.mehfil-card__heading {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  margin-top: 1.4rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.82rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.mehfil-card__heading svg { width: 1rem; height: 1rem; }
+
+/* ---------- ticket stubs: punched at both sides along the tear line ---------- */
+.mehfil-tickets {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 0.9rem;
+}
+@media (min-width: 520px) {
+  .mehfil-tickets { grid-template-columns: 1fr 1fr; }
+}
+.mehfil-ticket {
+  --punch: 8px;
+  --tear: 3.9rem; /* a length, not a %, so the punches always sit on the dashed line */
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: linear-gradient(180deg, rgba(58, 42, 17, 0.72), rgba(22, 16, 8, 0.9));
+  border: 1px solid rgba(var(--amber-rgb), 0.45);
+  transition: translate 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* The punches are painted discs in the card's own colour rather than a CSS
+   mask: masks with sub-pixel tile widths dropped the stub's right border,
+   and in-app WebViews are unreliable with mask-composite. Only the inner
+   half of each disc carries the brass rim, so it reads as a bite out of
+   the stub's edge. */
+.mehfil-ticket::before,
+.mehfil-ticket::after {
+  content: "";
+  position: absolute;
+  top: calc(var(--tear) - var(--punch) - 1px);
+  width: calc(var(--punch) * 2);
+  height: calc(var(--punch) * 2);
+  border-radius: 9999px;
+  background: #0d0b08;
+  border: 1px solid transparent;
+}
+.mehfil-ticket::before {
+  left: calc(var(--punch) * -1 - 1px);
+  border-right-color: rgba(var(--amber-rgb), 0.45);
+  border-bottom-color: rgba(var(--amber-rgb), 0.45);
+  rotate: -45deg;
+}
+.mehfil-ticket::after {
+  right: calc(var(--punch) * -1 - 1px);
+  border-left-color: rgba(var(--amber-rgb), 0.45);
+  border-top-color: rgba(var(--amber-rgb), 0.45);
+  rotate: -45deg;
+}
+@media (hover: hover) {
+  .mehfil-ticket:hover { translate: 0 -3px; }
+}
+.mehfil-ticket__audience {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--tear);
+  padding: 0.5rem 1.4rem;
+  font-size: 0.84rem;
+  line-height: 1.3;
+  color: #e9dfcf;
+  /* the perforation */
+  border-bottom: 1px dashed rgba(var(--amber-rgb), 0.5);
+}
+.mehfil-ticket__price {
+  padding: 0.55rem 1rem 0.75rem;
+  font-family: "EB Garamond", Georgia, serif;
+  font-size: 2.1rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--amber);
+  font-variant-numeric: lining-nums;
+  text-shadow: 0 0 22px rgba(var(--amber-rgb), 0.35);
+}
+.mehfil-ticket__currency {
+  font-family: "Cinzel", serif;
+  font-size: 0.4em;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber-deep);
+}
+
+/* ---------- bKash strip ---------- */
+.mehfil-bkash {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.8rem 1.2rem;
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  background: rgba(2, 10, 11, 0.6);
+  border: 1px solid rgba(var(--amber-rgb), 0.24);
+}
+.mehfil-bkash__label {
+  font-family: "Cinzel", serif;
+  font-size: 0.74rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--amber);
+}
+.mehfil-bkash__detail {
+  margin-top: 0.2rem;
+  font-size: 0.86rem;
+  color: var(--color-bone);
+}
+.mehfil-bkash__number {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: var(--amber);
+}
+.mehfil-bkash__copy {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.4rem;
+  padding: 0.45rem 0.95rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--amber);
+  background: rgba(var(--amber-rgb), 0.07);
+  border: 1px solid rgba(var(--amber-rgb), 0.5);
+  cursor: pointer;
+  transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+.mehfil-bkash__copy svg { width: 0.9rem; height: 0.9rem; }
+.mehfil-bkash__copy:hover { background: rgba(var(--amber-rgb), 0.18); border-color: var(--amber); }
+.mehfil-bkash__copy:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+.mehfil-bkash__copy--done { color: #0e0b06; background: var(--amber); border-color: var(--amber); }
+.mehfil-bkash__copy--done:hover { background: var(--amber); }
+
+.mehfil-card__deadline {
+  margin-top: 1.3rem;
+  font-size: 0.88rem;
+  line-height: 1.6;
+  color: var(--color-bone);
+}
+.mehfil-card__deadline time { font-weight: 600; color: var(--amber); }
+.mehfil-card__countdown {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+  padding: 0.32rem 0.85rem;
+  font-family: "Cinzel", serif;
+  font-size: 0.62rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--amber);
+  border: 1px solid rgba(var(--amber-rgb), 0.4);
+  background: rgba(var(--amber-rgb), 0.06);
+}
+.mehfil-card__countdown svg { width: 0.8rem; height: 0.8rem; }
+
+@media (prefers-reduced-motion: reduce) {
+  .mehfil__glow { animation: none; opacity: 0.8; }
+  .mehfil-ticket:hover { translate: none; }
+}
 
 .partner-banner {
   position: relative;

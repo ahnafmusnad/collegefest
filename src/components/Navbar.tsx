@@ -3,6 +3,7 @@ import { PageType } from '../types';
 import { useContent } from '../content/ContentContext';
 import Button from './ui/Button';
 import { RealmMapNav } from './RealmMapNav';
+import { ScrollBlade } from './ScrollBlade';
 import { CloudSnow, MessageCircleQuestion, Swords } from 'lucide-react';
 
 interface NavbarProps {
@@ -140,6 +141,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
           </div>
         </div>
+
+        {/* Reading progress — a blade drawn along the navbar's lower edge */}
+        <ScrollBlade />
       </header>
 
       {/* THE ROYAL MAP: fullscreen chart navigation on every breakpoint */}

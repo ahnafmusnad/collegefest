@@ -475,6 +475,7 @@ export function App() {
               onOpenSortingQuiz={() => setSortingQuizOpen(true)}
               onOpenRulesModal={handleOpenRules}
               onOpenLore={setLoreHouse}
+              onOpenClubChronicle={handleOpenClubChronicle}
               userPledgedHouse={userPledgedHouse}
             />
           )}

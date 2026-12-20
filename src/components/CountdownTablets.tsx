@@ -36,6 +36,21 @@ const TabletFoot = () => (
 );
 
 
+/** The flourish-flanked rubric above the tablets — shared with the
+    "festival is live / concluded" plaques in <LiveCountdown />. */
+export const CountdownHeading = ({ children }: { children: string }) => (
+  <Reveal>
+    <div className="mb-5 flex items-center justify-center gap-2 sm:gap-4">
+      <FlourishRule />
+      <h2 className="whitespace-nowrap font-cinzel text-[11px] font-semibold uppercase tracking-[0.24em] text-[#e7e3d8] sm:text-sm sm:tracking-[0.32em]">
+        {children}
+      </h2>
+      <FlourishRule flip />
+    </div>
+  </Reveal>
+);
+
+
 export default function CountdownTablets({ time }: { time: TimeLeft }) {
   const units = [
     { label: "Days", value: time.days, Icon: CalendarDays, shape: "torn-a" },
@@ -47,15 +62,7 @@ export default function CountdownTablets({ time }: { time: TimeLeft }) {
 
   return (
     <div className="mx-auto max-w-[620px] pt-6">
-      <Reveal>
-        <div className="mb-5 flex items-center justify-center gap-2 sm:gap-4">
-          <FlourishRule />
-          <h2 className="whitespace-nowrap font-cinzel text-[11px] font-semibold uppercase tracking-[0.24em] text-[#e7e3d8] sm:text-sm sm:tracking-[0.32em]">
-            Winter Descends In
-          </h2>
-          <FlourishRule flip />
-        </div>
-      </Reveal>
+      <CountdownHeading>Winter Descends In</CountdownHeading>
 
 
       <div className="grid grid-cols-4 gap-2 sm:gap-3">
@@ -66,7 +73,10 @@ export default function CountdownTablets({ time }: { time: TimeLeft }) {
                 <div className="tab-medal">
                   <u.Icon className="h-4 w-4" aria-hidden="true" />
                 </div>
-                <div className="tab-value">{String(u.value).padStart(2, "0")}</div>
+                {/* keyed on the value so each change re-carves the numeral (tab-roll) */}
+                <div className="tab-value">
+                  <span key={u.value} className="tab-roll">{String(u.value).padStart(2, "0")}</span>
+                </div>
                 <div className="tab-label">{u.label}</div>
                 <TabletFoot />
               </div>
