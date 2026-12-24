@@ -159,6 +159,11 @@ export const Home: React.FC<HomeProps> = ({
             >
               Explore Segments
             </Button>
+
+            {/* Registration closed notice — styled exactly like Explore Segments */}
+            <Button variant="primary">
+              Registration Has Officially Been Closed
+            </Button>
           </div>
 
           {/* ========================================================
