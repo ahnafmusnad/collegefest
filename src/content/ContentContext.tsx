@@ -128,6 +128,11 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('jamunaGoldSponsorMigrationDone' in stored)) {
     merged.jamunaGoldSponsorMigrationDone = false;
   }
+  // The expanded adjudicator roster must be backfilled into snapshots saved
+  // before these profiles existed, so the marker cannot be inherited either.
+  if (!stored || typeof stored !== 'object' || !('adjudicatorRosterMigrationDone' in stored)) {
+    merged.adjudicatorRosterMigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
