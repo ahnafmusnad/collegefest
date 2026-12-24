@@ -133,6 +133,12 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('adjudicatorRosterMigrationDone' in stored)) {
     merged.adjudicatorRosterMigrationDone = false;
   }
+  if (!stored || typeof stored !== 'object' || !('adjudicatorRosterV2MigrationDone' in stored)) {
+    merged.adjudicatorRosterV2MigrationDone = false;
+  }
+  if (!stored || typeof stored !== 'object' || !('adjudicatorRosterV3MigrationDone' in stored)) {
+    merged.adjudicatorRosterV3MigrationDone = false;
+  }
   return normalizeContent(merged);
 };
 
