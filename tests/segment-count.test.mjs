@@ -56,15 +56,15 @@ test('migrates old published segments once and respects later edits', () => {
 
 test('adjudicator panel supports a variable number of profiles and a visibility setting', () => {
   const doc = buildDefaultContent();
-  assert.equal(doc.adjudicators.length, 13);
+  assert.equal(doc.adjudicators.length, 15);
   assert.equal(doc.adjudicatorsEnabled, true);
-  assert.equal(doc.adjudicators[0].name, 'ZH Masud');
-  assert.equal(doc.adjudicators[0].achievements.length, 5);
+  assert.equal(doc.adjudicators[0].name, 'Ishrak Ahmed Khan');
+  assert.equal(doc.adjudicators.find((m) => m.id === 'adjudicator-1')?.achievements.length, 5);
   doc.adjudicators.push({ id: 'new', name: 'A new adjudicator', institution: '', image: 'https://example.com/portrait.jpg', achievements: [] });
   doc.adjudicators.push({ id: 'old-placeholder', name: '', institution: '', image: '', achievements: [] });
   doc.adjudicatorsEnabled = false;
   const updated = normalizeContent(doc);
-  assert.equal(updated.adjudicators.length, 14);
+  assert.equal(updated.adjudicators.length, 16);
   assert.equal(updated.adjudicators.find((m) => m.id === 'new')?.name, 'A new adjudicator');
   assert.equal(updated.adjudicatorsEnabled, false);
   updated.adjudicators = [];
@@ -74,6 +74,8 @@ test('adjudicator panel supports a variable number of profiles and a visibility 
 test('expanded adjudicator roster backfills older published snapshots once', () => {
   const doc = buildDefaultContent();
   doc.adjudicatorRosterMigrationDone = false;
+  doc.adjudicatorRosterV2MigrationDone = false;
+  doc.adjudicatorRosterV3MigrationDone = false;
   // Simulate the pre-expansion published snapshot: only ZH Masud, with
   // committee-edited fields that must win over the factory profile.
   doc.adjudicators = [{
@@ -84,32 +86,86 @@ test('expanded adjudicator roster backfills older published snapshots once', () 
     achievements: ['A custom achievement'],
   }];
   const migrated = normalizeContent(doc);
-  assert.equal(migrated.adjudicators.length, 13);
-  assert.equal(migrated.adjudicators[0].institution, 'Edited Institution');
-  assert.equal(migrated.adjudicators[0].image, 'https://example.com/custom.jpg');
-  assert.deepEqual(migrated.adjudicators[0].achievements, ['A custom achievement']);
-  assert.equal(migrated.adjudicators[1].name, 'Shafayet Maruf');
-  assert.equal(migrated.adjudicators.at(-1).name, 'Erfan Apurbo');
+  assert.equal(migrated.adjudicators.length, 15);
+  // The head-of-roster addition leads, ahead of the edited ZH profile.
+  assert.equal(migrated.adjudicators[0].name, 'Ishrak Ahmed Khan');
+  assert.equal(migrated.adjudicators[1].institution, 'Edited Institution');
+  assert.equal(migrated.adjudicators[1].image, 'https://example.com/custom.jpg');
+  assert.deepEqual(migrated.adjudicators[1].achievements, ['A custom achievement']);
+  assert.equal(migrated.adjudicators[2].name, 'Shafayet Maruf');
+  assert.equal(migrated.adjudicators.at(-1).name, 'Protik Talukder');
   assert.equal(migrated.adjudicatorRosterMigrationDone, true);
   // Later deletions are respected once the marker has been set.
   migrated.adjudicators = migrated.adjudicators.filter((m) => m.id !== 'adjudicator-2');
   const again = normalizeContent(migrated);
-  assert.equal(again.adjudicators.length, 12);
+  assert.equal(again.adjudicators.length, 14);
   assert.equal(again.adjudicators.some((m) => m.id === 'adjudicator-2'), false);
 
   // A snapshot with no adjudicators at all receives the full factory roster.
   const empty = buildDefaultContent();
   empty.adjudicatorRosterMigrationDone = false;
+  empty.adjudicatorRosterV2MigrationDone = false;
+  empty.adjudicatorRosterV3MigrationDone = false;
   empty.adjudicators = [];
-  assert.equal(normalizeContent(empty).adjudicators.length, 13);
+  assert.equal(normalizeContent(empty).adjudicators.length, 15);
+});
+
+test('adjudicator roster V2 backfills later additions into V1-migrated snapshots once', () => {
+  const doc = buildDefaultContent();
+  // Snapshot published after the first roster migration: V1 done, V2 not yet,
+  // and the roster stops before the later addition.
+  doc.adjudicatorRosterV2MigrationDone = false;
+  doc.adjudicators = doc.adjudicators.filter((m) => m.id !== 'adjudicator-14');
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.adjudicators.length, 15);
+  assert.equal(migrated.adjudicators.at(-1).id, 'adjudicator-14');
+  assert.equal(migrated.adjudicators.at(-1).name, 'Protik Talukder');
+  assert.equal(migrated.adjudicators.at(-1).achievements.length, 5);
+  assert.equal(migrated.adjudicatorRosterV2MigrationDone, true);
+  // Deleting the later addition afterwards is respected.
+  migrated.adjudicators = migrated.adjudicators.filter((m) => m.id !== 'adjudicator-14');
+  const again = normalizeContent(migrated);
+  assert.equal(again.adjudicators.length, 14);
+  assert.equal(again.adjudicators.some((m) => m.id === 'adjudicator-14'), false);
+});
+
+test('adjudicator roster V3 puts Ishrak first in V2-migrated snapshots once', () => {
+  // Snapshot published after the V2 migration: both earlier markers done,
+  // ZH Masud first, and no head-of-roster addition yet.
+  const doc = buildDefaultContent();
+  doc.adjudicatorRosterV3MigrationDone = false;
+  doc.adjudicators = doc.adjudicators.filter((m) => m.id !== 'adjudicator-15');
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.adjudicators.length, 15);
+  assert.equal(migrated.adjudicators[0].id, 'adjudicator-15');
+  assert.equal(migrated.adjudicators[0].name, 'Ishrak Ahmed Khan');
+  assert.equal(migrated.adjudicators[1].name, 'ZH Masud');
+  assert.equal(migrated.adjudicatorRosterV3MigrationDone, true);
+
+  // A head addition that an earlier generic backfill appended at the end is
+  // likewise moved to the front by V3.
+  const appended = buildDefaultContent();
+  appended.adjudicatorRosterV3MigrationDone = false;
+  const head = appended.adjudicators.find((m) => m.id === 'adjudicator-15');
+  appended.adjudicators = [...appended.adjudicators.filter((m) => m.id !== 'adjudicator-15'), head];
+  const moved = normalizeContent(appended);
+  assert.equal(moved.adjudicators.length, 15);
+  assert.equal(moved.adjudicators[0].id, 'adjudicator-15');
+
+  // Deleting the head addition afterwards is respected.
+  migrated.adjudicators = migrated.adjudicators.filter((m) => m.id !== 'adjudicator-15');
+  const again = normalizeContent(migrated);
+  assert.equal(again.adjudicators.length, 14);
+  assert.equal(again.adjudicators.some((m) => m.id === 'adjudicator-15'), false);
 });
 
 test('existing Masud profile gains the supplied portrait without overwriting a custom one', () => {
   const doc = buildDefaultContent();
-  doc.adjudicators[0].image = '';
-  assert.equal(normalizeContent(doc).adjudicators[0].image, '/images/adjudicators/zh-masud.webp');
-  doc.adjudicators[0].image = 'https://example.com/custom.jpg';
-  assert.equal(normalizeContent(doc).adjudicators[0].image, 'https://example.com/custom.jpg');
+  const masud = (content) => content.adjudicators.find((m) => m.id === 'adjudicator-1');
+  masud(doc).image = '';
+  assert.equal(masud(normalizeContent(doc)).image, '/images/adjudicators/zh-masud.webp');
+  masud(doc).image = 'https://example.com/custom.jpg';
+  assert.equal(masud(normalizeContent(doc)).image, 'https://example.com/custom.jpg');
 });
 
 for (const [name, houseId, slot, councilId] of [

@@ -178,6 +178,13 @@ export interface Adjudicator {
 
 const DEFAULT_ADJUDICATORS: Adjudicator[] = [
   {
+    id: 'adjudicator-15',
+    name: 'Ishrak Ahmed Khan',
+    institution: 'Debater, Group of Debaters (GoD)',
+    image: '/images/adjudicators/ishrak-ahmed-khan.webp',
+    achievements: [],
+  },
+  {
     id: 'adjudicator-1',
     name: 'ZH Masud',
     institution: 'Former Debater, North South University',
@@ -274,6 +281,19 @@ const DEFAULT_ADJUDICATORS: Adjudicator[] = [
     image: '/images/adjudicators/erfan-apurbo.webp',
     achievements: [],
   },
+  {
+    id: 'adjudicator-14',
+    name: 'Protik Talukder',
+    institution: 'Executive, Macquarie University Debating Society',
+    image: '/images/adjudicators/protik-talukder.webp',
+    achievements: [
+      'Open Champion, DCBD Open 2026',
+      'Open Champion & DoF, Eloquence Open 2025',
+      'Open Finalist, Save Labonno Fundriser Open 2025',
+      'Open Runner-Up and HS DoT, RDS Ramadan Open 2024',
+      'Open Finalist & HS DoT, NKDSDC Open 2024',
+    ],
+  },
 ];
 
 /** A honoured visitor shown in the Special Guests section of the Chronicle page. */
@@ -363,6 +383,10 @@ export interface SiteContent {
   jamunaGoldSponsorMigrationDone?: boolean;
   /** Marks the one-time backfill of the expanded core adjudicator roster. */
   adjudicatorRosterMigrationDone?: boolean;
+  /** Marks the one-time backfill of Protik Talukder into the adjudicator roster. */
+  adjudicatorRosterV2MigrationDone?: boolean;
+  /** Marks the one-time addition of Ishrak Ahmed Khan at the head of the adjudicator roster. */
+  adjudicatorRosterV3MigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -473,6 +497,8 @@ export function buildDefaultContent(): SiteContent {
     platinumSponsorOrderMigrationDone: true,
     jamunaGoldSponsorMigrationDone: true,
     adjudicatorRosterMigrationDone: true,
+    adjudicatorRosterV2MigrationDone: true,
+    adjudicatorRosterV3MigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -752,6 +778,42 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       }
     }
     out.adjudicatorRosterMigrationDone = true;
+  }
+  // Same one-time backfill for adjudicators added after the roster above was
+  // published (currently Protik Talukder): snapshots that already carry the
+  // first marker still lack the later profiles, so they are appended by ID
+  // under this second marker, leaving admin edits and deletions untouched.
+  if (!out.adjudicatorRosterV2MigrationDone) {
+    const knownIds = new Set(out.adjudicators.map((member) => member?.id));
+    for (const factoryMember of DEFAULT_ADJUDICATORS) {
+      if (!knownIds.has(factoryMember.id)) {
+        out.adjudicators.push(structuredClone(factoryMember));
+      }
+    }
+    out.adjudicatorRosterV2MigrationDone = true;
+  }
+  // Ishrak Ahmed Khan was added at the head of the roster, so his one-time
+  // backfill must also place him first: unshift him when missing, or move
+  // him to the front when an earlier backfill appended him at the end. Any
+  // other missing factory profiles are appended as usual. Once the marker
+  // persists with a publish, admin reordering and deletions are respected.
+  if (!out.adjudicatorRosterV3MigrationDone) {
+    const headId = DEFAULT_ADJUDICATORS[0]?.id;
+    const headIndex = out.adjudicators.findIndex((member) => member?.id === headId);
+    if (headIndex === -1) {
+      const headFactory = DEFAULT_ADJUDICATORS.find((member) => member.id === headId);
+      if (headFactory) out.adjudicators.unshift(structuredClone(headFactory));
+    } else if (headIndex > 0) {
+      const [head] = out.adjudicators.splice(headIndex, 1);
+      out.adjudicators.unshift(head);
+    }
+    const knownIds = new Set(out.adjudicators.map((member) => member?.id));
+    for (const factoryMember of DEFAULT_ADJUDICATORS) {
+      if (!knownIds.has(factoryMember.id)) {
+        out.adjudicators.push(structuredClone(factoryMember));
+      }
+    }
+    out.adjudicatorRosterV3MigrationDone = true;
   }
   out.adjudicators = out.adjudicators.map(member => member.id === 'adjudicator-1' && member.name.trim() === 'ZH Masud' && !member.image?.trim() ? { ...member, image: '/images/adjudicators/zh-masud.webp' } : member);
   if (typeof out.adjudicatorsEnabled !== 'boolean') out.adjudicatorsEnabled = true;
