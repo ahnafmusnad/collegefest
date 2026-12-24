@@ -6,6 +6,8 @@ import {
   segmentHostLabel,
   SEGMENT_GROUP_META,
   isTimeTba,
+  shortSegmentDate,
+  summarizeSegmentDates,
   timeLabel,
   TIME_TBA_TITLE,
   UNASSIGNED_HOST_LABEL,
@@ -103,7 +105,9 @@ const GroupFrameCard: React.FC<{
     group.key === 'online'
       ? segments.find((s) => s.venue)?.venue || group.venueSummary
       : group.venueSummary;
-  const dateSummary = FEST_METADATA.dates;
+  /* The days these trials actually run on — the schedule page is the source
+     of truth, so a banner never borrows the whole festival window. */
+  const dateSummary = summarizeSegmentDates(segments, FEST_METADATA.dates);
   const soloPackages =
     group.key === 'solo'
       ? content.soloPackages.filter((pkg) => pkg.label.trim() || pkg.amount.trim())
@@ -172,6 +176,10 @@ const GroupFrameCard: React.FC<{
                       <Clock className="h-3 w-3 text-[#5bc9d6]" />
                       {timeLabel(seg.time)}
                     </span>
+                    <span className="mt-0.5 flex items-center justify-end gap-1 font-cinzel text-[8px] uppercase tracking-[0.12em] text-bone-dim">
+                      <CalendarDays className="h-2.5 w-2.5 text-[#5bc9d6]/70" aria-hidden="true" />
+                      {shortSegmentDate(seg.date)}
+                    </span>
                   </span>
 
                   <ScrollText className="h-3.5 w-3.5 shrink-0 text-ash opacity-0 -translate-x-1 group-hover/row:opacity-100 group-hover/row:translate-x-0 group-hover/row:text-[#8ce8f2] transition-all duration-300" />
@@ -207,6 +215,10 @@ const GroupFrameCard: React.FC<{
                     >
                       <Clock className="h-3 w-3 text-[#d9a85b]" />
                       {timeLabel(seg.time)}
+                    </span>
+                    <span className="mt-0.5 flex items-center justify-end gap-1 font-cinzel text-[8px] uppercase tracking-[0.12em] text-bone-dim">
+                      <CalendarDays className="h-2.5 w-2.5 text-[#d9a85b]/70" aria-hidden="true" />
+                      {shortSegmentDate(seg.date)}
                     </span>
                   </span>
                 </button>
