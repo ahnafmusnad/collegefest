@@ -323,7 +323,7 @@ const DEFAULT_PAGE_HEROES: PageHeroesContent = {
     eyebrow: 'The Citadel Trials of Skill',
     title: 'Tourneys & Competitions',
     description:
-      'Eighteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.',
+      'Eighteen trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees.',
   },
   sponsorships: {
     image: '/images/college-winter-citadel.webp',

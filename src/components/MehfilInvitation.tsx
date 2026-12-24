@@ -31,8 +31,6 @@ const daysUntilDeadline = (): number | null => {
 interface MehfilInvitationProps {
   /** The Mehfil's own registration form. */
   registrationUrl: string;
-  /** The festival's registration portal. */
-  carnavalUrl: string;
 }
 
 
@@ -56,7 +54,7 @@ const LanternRule: React.FC = () => (
  * the deadline — now set as an invitation with torn-off ticket stubs,
  * and the bKash number can be copied with one tap.
  */
-export const MehfilInvitation: React.FC<MehfilInvitationProps> = ({ registrationUrl, carnavalUrl }) => {
+export const MehfilInvitation: React.FC<MehfilInvitationProps> = ({ registrationUrl }) => {
   const [copied, setCopied] = useState(false);
   const copyTimer = useRef<number | null>(null);
   const daysLeft = daysUntilDeadline();
@@ -193,9 +191,6 @@ export const MehfilInvitation: React.FC<MehfilInvitationProps> = ({ registration
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button href={registrationUrl} external mobileLabel="Register for Mehfil">
               Register for Mehfil-E-Suroor
-            </Button>
-            <Button href={carnavalUrl} external variant="secondary">
-              Register for Carnaval
             </Button>
           </div>
         </div>

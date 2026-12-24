@@ -1,4 +1,3 @@
-import { SHOW_PRE_REGISTRATION_BUTTONS } from '../content/preRegistration';
 import React, { useEffect, useState } from 'react';
 import {
   X,
@@ -17,15 +16,11 @@ import {
 import { Segment } from '../types';
 import { useContent } from '../content/ContentContext';
 import {
-  resolvePreRegisterUrl,
-  resolveSegmentGroup,
-  resolveSegmentRegisterUrl,
   segmentGroupLabel,
   segmentHostLabel,
 } from '../utils/segments';
 import Button from './ui/Button';
 import AdjudicatorPanel from './AdjudicatorPanel';
-import PreRegisterButton from './ui/PreRegisterButton';
 
 interface SegmentRulesModalProps {
   segment: Segment | null;
@@ -65,12 +60,9 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
 }) => {
   const { content } = useContent();
   const FOUR_HOUSES = content.houses;
-  const FEST_METADATA = content.meta;
-  const [showPendingNotice, setShowPendingNotice] = useState(false);
   const [showAdjudicators, setShowAdjudicators] = useState(false);
 
   useEffect(() => {
-    setShowPendingNotice(false);
     setShowAdjudicators(false);
   }, [segment?.id]);
 
@@ -99,11 +91,6 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   if (!segment) return null;
 
   const house = FOUR_HOUSES.find((h) => h.id === segment.houseId);
-  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
-  const isGroupSegment = resolveSegmentGroup(segment) === 'group';
-  const preRegUrl = isGroupSegment ? resolvePreRegisterUrl(segment.preRegisterLink) : null;
-  const registerUrl = resolveSegmentRegisterUrl(segment.id, FEST_METADATA.tickifyLink);
-  const usesCustomRegisterLink = registerUrl !== FEST_METADATA.tickifyLink;
 
   const facts: { icon: React.ReactNode; label: string; value: string; title?: string }[] = [];
   if (segment.date?.trim()) {
@@ -344,67 +331,6 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
               </div>
             </div>
           )}
-
-          {/* ── Actions ───────────────────────────────────── */}
-          <div className="mt-7 space-y-3 border-t border-[#5bc9d6]/25 pt-5">
-            {((isGroupSegment && SHOW_PRE_REGISTRATION_BUTTONS) || registrationOpen) && (
-              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
-                {SHOW_PRE_REGISTRATION_BUTTONS && isGroupSegment &&
-                  (preRegUrl ? (
-                    <PreRegisterButton
-                      className="w-full sm:flex-1"
-                      href={preRegUrl}
-                      external
-                      ariaLabel={`Pre-Register for ${segment.title}`}
-                    >
-                      PRE-REGISTER TEAM
-                    </PreRegisterButton>
-                  ) : (
-                    <PreRegisterButton
-                      className="w-full sm:flex-1"
-                      pending
-                      title="Pre-registration link coming soon"
-                      ariaLabel={`Pre-Register for ${segment.title} (link coming soon)`}
-                      onClick={() => setShowPendingNotice(true)}
-                    >
-                      PRE-REGISTER TEAM
-                    </PreRegisterButton>
-                  ))}
-
-                {registrationOpen && (
-                  <Button
-                    variant={isGroupSegment ? 'glass' : 'primary'}
-                    className="w-full sm:flex-1"
-                    href={registerUrl}
-                    external
-                  >
-                    {usesCustomRegisterLink ? 'REGISTER NOW' : 'REGISTER VIA TICKIFY'}
-                  </Button>
-                )}
-              </div>
-            )}
-
-            {!registrationOpen && (
-              <div className="flex items-center justify-center gap-2 border border-gold/30 bg-ink/65 px-3.5 py-2.5 text-center">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full bg-gold-2 shadow-[0_0_6px_rgba(244,218,156,0.85)] animate-pulse"
-                  aria-hidden="true"
-                />
-                <span className="font-cinzel text-[10px] font-semibold uppercase tracking-[0.18em] text-gold-2 sm:text-[11px]">
-                  Registration Will Open Soon &middot; Portal Opening Soon
-                </span>
-              </div>
-            )}
-
-            {isGroupSegment && showPendingNotice && !preRegUrl && (
-              <p
-                role="status"
-                className="rounded-lg border border-[#d4a459]/35 bg-[#160a0c]/85 px-3 py-2 text-center font-cinzel text-[10px] tracking-[0.08em] text-[#ebd4b0] animate-fadeIn"
-              >
-                Pre-registration link for <strong className="text-[#f8ebd0]">{segment.title}</strong> will open soon.
-              </p>
-            )}
-          </div>
         </div>
       </div>
     </div>

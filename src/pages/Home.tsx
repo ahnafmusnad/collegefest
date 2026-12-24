@@ -1,4 +1,3 @@
-import { SHOW_PRE_REGISTRATION_BUTTONS } from '../content/preRegistration';
 import React from 'react';
 import { PageType, ClubHouse, Segment } from '../types';
 import { useContent } from '../content/ContentContext';
@@ -13,7 +12,6 @@ import SwordDivider from '../components/ui/SwordDivider';
 import GemDivider from '../components/ui/GemDivider';
 import ProclamationPlaque from '../components/ui/ProclamationPlaque';
 import Button from '../components/ui/Button';
-import PreRegisterButton from '../components/ui/PreRegisterButton';
 import FitText from '../components/ui/FitText';
 import SortingTrialBanner from '../components/SortingTrialBanner';
 import HouseWordsProcession from '../components/HouseWordsProcession';
@@ -31,7 +29,6 @@ const MEHFIL_REGISTRATION_URL = 'https://forms.gle/3aQvNecjzktjPZu18';
 
 interface HomeProps {
   onNavigate: (page: PageType) => void;
-  onNavigateToGroupSegments: () => void;
   onOpenSortingQuiz: () => void;
   onOpenRulesModal: (segment: Segment) => void;
   /** Opens the house archive modal (rendered at the App root, above the navbar). */
@@ -43,7 +40,6 @@ interface HomeProps {
 
 export const Home: React.FC<HomeProps> = ({
   onNavigate,
-  onNavigateToGroupSegments,
   onOpenSortingQuiz,
   onOpenRulesModal,
   onOpenLore,
@@ -51,31 +47,10 @@ export const Home: React.FC<HomeProps> = ({
   userPledgedHouse
 }) => {
   const { content } = useContent();
-  const FEST_METADATA = content.meta;
-  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const FOUR_HOUSES = content.houses;
   const FEST_SEGMENTS = content.segments;
-  const FAQS = registrationOpen
-    ? content.faqs
-    : content.faqs.map((item) => {
-        if (!/tickify/i.test(item.a)) return item;
-        if (/register/i.test(item.q)) {
-          return {
-            ...item,
-            a: 'Official festival registration and the ticketing portal will open soon. In the meantime, teams competing in Group Segments can pre-register directly from the Segments page.',
-          };
-        }
-        return {
-          ...item,
-          a: item.a
-            .replace(
-              /Registration is open to all eligible students through Tickify\./i,
-              'Official registration will open soon for all eligible students.'
-            )
-            .replace(/through Tickify/gi, 'once the registration portal opens')
-            .replace(/on Tickify/gi, 'once the registration portal opens'),
-        };
-      });
+  /* Registration is closed: registration questions are hidden from the FAQ. */
+  const FAQS = content.faqs.filter((item) => !/register/i.test(item.q));
   /* The four headlining contests shown on the throne-room floor,
      in herald order matching the great banner. */
   const FEATURED_SEGMENTS = [
@@ -175,54 +150,16 @@ export const Home: React.FC<HomeProps> = ({
 
           {/* Hero CTAs */}
           <div className="flex flex-col items-stretch gap-3 w-full max-w-[340px] mx-auto sm:max-w-none sm:flex-row sm:flex-wrap sm:items-center sm:justify-center sm:gap-3.5">
-            {/* Direct Tickify Registration (only when registration portal is open) */}
-            {registrationOpen && (
-              <Button
-                href={FEST_METADATA.tickifyLink}
-                external
-              >
-                REGISTER VIA TICKIFY
-              </Button>
-            )}
-
             {/* Explore Segments */}
             <Button
-              variant={registrationOpen ? 'glass' : 'primary'}
+              variant="primary"
               onClick={() => {
                 onNavigate('segments');
               }}
             >
               Explore Segments
             </Button>
-
-            {/* Pre-Register for Group Segments — distinct Crimson & Burnished Gold royal seal */}
-            {SHOW_PRE_REGISTRATION_BUTTONS && <PreRegisterButton
-              onClick={() => {
-                onNavigateToGroupSegments();
-              }}
-            >
-              Pre-Register for Group Segments
-            </PreRegisterButton>}
           </div>
-
-          {/* Portal Opening Soon notice (shown while official registration is closed) */}
-          {!registrationOpen && (
-            <div className="flex justify-center">
-              <div className="inline-flex flex-wrap items-center justify-center gap-x-2.5 gap-y-1 border border-gold/35 bg-ink-2/80 px-4 py-2 backdrop-blur-md shadow-[0_6px_24px_-6px_rgba(0,0,0,0.75)]">
-                <span
-                  className="h-1.5 w-1.5 rounded-full bg-gold-2 shadow-[0_0_8px_rgba(244,218,156,0.9)] animate-pulse"
-                  aria-hidden="true"
-                />
-                <span className="font-cinzel text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.22em] text-gold-2">
-                  Registration Will Open Soon
-                </span>
-                <span className="hidden sm:inline text-gold/50" aria-hidden="true">◆</span>
-                <span className="font-cinzel text-[10px] sm:text-[11px] uppercase tracking-[0.18em] text-[#bfe9e4]/90">
-                  Portal Will Open Soon
-                </span>
-              </div>
-            </div>
-          )}
 
           {/* ========================================================
               LIVE COUNTDOWN TO THE FESTIVAL
@@ -494,14 +431,7 @@ export const Home: React.FC<HomeProps> = ({
         <div className="mx-auto max-w-3xl space-y-5">
           {FAQS.map((faq, index) => {
             const isOpen = openFaqIndex === index;
-            const answerText = registrationOpen
-              ? faq.a
-              : /how do i register/i.test(faq.q)
-                ? 'General festival registration has not opened yet — stay tuned for the official portal announcement. In the meantime, teams can pre-register for Group Segments directly from the Segments page.'
-                : faq.a.replace(
-                    /Registration is open to all eligible students through Tickify\.?/i,
-                    'General registration will open soon, while Group Segment pre-registration is already available on the Segments page.'
-                  );
+            const answerText = faq.a.replace(/\s*Registration is open to all eligible students through Tickify\.?/i, '');
             return (
               <Reveal key={index} delay={index * 80}>
                 <div className={`faq-item relative ${isOpen ? 'faq-item--open' : ''}`}>
@@ -605,7 +535,7 @@ export const Home: React.FC<HomeProps> = ({
         <div className="pointer-events-none absolute inset-0 -z-10 bg-gradient-to-b from-ink via-ink/40 to-ink" aria-hidden="true" />
 
         {/* Mehfil-E-Suroor — the lantern-lit royal invitation */}
-        <MehfilInvitation registrationUrl={MEHFIL_REGISTRATION_URL} carnavalUrl={FEST_METADATA.tickifyLink} />
+        <MehfilInvitation registrationUrl={MEHFIL_REGISTRATION_URL} />
 
         <section id="bangla-song-appreciation" aria-labelledby="bangla-song-appreciation-title" className="scroll-mt-36 px-3 pb-20 pt-6 sm:px-6 sm:pb-28 sm:pt-10">
           <Reveal direction="up" className="partner-banner mx-auto max-w-3xl text-center">

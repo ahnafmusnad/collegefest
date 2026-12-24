@@ -38,7 +38,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
   qna: {
     path: '/qna',
     title: 'Questions & Answers | CDCC 2026',
-    description: 'Ask the organisers about registration, competitions, venues and the festival schedule.',
+    description: 'Ask the organisers about competitions, venues and the festival schedule.',
     keywords:
       'CDCC Q&A, Carnaval da Chittagong College Questions, Chittagong College Fest Help, CDCC Registration Help, Ask the Organisers, CDCC FAQ, Fest Queries Chattogram',
     image: '/images/social-share.jpg',
@@ -68,7 +68,7 @@ export const PAGE_SEO_CONFIG: Record<PageType, PageSeoMeta> = {
   segments: {
     path: '/segments',
     title: 'Competition Segments & Rules | CDCC 2026',
-    description: 'Browse competition segments, rules and registration details for Carnaval da Chittagong College.',
+    description: 'Browse competition segments, rules and details for Carnaval da Chittagong College.',
     keywords:
       'CDCC Segments, National Debate Fest Chittagong College, Physics Auction, English Team Quiz, Physics Olympiad 2026, English Olympiad 2026, Macro Photography, Colour Hunt, Academic Meme Contest',
     image: '/images/social-share.jpg',

@@ -145,8 +145,7 @@ export function App() {
     return hashHouse ? { id: hashHouse, token: 1 } : null;
   });
 
-  // Segment group banner to scroll to on the Segments page (set from the
-  // home page's "Pre-Register for Group Segments" button or a URL hash).
+  // Segment group banner to scroll to on the Segments page (set from a URL hash).
   // Answer the visitor tapped in the raven notification (consumed by QnA).
   const [qnaFocus, setQnaFocus] = useState<{ id: string; token: number } | null>(null);
   const [focusSegmentGroup, setFocusSegmentGroup] = useState<{
@@ -291,20 +290,6 @@ export function App() {
   }, [handleNavigate]);
 
   const handleQnaFocusConsumed = useCallback(() => setQnaFocus(null), []);
-
-  // Navigate straight to the Segments page and scroll to the Group Segments section
-  const handleNavigateToGroupSegments = useCallback(() => {
-    const url = `${pageToPath('segments')}#group-segments`;
-    setFocusHouse(null);
-    if (currentPage === 'segments') {
-      window.history.replaceState(null, '', url);
-    } else {
-      window.history.pushState(null, '', url);
-    }
-    setTargetPage('segments');
-    setCurrentPage('segments');
-    setFocusSegmentGroup({ key: 'group', token: Date.now() });
-  }, [currentPage]);
 
   const handleLoadingFinish = useCallback(() => {
     setCurrentPage(targetPage);
@@ -471,7 +456,6 @@ export function App() {
           {currentPage === 'home' && (
             <Home
               onNavigate={handleNavigate}
-              onNavigateToGroupSegments={handleNavigateToGroupSegments}
               onOpenSortingQuiz={() => setSortingQuizOpen(true)}
               onOpenRulesModal={handleOpenRules}
               onOpenLore={setLoreHouse}

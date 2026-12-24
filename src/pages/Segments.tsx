@@ -1,9 +1,7 @@
-import { SHOW_PRE_REGISTRATION_BUTTONS } from '../content/preRegistration';
 import React from 'react';
 import { useContent } from '../content/ContentContext';
 import { ClubHouse, Segment, SegmentGroupKey } from '../types';
 import {
-  resolvePreRegisterUrl,
   resolveSegmentGroup,
   segmentHostLabel,
   SEGMENT_GROUP_META,
@@ -13,8 +11,6 @@ import {
 } from '../utils/segments';
 import { Reveal } from '../components/Reveal';
 import PageHero from '../components/ui/PageHero';
-import Button from '../components/ui/Button';
-import PreRegisterButton from '../components/ui/PreRegisterButton';
 import {
   Trophy,
   Users,
@@ -31,7 +27,7 @@ import {
 
 interface SegmentsProps {
   onOpenRulesModal: (segment: Segment) => void;
-  /** Scroll smoothly to a specific trial banner (e.g. from the Home pre-register CTA). */
+  /** Scroll smoothly to a specific trial banner (e.g. from a URL hash). */
   focusGroup?: { key: SegmentGroupKey; token: number } | null;
 }
 
@@ -81,17 +77,6 @@ const GROUP_FRAMES: Omit<SegmentGroup, 'title'>[] = [
 
 type SegmentGroupWithSegments = SegmentGroup & { segments: Segment[] };
 
-/** Distinct negative delays & prime-ish cycle lengths so every Group Segment
- *  Pre-Register beacon ticks independently instead of blinking in unison. */
-const GROUP_PULSE_CADENCES = [
-  { delay: '-0.11s', duration: '0.94s' },
-  { delay: '-0.67s', duration: '1.19s' },
-  { delay: '-0.38s', duration: '1.05s' },
-  { delay: '-0.95s', duration: '1.31s' },
-  { delay: '-0.23s', duration: '1.13s' },
-  { delay: '-0.79s', duration: '1.27s' },
-] as const;
-
 const buildSegmentGroups = (all: Segment[]): SegmentGroupWithSegments[] =>
   GROUP_FRAMES.map((frame) => ({
     ...frame,
@@ -109,26 +94,9 @@ const GroupFrameCard: React.FC<{
 }> = ({ group, wide = false, highlighted = false, onOpenRulesModal }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
-  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const FOUR_HOUSES = content.houses;
   const segments = group.segments;
   const isGroupBanner = group.key === 'group';
-  const [pendingNotice, setPendingNotice] = React.useState<string | null>(null);
-  const pendingTimerRef = React.useRef<number | null>(null);
-
-  React.useEffect(() => {
-    return () => {
-      if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current);
-    };
-  }, []);
-
-  const showPendingNotice = (title: string) => {
-    setPendingNotice(title);
-    if (pendingTimerRef.current) window.clearTimeout(pendingTimerRef.current);
-    pendingTimerRef.current = window.setTimeout(() => {
-      setPendingNotice(null);
-    }, 3500);
-  };
 
   const venueSummary =
     group.key === 'online'
@@ -175,7 +143,7 @@ const GroupFrameCard: React.FC<{
 
         {/* ── Roster ─────────────────────────────────────────── */}
         <div className={`mt-5 grid gap-3.5 xl:mt-4 ${rosterGridClass}`}>
-          {segments.map((seg, segIdx) => {
+          {segments.map((seg) => {
             if (!isGroupBanner) {
               return (
                 <button
@@ -210,9 +178,6 @@ const GroupFrameCard: React.FC<{
               );
             }
 
-            const preRegUrl = resolvePreRegisterUrl(seg.preRegisterLink);
-            const pulse = GROUP_PULSE_CADENCES[segIdx % GROUP_PULSE_CADENCES.length];
-
             return (
               <div
                 key={seg.id}
@@ -244,49 +209,10 @@ const GroupFrameCard: React.FC<{
                     </span>
                   </span>
                 </button>
-
-                {SHOW_PRE_REGISTRATION_BUTTONS && <span
-                  aria-hidden="true"
-                  className="h-5 w-px shrink-0 bg-gradient-to-b from-transparent via-[#d4a459]/35 to-transparent"
-                />}
-
-                {SHOW_PRE_REGISTRATION_BUTTONS && (preRegUrl ? (
-                  <PreRegisterButton
-                    size="sm"
-                    href={preRegUrl}
-                    external
-                    pulseDelay={pulse.delay}
-                    pulseDuration={pulse.duration}
-                    ariaLabel={`Pre-Register for ${seg.title}`}
-                  >
-                    Pre-Register
-                  </PreRegisterButton>
-                ) : (
-                  <PreRegisterButton
-                    size="sm"
-                    pending
-                    pulseDelay={pulse.delay}
-                    pulseDuration={pulse.duration}
-                    title="Pre-registration link coming soon"
-                    ariaLabel={`Pre-Register for ${seg.title} (link coming soon)`}
-                    onClick={() => showPendingNotice(seg.title)}
-                  >
-                    Pre-Register
-                  </PreRegisterButton>
-                ))}
               </div>
             );
           })}
         </div>
-
-        {isGroupBanner && pendingNotice && (
-          <p
-            role="status"
-            className="mt-3 rounded-lg border border-[#d4a459]/35 bg-[#160a0c]/85 px-3 py-2 text-center font-cinzel text-[10px] tracking-[0.08em] text-[#ebd4b0] animate-fadeIn"
-          >
-            Pre-registration link for <strong className="text-[#f8ebd0]">{pendingNotice}</strong> will open soon.
-          </p>
-        )}
 
         {/* ── Solo bundle offers: combine individual trials & save ─ */}
         {soloPackages.length > 0 && (
@@ -354,14 +280,7 @@ const GroupFrameCard: React.FC<{
                 {group.formatLabel}
               </span>
               <span className="block text-[9px] text-bone-dim">
-                {segments.length} trials &middot;{' '}
-                {registrationOpen
-                  ? isGroupBanner
-                    ? 'pre-registration & Tickify'
-                    : 'entry via Tickify'
-                  : isGroupBanner
-                    ? 'pre-registration active · portal opens soon'
-                    : 'registration opening soon'}
+                {segments.length} trials
               </span>
             </div>
           </div>
@@ -374,17 +293,10 @@ const GroupFrameCard: React.FC<{
 const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal, focusGroup }) => {
   const { content } = useContent();
   const FEST_METADATA = content.meta;
-  const registrationOpen = Boolean(FEST_METADATA.registrationOpen);
   const hero = content.pageHeroes.segments;
-  const rawHeroDescription =
+  const heroDescription =
     hero?.description ??
-    `${content.segments.length} trials, three banners of contest. Choose your ground — group, solo or online — read the royal decrees, and register your name on Tickify.`;
-  const heroDescription = registrationOpen
-    ? rawHeroDescription
-    : rawHeroDescription.replace(
-        /,?\s*and register your name on Tickify\.?/i,
-        ' — registration portal opening soon.'
-      );
+    `${content.segments.length} trials, three banners of contest. Choose your ground — group, solo or online — and read the royal decrees.`;
   const segmentGroups = buildSegmentGroups(content.segments);
   /* The on-ground banners sit side by side; the online banner — which carries
      the most trials — runs full width beneath them with a two-column roster.
@@ -479,26 +391,6 @@ const Segments: React.FC<SegmentsProps> = ({ onOpenRulesModal, focusGroup }) => 
         </div>
       )}
 
-      {/* Global Registration Banner (hidden until registration portal opens) */}
-      {registrationOpen && (
-        <Reveal
-          direction="zoom"
-          className="tickify-frame relative overflow-hidden p-7 md:p-9 text-center max-w-3xl mx-auto space-y-3"
-        >
-          <h3 className="font-cinzel text-lg md:text-xl font-bold text-white">
-            READY TO ENTER THE ARENA?
-          </h3>
-          <p className="font-sans text-[11px] md:text-xs text-bone-dim max-w-md mx-auto">
-            Every participant receives an official tournament badge, certificate of royal
-            participation, and access to the Citadel grounds on Tickify.
-          </p>
-          <div className="pt-2">
-            <Button href={FEST_METADATA.tickifyLink} external>
-              REGISTER CONTINGENT ON TICKIFY
-            </Button>
-          </div>
-        </Reveal>
-      )}
     </div>
   );
 };
