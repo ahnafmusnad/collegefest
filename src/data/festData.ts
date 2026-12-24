@@ -1185,15 +1185,11 @@ export const SORTING_QUESTIONS = [
 export const FAQS = [
   {
     q: "Who is eligible to participate in Carnaval da Chittagong College?",
-    a: "The festival brings together more than 1,000 SSC and HSC level students from 25+ institutions across the country, along with 40–50 accompanying teachers and 150–200 guardians. Registration is open to all eligible students through Tickify."
+    a: "The festival brings together more than 1,000 SSC and HSC level students from 25+ institutions across the country, along with 40–50 accompanying teachers and 150–200 guardians."
   },
   {
     q: "What segments can I compete in?",
     a: "The Carnaval hosts seventeen segments across group, solo and online formats: National Debate Fest, Physics Auction and English Team Quiz (group); Physics Olympiad, English Olympiad, Macro Photography and Rubik’s Cube (solo, on-ground); and Chess Tournament and 5 Minute Professor (hosted by CCPAC); Colour Hunt, Album Cover and Movie Poster Design (hosted by CCPS); Defend the Character (hosted by CCDS); and Where Words Bloom, Canvas of Tales, Rewrite the History and Flip the Script (hosted by The Muses). Science Fiction Writing and AI Poster Design also run online."
-  },
-  {
-    q: "How do I register for the festival?",
-    a: "All festival passes and segment registrations are handled through our official ticketing portal, Tickify. Click the 'Register via Tickify' button on the Home page or 'Register Now' in the navigation bar."
   },
   {
     q: "When and where is the festival held?",

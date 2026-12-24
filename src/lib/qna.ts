@@ -132,11 +132,11 @@ const seedLocal = (): AdminQnaItem[] => {
     {
       id: 'preview-q-1',
       created_at: new Date(now - 1000 * 60 * 60 * 26).toISOString(),
-      question: 'Is registration on Tickify open yet, and do I need a pass to watch the segments?',
+      question: 'Do I need a pass to watch the segments?',
       asker_name: 'A visitor from Chattogram',
       status: 'answered',
       answer:
-        'Official Tickify registration opens soon — the “Register Now” button in the navigation bar turns on the moment it does. Group Segment pre-registration is already live on the Segments page. Watching the public segments on campus is free; only competitors need a pass.',
+        'Watching the public segments on campus is free. Only competitors need to be registered.',
       answered_at: new Date(now - 1000 * 60 * 60 * 20).toISOString(),
       answered_by_name: 'Core Organising Committee',
       is_pinned: true,
@@ -149,7 +149,7 @@ const seedLocal = (): AdminQnaItem[] => {
       asker_name: null,
       status: 'answered',
       answer:
-        'Yes. Carnaval is a national festival — college and university students from any institution may enter the solo and group segments. Bring your student ID for verification at the registration desk.',
+        'Yes. Carnaval is a national festival — college and university students from any institution may enter the solo and group segments. Bring your student ID for verification at the entry desk.',
       answered_at: new Date(now - 1000 * 60 * 60 * 7).toISOString(),
       answered_by_name: 'Core Organising Committee',
       is_pinned: false,
