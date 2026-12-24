@@ -110,6 +110,10 @@ const FestDescription: React.FC = () => {
 
   const EMPTY_DAY: FestDaySchedule = { day: selectedDay, date: '', title: '', gotTitle: '', description: '', events: [] };
   const activeDaySchedule = FEST_SCHEDULE.find(d => d.day === selectedDay) ?? FEST_SCHEDULE[0] ?? EMPTY_DAY;
+  /** Only a day with nothing but placeholders advertises “Times TBA”. */
+  const timesUnannounced =
+    activeDaySchedule.events.length > 0 &&
+    activeDaySchedule.events.every((event) => isTimeTba(event.time));
 
 
   const toggleFaq = (index: number) => {
@@ -267,8 +271,8 @@ const FestDescription: React.FC = () => {
               The Festival Itinerary
             </h2>
             <p className="mt-4 text-sm leading-relaxed text-bone-dim sm:text-base">
-              Select a festival day to reveal tournament rounds, ceremonies, and stage acts.
-              Exact times are still to be announced.
+              Select a festival day to reveal the running order — reporting, tournament rounds,
+              ceremonies and stage acts, with the announced hours.
             </p>
             <OrnamentRule className="mt-8" />
           </Reveal>
@@ -314,7 +318,8 @@ const FestDescription: React.FC = () => {
                     {activeDaySchedule.gotTitle}
                   </h3>
                   <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-[0.3em] text-bone-dim sm:text-[11px]">
-                    {activeDaySchedule.date} &middot; Times TBA
+                    {activeDaySchedule.date}
+                    {timesUnannounced && <> &middot; Times TBA</>}
                   </p>
                   <p className="font-garamond mt-1 max-w-2xl text-[12px] italic leading-snug text-bone/85 sm:text-[13px]">
                     {activeDaySchedule.description}
@@ -328,14 +333,14 @@ const FestDescription: React.FC = () => {
                   return (
                     <li
                       key={`${activeDaySchedule.day}-${idx}`}
-                      className="group grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b border-iron/20 py-2.5 transition-colors duration-300 last:border-0 sm:grid-cols-[70px_auto_1fr_auto] sm:gap-x-4 sm:px-3"
+                      className="group grid grid-cols-[auto_1fr] items-center gap-x-3 gap-y-1 border-b border-iron/20 py-2.5 transition-colors duration-300 last:border-0 sm:grid-cols-[132px_auto_1fr_auto] sm:gap-x-4 sm:px-3"
                     >
                       {/* Time chip — “TBA” while the hour is unannounced */}
                       <span
-                        className={`inline-flex items-center text-[11px] font-bold tracking-[0.14em] transition-colors duration-300 group-hover:text-gold-2 ${
+                        className={`inline-flex items-center whitespace-nowrap text-[11px] font-bold tracking-[0.06em] transition-colors duration-300 group-hover:text-gold-2 ${
                           isTimeTba(evt.time) ? 'text-bone-dim italic' : 'text-[#5bc9d6]'
                         }`}
-                        title={TIME_TBA_TITLE}
+                        title={isTimeTba(evt.time) ? TIME_TBA_TITLE : undefined}
                       >
                         {timeLabel(evt.time)}
                       </span>

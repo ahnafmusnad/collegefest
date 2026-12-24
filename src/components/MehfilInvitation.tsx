@@ -8,7 +8,7 @@ import Button from './ui/Button';
    EDIT THESE: the Mehfil's facts live here, in one place.
    (They are not part of the Admin Console document.)
    ------------------------------------------------------------------ */
-const EVENT_DATE = { iso: '2026-12-26', label: '26 December 2026' };
+const EVENT_DATE = { iso: '2026-12-26T16:30', label: '26 December 2026 · 4:30–8:30 PM' };
 const DEADLINE = { iso: '2026-12-25', label: '25 December 2026' };
 const VENUE = 'Chittagong College Auditorium';
 const SEATS = 250;
@@ -50,7 +50,7 @@ const LanternRule: React.FC = () => (
  * The cultural night is the one part of the festival lit by lanterns, not
  * frost, so it takes the warm amber already used by the partner banner
  * below it. The facts are unchanged from the plain boxes this replaces:
- * the date, hall, seat count, both ticket prices, the bKash number and
+ * the date and hours, hall, seat count, both ticket prices, the bKash number and
  * the deadline — now set as an invitation with torn-off ticket stubs,
  * and the bKash number can be copied with one tap.
  */

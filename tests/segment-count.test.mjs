@@ -346,6 +346,7 @@ test('online roster migrates once and remains editable', () => {
       'seg-album-cover',
       'seg-movie-poster-design',
       'seg-defend-the-character',
+      'seg-ai-poster-design',
     ];
     if (!announced.includes(segment.id)) assert.deepEqual(segment.rules, []);
     else assert.ok(segment.rules.length > 0, `${segment.id} should ship its announced rules`);
@@ -546,7 +547,8 @@ test('Scientific Article Writing is retired and never comes back', () => {
 test('festival runs 26–27 December and the days carry the right trials', () => {
   const doc = normalizeContent(buildDefaultContent());
   assert.equal(doc.meta.dates, 'December 26–27, 2026');
-  assert.equal(doc.meta.countdownTarget, '2026-12-26T09:00:00');
+  // Reporting opens at 7:30 AM, so the countdown ends when the gates do.
+  assert.equal(doc.meta.countdownTarget, '2026-12-26T07:30:00');
   assert.deepEqual(doc.schedule.map(d => d.date), [
     'Saturday, December 26, 2026',
     'Sunday, December 27, 2026',
@@ -554,22 +556,41 @@ test('festival runs 26–27 December and the days carry the right trials', () =>
 
   const day1 = doc.schedule[0].events.map(e => e.title).join(' | ');
   const day2 = doc.schedule[1].events.map(e => e.title).join(' | ');
-  for (const trial of ['National Debate Fest', 'Physics Olympiad', 'English Olympiad', 'Macro Photography', 'Rubik’s Cube']) {
+  for (const trial of ['Physics Olympiad', 'English Olympiad', 'Macro Photography', 'Rubik’s Cube']) {
     assert.match(day1, new RegExp(trial), `day 1 should stage ${trial}`);
     assert.doesNotMatch(day2, new RegExp(trial), `day 2 should not stage ${trial}`);
   }
+  // The Debate Fest opens with its preliminaries on Day 1 and crowns its
+  // champion on Day 2, so it appears in both running orders.
+  assert.match(day1, /National Debate Fest — Preliminary Rounds/);
+  assert.match(day2, /National Debate Fest — Grand Final/);
   for (const trial of ['Physics Auction', 'English Team Quiz']) {
     assert.match(day2, new RegExp(trial), `day 2 should stage ${trial}`);
     assert.doesNotMatch(day1, new RegExp(trial), `day 1 should not stage ${trial}`);
   }
 
+  // The committee's announced hours are published — never "TBA" by default.
+  const times = doc.schedule.flatMap(d => d.events.map(e => e.time));
+  assert.ok(times.length > 0);
+  assert.equal(times.filter(t => /^(tba|tbd)$/i.test(t)).length, 0);
+  assert.ok(times.every(t => /AM|PM/.test(t)), 'every slot carries a real hour');
+  assert.equal(doc.schedule[0].events[0].time, '7:30–8:30 AM');
+  assert.match(JSON.stringify(doc.schedule[0]), /Mehfil-e-Suroor — Qawwali Night/);
+  assert.match(JSON.stringify(doc.schedule[1]), /Cultural Fest/);
+  assert.equal(doc.schedule[1].events.at(-1).time, '5:00–6:00 PM');
+
   const dateOf = id => doc.segments.find(s => s.id === id).date;
-  for (const id of ['seg-debate-fest', 'seg-physics-olympiad', 'seg-english-olympiad', 'seg-macro-photography', 'seg-rubiks-cube']) {
+  const timeOf = id => doc.segments.find(s => s.id === id).time;
+  for (const id of ['seg-physics-olympiad', 'seg-english-olympiad', 'seg-macro-photography', 'seg-rubiks-cube']) {
     assert.equal(dateOf(id), 'December 26, 2026', `${id} runs on day 1`);
   }
   for (const id of ['seg-physics-auction', 'seg-team-quiz']) {
     assert.equal(dateOf(id), 'December 27, 2026', `${id} runs on day 2`);
   }
+  assert.equal(dateOf('seg-debate-fest'), 'December 26–27, 2026');
+  assert.equal(timeOf('seg-physics-olympiad'), '9:30 AM');
+  assert.equal(timeOf('seg-rubiks-cube'), '1:30 PM');
+  assert.equal(timeOf('seg-chess'), '11:00 AM');
   for (const id of ['seg-chess', 'seg-colour-hunt', 'seg-album-cover', 'seg-where-words-bloom']) {
     assert.equal(dateOf(id), 'December 26–27, 2026', `${id} spans the festival window`);
   }
@@ -591,6 +612,7 @@ test('a snapshot published with the old 25–26 December dates is moved once', (
 
   const migrated = normalizeContent(doc);
   assert.equal(migrated.meta.dates, 'December 26–27, 2026');
+  // Only the date shifts; a custom target time is preserved.
   assert.equal(migrated.meta.countdownTarget, '2026-12-26T09:00:00');
   assert.deepEqual(migrated.schedule.map(d => d.date), [
     'Saturday, December 26, 2026',
@@ -628,9 +650,16 @@ test('a snapshot whose schedule still lists Treasure Hunt is rebuilt once', () =
     'Sunday, December 27, 2026',
   ]);
   assert.deepEqual(rebuilt.schedule[1].events.map(e => e.title), [
-    'Physics Auction',
-    'English Team Quiz — Buzzer Rounds',
-    'Closing Ceremony & Coronation of Champions',
+    'Reporting',
+    'National Debate Fest — Quarter Finals',
+    'Physics Auction & English Team Quiz',
+    'National Debate Fest — Semi Finals',
+    'Chess Tournament — Semi Finals',
+    'National Debate Fest — Grand Final',
+    'Chess Tournament — Grand Final',
+    'Lunch Break',
+    'Cultural Fest',
+    'Prize Giving Ceremony & Coronation of Champions',
   ]);
   assert.equal(rebuilt.scheduleRebuildMigrationDone, true);
 
@@ -639,6 +668,83 @@ test('a snapshot whose schedule still lists Treasure Hunt is rebuilt once', () =
   rebuilt.schedule[1].events.push({ time: '10:00 AM', title: 'Guest Performance', venue: 'Parade Ground', type: 'entertainment' });
   const later = normalizeContent(rebuilt);
   assert.ok(later.schedule[1].events.some(e => e.title === 'Guest Performance'));
+});
+
+test('announced hours reach a snapshot published while every slot was TBA', () => {
+  const doc = buildDefaultContent();
+  doc.scheduleTimesAnnouncedMigrationDone = false;
+  doc.meta.countdownTarget = '2026-12-26T09:00:00';
+  // The timetable as published before the committee announced hours: the same
+  // trials, but every slot empty and no guest talk, Mehfil or cultural fest.
+  doc.schedule = [
+    {
+      day: 1,
+      date: 'Saturday, December 26, 2026',
+      title: 'The Gathering of Banners',
+      gotTitle: 'Prologue: When the Raven Sings',
+      description: '',
+      events: [
+        { time: 'TBA', title: 'Grand Opening Ceremony & Principal’s Proclamation', venue: 'Parade Ground', type: 'ceremony' },
+        { time: 'TBA', title: 'Physics Olympiad', venue: 'Academic Building', type: 'competition' },
+      ],
+    },
+    {
+      day: 2,
+      date: 'Sunday, December 27, 2026',
+      title: 'The Grand Finals & Coronation',
+      gotTitle: 'Act II: The Clash of Champions',
+      description: '',
+      events: [
+        { time: 'TBA', title: 'Physics Auction', venue: 'Parade Ground', type: 'competition' },
+      ],
+    },
+  ];
+  for (const id of ['seg-physics-olympiad', 'seg-debate-fest', 'seg-team-quiz', 'seg-chess']) {
+    doc.segments.find(s => s.id === id).time = 'TBA';
+  }
+  doc.segments.find(s => s.id === 'seg-debate-fest').date = 'December 26, 2026';
+
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.scheduleTimesAnnouncedMigrationDone, true);
+  // The stale 9:00 AM target follows the announced 7:30 AM opening.
+  assert.equal(migrated.meta.countdownTarget, '2026-12-26T07:30:00');
+  assert.equal(migrated.schedule[0].events.length, 11);
+  assert.equal(migrated.schedule[1].events.length, 10);
+  assert.equal(migrated.schedule[0].events[0].time, '7:30–8:30 AM');
+  assert.match(JSON.stringify(migrated.schedule[0]), /Mehfil-e-Suroor — Qawwali Night/);
+  assert.equal(migrated.schedule[1].events.at(-1).time, '5:00–6:00 PM');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-physics-olympiad').time, '9:30 AM');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-chess').time, '11:00 AM');
+  assert.equal(migrated.segments.find(s => s.id === 'seg-team-quiz').time, '9:00 AM');
+  const debate = migrated.segments.find(s => s.id === 'seg-debate-fest');
+  assert.equal(debate.date, 'December 26–27, 2026');
+  assert.ok(debate.detailSections.some(s => /running order/i.test(s.title)));
+
+  // A second pass changes nothing, and a committee-entered hour is never
+  // overwritten by the one-time backfill.
+  migrated.segments.find(s => s.id === 'seg-physics-olympiad').time = '10:15 AM';
+  const later = normalizeContent(migrated);
+  assert.equal(later.segments.find(s => s.id === 'seg-physics-olympiad').time, '10:15 AM');
+  assert.equal(later.schedule[0].events.length, 11);
+});
+
+test('a day the committee has already timetabled keeps its own running order', () => {
+  const doc = buildDefaultContent();
+  doc.scheduleTimesAnnouncedMigrationDone = false;
+  doc.schedule[0].events[0].time = '7:00–8:00 AM';
+  const migrated = normalizeContent(doc);
+  assert.deepEqual(migrated.schedule[0].events, doc.schedule[0].events);
+  // The other, still-empty day is filled from the announced running order.
+  assert.equal(migrated.schedule[1].events.length, 10);
+
+  const custom = buildDefaultContent();
+  custom.scheduleTimesAnnouncedMigrationDone = false;
+  custom.segments.find(s => s.id === 'seg-rubiks-cube').time = '2:15 PM';
+  custom.meta.countdownTarget = '2026-12-26T10:00:00';
+  const customMigrated = normalizeContent(custom);
+  assert.equal(customMigrated.segments.find(s => s.id === 'seg-rubiks-cube').time, '2:15 PM');
+  // A countdown target the committee chose is never rewritten.
+  assert.equal(customMigrated.meta.countdownTarget, '2026-12-26T10:00:00');
 });
 
 test('chess format update reaches old snapshots once and keeps committee edits', () => {
