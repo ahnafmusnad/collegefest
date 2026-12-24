@@ -139,6 +139,71 @@ export const timeLabel = (time?: string | null): string =>
 /** Tooltip / aria text for a TBA time. */
 export const TIME_TBA_TITLE = 'To be announced';
 
+/* ---------------------------------------------------------- trial dates */
+
+const PLACEHOLDER_DATES = new Set([
+  '', 'date tba', 'tba', 'tbd', 't.b.a', 't.b.d',
+  'to be announced', 'to be decided', '-', '—', 'n/a',
+]);
+
+/** True when a date has not been announced yet (empty, TBD, TBA, …). */
+export const isDateTba = (date?: string | null): boolean =>
+  PLACEHOLDER_DATES.has((date ?? '').trim().toLowerCase());
+
+const SINGLE_DAY = /^([A-Za-z]+)\s+(\d{1,2}),?\s+(\d{4})$/;
+const DAY_RANGE = /^([A-Za-z]+)\s+(\d{1,2})\s*[–-]\s*(\d{1,2}),?\s+(\d{4})$/;
+
+/**
+ * The dates a group of trials actually covers — never the whole festival
+ * window just because the festival spans two days. A run of single days in
+ * one month folds into a range ("December 26–27, 2026"); a trial that already
+ * spans several days covers every single day inside it.
+ */
+export const summarizeSegmentDates = (
+  segments: Pick<Segment, 'date'>[],
+  fallback = ''
+): string => {
+  const dates = [...new Set(
+    segments
+      .map((segment) => segment.date?.trim())
+      .filter((date): date is string => Boolean(date) && !isDateTba(date))
+  )];
+  if (dates.length === 0) return fallback;
+  if (dates.length === 1) return dates[0];
+
+  const spanning = dates.find((date) => DAY_RANGE.test(date));
+  if (spanning) return spanning;
+
+  const parsed = dates.map((date) => date.match(SINGLE_DAY));
+  const sameMonth = parsed.every(
+    (match) => match && match[1] === parsed[0]![1] && match[3] === parsed[0]![3]
+  );
+  if (sameMonth) {
+    const month = parsed[0]![1];
+    const year = parsed[0]![3];
+    const days = [...new Set(parsed.map((match) => Number(match![2])))].sort((a, b) => a - b);
+    const runs: [number, number][] = [];
+    for (const day of days) {
+      const last = runs[runs.length - 1];
+      if (last && day === last[1] + 1) last[1] = day;
+      else runs.push([day, day]);
+    }
+    return `${runs.map(([from, to]) => (from === to ? `${month} ${from}` : `${month} ${from}–${to}`)).join(' & ')}, ${year}`;
+  }
+  return dates.join(' · ');
+};
+
+/** A compact day label for a trial row, e.g. "December 26–27, 2026" → "26–27 Dec". */
+export const shortSegmentDate = (date?: string | null): string => {
+  const value = (date ?? '').trim();
+  if (!value || isDateTba(value)) return 'Date TBA';
+  const range = value.match(DAY_RANGE);
+  if (range) return `${range[2]}–${range[3]} ${range[1].slice(0, 3)}`;
+  const single = value.match(SINGLE_DAY);
+  if (single) return `${single[2]} ${single[1].slice(0, 3)}`;
+  return value;
+};
+
 /* --------------------------------------------------- registration link overrides */
 
 /**
