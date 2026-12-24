@@ -16,8 +16,11 @@ import {
 import { Segment } from '../types';
 import { useContent } from '../content/ContentContext';
 import {
+  isTimeTba,
   segmentGroupLabel,
   segmentHostLabel,
+  timeLabel,
+  TIME_TBA_TITLE,
 } from '../utils/segments';
 import Button from './ui/Button';
 import AdjudicatorPanel from './AdjudicatorPanel';
@@ -95,6 +98,14 @@ export const SegmentRulesModal: React.FC<SegmentRulesModalProps> = ({
   const facts: { icon: React.ReactNode; label: string; value: string; title?: string }[] = [];
   if (segment.date?.trim()) {
     facts.push({ icon: <CalendarDays className="h-3.5 w-3.5" />, label: 'Date', value: segment.date });
+  }
+  if (segment.time?.trim()) {
+    facts.push({
+      icon: <Clock className="h-3.5 w-3.5" />,
+      label: 'Time',
+      value: timeLabel(segment.time),
+      title: isTimeTba(segment.time) ? TIME_TBA_TITLE : undefined,
+    });
   }
   if (segment.venue?.trim()) {
     facts.push({ icon: <MapPin className="h-3.5 w-3.5" />, label: 'Venue', value: segment.venue });

@@ -39,7 +39,7 @@ import {
   PAGE_SEO_CONFIG,
   type PageSeoMeta,
 } from '../utils/seo';
-import { resolveSegmentGroup } from '../utils/segments';
+import { isTimeTba, resolveSegmentGroup } from '../utils/segments';
 
 export interface SocialLink {
   name: string;
@@ -71,7 +71,7 @@ export interface MetaContent {
   totalPrizePool: string;
   expectedFootfall: string;
   participatingInstitutions: string;
-  /** ISO-ish datetime, e.g. "2026-12-26T09:00:00" */
+  /** ISO-ish datetime, e.g. "2026-12-26T07:30:00" */
   countdownTarget: string;
 }
 
@@ -366,6 +366,8 @@ export interface SiteContent {
   festDatesMigrationDone?: boolean;
   /** Marks the one-time rebuild of the fest schedule to the announced day plan. */
   scheduleRebuildMigrationDone?: boolean;
+  /** Marks the one-time fill of the announced hours across both festival days. */
+  scheduleTimesAnnouncedMigrationDone?: boolean;
   /** Marks the one-time update of the Chess Tournament's online/on-site format. */
   chessFormatV2MigrationDone?: boolean;
   /** Marks the one-time fill of the announced Movie Poster Design rules. */
@@ -488,6 +490,7 @@ export function buildDefaultContent(): SiteContent {
     onlineHostMigrationDone: true,
     festDatesMigrationDone: true,
     scheduleRebuildMigrationDone: true,
+    scheduleTimesAnnouncedMigrationDone: true,
     chessFormatV2MigrationDone: true,
     moviePosterRulesMigrationDone: true,
     defendCharacterRulesMigrationDone: true,
@@ -543,7 +546,7 @@ const RETIRED_SEGMENT_IDS = new Set([
 /** The committee's day plan for the 26–27 December festival. Trials listed
  *  here run on a single day; everything else spans the whole window. */
 const DAY_PLAN_BY_ID: Record<string, string> = {
-  'seg-debate-fest': 'December 26, 2026',
+  'seg-debate-fest': 'December 26–27, 2026',
   'seg-physics-olympiad': 'December 26, 2026',
   'seg-english-olympiad': 'December 26, 2026',
   'seg-macro-photography': 'December 26, 2026',
@@ -1241,6 +1244,50 @@ export function normalizeContent(doc: SiteContent): SiteContent {
       return structuredClone(factoryDay);
     });
     out.scheduleRebuildMigrationDone = true;
+  }
+
+  // Fill the announced running order — hours, the guest talk, the Qawwali
+  // night, the cultural fest and the finals — into snapshots that were saved
+  // while every slot still read "TBA". A day the committee has already given
+  // real hours is left exactly as it is, and any extra day they added is
+  // preserved. Segment hours are filled only where the stored value is still
+  // a placeholder, so committee-entered times always win.
+  if (!out.scheduleTimesAnnouncedMigrationDone) {
+    // The countdown used to end at the old 9:00 AM placeholder. Move it to the
+    // announced opening only if the committee has not set a target of its own.
+    if (out.meta.countdownTarget === '2026-12-26T09:00:00') {
+      out.meta.countdownTarget = FEST_METADATA.countdownTarget;
+    }
+
+    const announcedDays = FEST_SCHEDULE.map((factoryDay) => {
+      const saved = out.schedule.find((day) => day.day === factoryDay.day);
+      const hasAnnouncedTime = saved?.events?.some((event) => !isTimeTba(event.time)) ?? false;
+      return saved && hasAnnouncedTime ? saved : structuredClone(factoryDay);
+    });
+    const extraDays = out.schedule.filter(
+      (day) => !FEST_SCHEDULE.some((factoryDay) => factoryDay.day === day.day)
+    );
+    out.schedule = [...announcedDays, ...extraDays];
+
+    out.segments = out.segments.map((segment) => {
+      const factory = FACTORY_SEGMENTS_BY_ID.get(segment.id);
+      if (!factory || isTimeTba(factory.time) || !isTimeTba(segment.time)) return segment;
+      const runningOrder = factory.detailSections?.find((section) =>
+        /running order/i.test(section.title)
+      );
+      const alreadyHasRunningOrder =
+        segment.detailSections?.some((section) => /running order/i.test(section.title)) ?? false;
+      return {
+        ...segment,
+        date: factory.date,
+        time: factory.time,
+        detailSections:
+          runningOrder && !alreadyHasRunningOrder
+            ? [...(segment.detailSections ?? []), structuredClone(runningOrder)]
+            : segment.detailSections,
+      };
+    });
+    out.scheduleTimesAnnouncedMigrationDone = true;
   }
 
   // Replace the retired 64-player knockout format with the announced

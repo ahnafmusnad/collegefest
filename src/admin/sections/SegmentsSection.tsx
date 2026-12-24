@@ -213,7 +213,7 @@ export default function SegmentsSection({ draft, patch }: SectionProps) {
                 <Field label="Date">
                   <Text value={seg.date} onChange={(v) => update(i, (s) => { s.date = v; })} />
                 </Field>
-                <Field label="Time" hint="Leave as “TBA” until the hour is announced — visitors then see “TBA”, never a guessed time.">
+                <Field label="Time" hint="The hour shown on the Segments page and in the rules modal. Use “TBA” only while it is still unconfirmed.">
                   <Text value={seg.time} onChange={(v) => update(i, (s) => { s.time = v; })} placeholder="TBA" />
                 </Field>
               </div>

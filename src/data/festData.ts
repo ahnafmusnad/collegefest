@@ -12,7 +12,8 @@ export const FEST_METADATA = {
   totalPrizePool: "120,000 BDT",
   expectedFootfall: "1,000+ Students, Teachers & Guardians",
   participatingInstitutions: "25+ Institutions",
-  countdownTarget: "2026-12-26T09:00:00",
+  // Reporting opens at 7:30 AM on Day 1 — the countdown ends when the gates do.
+  countdownTarget: "2026-12-26T07:30:00",
 };
 
 // Official Carnaval social channels.
@@ -166,13 +167,24 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 5000,
     teamSize: '3 Members',
     entryFee: '1260 TK',
-    venue: 'Chittagong College, Chattogram',
-    date: 'December 26, 2026',
-    time: 'TBA',
+    venue: 'Academic Building',
+    date: 'December 26–27, 2026',
+    time: '9:30 AM',
     description: '“A Lannister always pays his debts.” In this arena, every argument comes with a price. Chittagong College Debating Society (CCDS), representing House Lannister, proudly unveils its flagship group segment — where teams from institutions across the nation clash in parliamentary battle.',
     categories: [
       'Separate breaks for Inter-School (IS) and Inter-College (IC)',
       'HSC ’26 batch students are eligible to participate'
+    ],
+    detailSections: [
+      {
+        title: 'Running Order',
+        items: [
+          'Day 1, 9:30 AM – 1:30 PM — Preliminary rounds.',
+          'Day 2, 8:30 AM — Quarter-finals.',
+          'Day 2, 10:30 AM — Semi-finals.',
+          'Day 2, 12:00 PM — Grand Final.'
+        ]
+      }
     ],
     rules: [
       'Tournament Format: Bangla Asian Parliamentary (3-member teams).',
@@ -198,9 +210,9 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 3500,
     teamSize: '3 Members',
     entryFee: '900 TK',
-    venue: 'Chittagong College',
+    venue: 'Parade Ground',
     date: 'December 27, 2026',
-    time: 'TBA',
+    time: '9:00 AM',
     description: 'Where bids are blades and every second is a battlefield. Teams from across the nation sit on the Iron Throne of Physics, wagering their wisdom and outsmarting rivals in a fierce contest of strategy and knowledge. Only the sharpest minds will claim the crown.',
     categories: [
       'Junior: Class 8–10 & O Levels',
@@ -259,9 +271,9 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 3000,
     teamSize: '3 Members',
     entryFee: '900 TK',
-    venue: 'Chittagong College',
+    venue: 'Academic Building',
     date: 'December 27, 2026',
-    time: 'TBA',
+    time: '9:00 AM',
     description: 'In this arena, only the quickest minds claim the throne. The Muses (CCELLC), representing House Targaryen, unveils its flagship group segment: English Team Quiz. Words will be your swords and literature your battlefield — only the sharpest readers will outlast the buzzer.',
     categories: [
       'Class 8, 9, 10 & O Levels',
@@ -291,9 +303,9 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 4000,
     teamSize: 'Solo',
     entryFee: '300 TK',
-    venue: 'Chittagong College',
+    venue: 'Academic Building',
     date: 'December 26, 2026',
-    time: 'TBA',
+    time: '9:30 AM',
     description: 'Step beyond the boundaries of imagination and dive into the mysteries of the universe. From the fundamental laws of nature to the wonders of the cosmos, challenge your intellect and prove your mastery of physics. From the North, where knowledge is as sharp as Valyrian steel, House Stark presents its flagship segment — Physics Olympiad, brought to you by Chittagong College Physics & Astronomy Club (CCPAC).',
     rules: [],
     judgingCriteria: [],
@@ -312,9 +324,9 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 4000,
     teamSize: 'Solo',
     entryFee: '300 TK',
-    venue: 'Chittagong College',
+    venue: 'Academic Building',
     date: 'December 26, 2026',
-    time: 'TBA',
+    time: '11:30 AM',
     description: 'A Clash of Words: The Battle for the Crown of English. Representing House Targaryen, The Muses brings you the English Olympiad, a segment built to test the depth of your command over the language. From vocabulary and etymology to literary analysis and creative writing, it challenges participants across every dimension of English.',
     categories: [
       'Junior: Class 8–10 & O Levels',
@@ -371,9 +383,9 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 3000,
     teamSize: 'Solo',
     entryFee: '300 TK',
-    venue: 'Chittagong College, Chattogram',
+    venue: 'Parade by Lane',
     date: 'December 26, 2026',
-    time: 'TBA',
+    time: '9:30 AM',
     description: 'The storm breaks upon the Carnaval, and with it comes a contest of patience, precision, and perspective. Chittagong College Photographic Society, representing House Baratheon, proudly presents Macro Photography — a solo trial where you stand alone behind the lens and the smallest details become your battlefield. Like the stag and the warhammer, it demands raw strength of vision and a steady hand that never wavers.',
     categories: [
       'Junior: Class 8–10 / O-Levels',
@@ -401,9 +413,9 @@ export const FEST_SEGMENTS: Segment[] = [
     goldDragons: 0,
     teamSize: 'Solo',
     entryFee: '300 TK',
-    venue: 'Chittagong College',
+    venue: 'Parade Ground',
     date: 'December 26, 2026',
-    time: 'TBA',
+    time: '1:30 PM',
     description: 'A solo Rubik’s Cube competition. The first participant to solve the cube wins.',
     rules: [
       'Participants must bring their own cube.',
@@ -461,14 +473,14 @@ export const FEST_SEGMENTS: Segment[] = [
     entryFee: '50 TK',
     venue: 'Online',
     date: 'December 26–27, 2026',
-    time: 'TBD',
+    time: '11:00 AM',
     description: 'Every move matters. Every second counts. Only the sharpest mind will prevail. Get ready to showcase your strategic thinking and compete for the ultimate Chess Champion title. The final checkmate awaits. Bring your best strategies, stay focused, and remember — in chess, one move can change everything.',
     detailSections: [
       {
         title: 'Format',
         items: [
           'Preliminary & quarter-finals will be held online (Chess.com).',
-          'Semi-finals and finals will be held on 27th December at the event day.',
+          'Semi-finals (11:00 AM) and the Grand Final (12:00 PM) will be held on 27th December at the event day.',
         ],
       },
       {
@@ -1084,15 +1096,19 @@ export const FEST_SCHEDULE: FestDaySchedule[] = [
     date: 'Saturday, December 26, 2026',
     title: 'The Gathering of Banners',
     gotTitle: 'Prologue: When the Raven Sings',
-    description: 'The royal opening ceremony, then a full day of trials: the National Debate Fest, the Physics and English Olympiads, Macro Photography and the Rubik’s Cube speed trial. Exact timings are yet to be announced.',
+    description: 'Reporting opens the morning and the Principal proclaims the festival. The day then belongs to the preliminaries — the Physics and English Olympiads, the National Debate Fest and Macro Photography — before the guest talk and the Qawwali night.',
     events: [
-      { time: 'TBA', title: 'Grand Opening Ceremony & Principal’s Proclamation', venue: 'Parade Ground', type: 'ceremony' },
-      { time: 'TBA', title: 'National Debate Fest', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
-      { time: 'TBA', title: 'Physics Olympiad', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'English Olympiad', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Macro Photography — On-Spot Session', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
-      { time: 'TBA', title: 'Rubik’s Cube — Speed Trial', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'Day 1 Prize Distribution', venue: 'Parade Ground', type: 'ceremony' }
+      { time: '7:30–8:30 AM', title: 'Reporting & Registration', venue: 'Main Gate', type: 'ceremony' },
+      { time: '8:30–9:15 AM', title: 'Inaugural Ceremony & Principal’s Proclamation', venue: 'Parade Ground', type: 'ceremony' },
+      { time: '9:30–11:00 AM', title: 'Physics Olympiad', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
+      { time: '9:30 AM–1:30 PM', title: 'National Debate Fest — Preliminary Rounds', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
+      { time: '9:30 AM–2:30 PM', title: 'Macro Photography — On-Spot Session', venue: 'Parade by Lane', type: 'competition', house: 'House Baratheon' },
+      { time: '11:30 AM–1:00 PM', title: 'English Olympiad', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
+      { time: '1:00–1:30 PM', title: 'Lunch & Prayer Break', venue: 'Campus Grounds', type: 'banquet' },
+      { time: '1:30–2:00 PM', title: 'Rubik’s Cube — Speed Trial', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
+      { time: '2:00–3:30 PM', title: 'Auditorium Guest Talk — A.S.M Anas Ferdous & Momen Tazwoar Momit', venue: 'Auditorium', type: 'entertainment' },
+      { time: '3:30–4:00 PM', title: 'Guest Meet', venue: 'Auditorium', type: 'entertainment' },
+      { time: '4:30–8:30 PM', title: 'Mehfil-e-Suroor — Qawwali Night', venue: 'Auditorium', type: 'entertainment' }
     ]
   },
   {
@@ -1100,11 +1116,18 @@ export const FEST_SCHEDULE: FestDaySchedule[] = [
     date: 'Sunday, December 27, 2026',
     title: 'The Grand Finals & Coronation',
     gotTitle: 'Act II: The Clash of Champions',
-    description: 'The Physics Auction and the English Team Quiz take the stage, followed by the closing ceremony and the coronation of champions. Exact timings are yet to be announced.',
+    description: 'Finals day: the Physics Auction and the English Team Quiz, the Debate and Chess knockouts, then the Cultural Fest and the coronation of champions.',
     events: [
-      { time: 'TBA', title: 'Physics Auction', venue: 'Parade Ground', type: 'competition', house: 'House Stark' },
-      { time: 'TBA', title: 'English Team Quiz — Buzzer Rounds', venue: 'Academic Building', type: 'competition', house: 'House Targaryen' },
-      { time: 'TBA', title: 'Closing Ceremony & Coronation of Champions', venue: 'Parade Ground', type: 'ceremony' }
+      { time: '8:00–8:30 AM', title: 'Reporting', venue: 'Main Gate', type: 'ceremony' },
+      { time: '8:30 AM', title: 'National Debate Fest — Quarter Finals', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
+      { time: '9:00 AM–12:00 PM', title: 'Physics Auction & English Team Quiz', venue: 'Parade Ground & Academic Building', type: 'competition', house: 'House Stark & House Targaryen' },
+      { time: '10:30 AM', title: 'National Debate Fest — Semi Finals', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
+      { time: '11:00 AM', title: 'Chess Tournament — Semi Finals', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
+      { time: '12:00 PM', title: 'National Debate Fest — Grand Final', venue: 'Academic Building', type: 'competition', house: 'House Lannister' },
+      { time: '12:00 PM', title: 'Chess Tournament — Grand Final', venue: 'Academic Building', type: 'competition', house: 'House Stark' },
+      { time: '1:30–2:00 PM', title: 'Lunch Break', venue: 'Campus Grounds', type: 'banquet' },
+      { time: '2:00–5:00 PM', title: 'Cultural Fest', venue: 'Parade Ground', type: 'entertainment' },
+      { time: '5:00–6:00 PM', title: 'Prize Giving Ceremony & Coronation of Champions', venue: 'Parade Ground', type: 'ceremony' }
     ]
   }
 ];
@@ -1130,9 +1153,9 @@ export const CAMPUS_LOCATIONS: CampusLocation[] = [
     id: 'loc-academic-building',
     name: 'Academic Building',
     gotAlias: 'The Hall of Scrolls & Science',
-    description: 'The venerable academic block where the Debate Fest, both Olympiads and the English Team Quiz unfold in halls of rigorous intellect.',
+    description: 'The venerable academic block where the Debate Fest, both Olympiads, the English Team Quiz and the Chess finals unfold in halls of rigorous intellect.',
     coordinates: { x: 35, y: 55 },
-    eventsHosted: ['National Debate Fest', 'Physics Olympiad', 'English Olympiad', 'English Team Quiz']
+    eventsHosted: ['National Debate Fest', 'Physics Olympiad', 'English Olympiad', 'English Team Quiz', 'Chess Finals']
   },
   {
     id: 'loc-parade-ground',
@@ -1140,7 +1163,7 @@ export const CAMPUS_LOCATIONS: CampusLocation[] = [
     gotAlias: 'The Tourney Grounds',
     description: 'The open grounds where the Citadel gathers — opening and closing ceremonies, the Physics Auction, and the coronation of champions.',
     coordinates: { x: 65, y: 60 },
-    eventsHosted: ['Opening Ceremony', 'Physics Auction', 'Closing Ceremony', 'Prize Distribution']
+    eventsHosted: ['Opening Ceremony', 'Physics Auction', 'Cultural Fest', 'Closing Ceremony', 'Prize Distribution']
   },
   {
     id: 'loc-parade-lane',

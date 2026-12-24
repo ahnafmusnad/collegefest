@@ -5,6 +5,7 @@ import {
   resolveSegmentGroup,
   segmentHostLabel,
   SEGMENT_GROUP_META,
+  isTimeTba,
   timeLabel,
   TIME_TBA_TITLE,
   UNASSIGNED_HOST_LABEL,
@@ -165,8 +166,8 @@ const GroupFrameCard: React.FC<{
 
                   <span className="shrink-0 text-right">
                     <span
-                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
-                      title={TIME_TBA_TITLE}
+                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums whitespace-nowrap"
+                      title={isTimeTba(seg.time) ? TIME_TBA_TITLE : undefined}
                     >
                       <Clock className="h-3 w-3 text-[#5bc9d6]" />
                       {timeLabel(seg.time)}
@@ -201,8 +202,8 @@ const GroupFrameCard: React.FC<{
 
                   <span className="shrink-0 text-right">
                     <span
-                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums"
-                      title={TIME_TBA_TITLE}
+                      className="flex items-center justify-end gap-1 font-cinzel text-[9px] sm:text-[10px] font-bold text-gold-2 tabular-nums whitespace-nowrap"
+                      title={isTimeTba(seg.time) ? TIME_TBA_TITLE : undefined}
                     >
                       <Clock className="h-3 w-3 text-[#d9a85b]" />
                       {timeLabel(seg.time)}

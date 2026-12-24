@@ -107,6 +107,11 @@ const mergeStoredContent = (stored: unknown): SiteContent => {
   if (!stored || typeof stored !== 'object' || !('scheduleRebuildMigrationDone' in stored)) {
     merged.scheduleRebuildMigrationDone = false;
   }
+  // Announced hours: a snapshot saved while every slot still read "TBA" must
+  // not inherit the factory's marker, or it would keep the empty timetable.
+  if (!stored || typeof stored !== 'object' || !('scheduleTimesAnnouncedMigrationDone' in stored)) {
+    merged.scheduleTimesAnnouncedMigrationDone = false;
+  }
   if (!stored || typeof stored !== 'object' || !('chessFormatV2MigrationDone' in stored)) {
     merged.chessFormatV2MigrationDone = false;
   }

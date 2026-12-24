@@ -93,14 +93,14 @@ export default function ScheduleSection({ draft, patch }: SectionProps) {
                 Events on this day
               </span>
               <p className="mb-2 text-[11px] leading-snug text-ash">
-                Times are unannounced — leave each one as “TBA”. The public schedule shows “TBA”
-                until a real time is typed in here.
+                Type each time exactly as it should read on the public schedule (for example
+                “9:30–11:00 AM”). A slot still marked “TBA” prints as “To be announced”.
               </p>
               <div className="space-y-2">
                 {day.events.map((evt, j) => (
                   <div key={j} className="grid gap-2 rounded-lg border border-iron bg-ink p-2 lg:grid-cols-[92px_2fr_1fr_1fr_auto]">
                     <input className="rounded-md border border-iron bg-ink-2 px-3 py-2 text-sm text-bone outline-none focus:border-crimson-2"
-                      aria-label="Time" title="To be announced — type a real time once it is fixed" placeholder="TBA" value={evt.time}
+                      aria-label="Time" title="Time as shown on the public schedule" placeholder="e.g. 9:30–11:00 AM" value={evt.time}
                       onChange={(e) => setDay(i, (d) => { d.events[j].time = e.target.value; })} />
                     <input className="rounded-md border border-iron bg-ink-2 px-3 py-2 text-sm text-bone outline-none focus:border-crimson-2"
                       aria-label="Event title" placeholder="Event" value={evt.title}
