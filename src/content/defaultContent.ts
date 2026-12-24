@@ -361,6 +361,8 @@ export interface SiteContent {
   platinumSponsorOrderMigrationDone?: boolean;
   /** Marks the one-time backfill of Jamuna Oil in the Gold tier. */
   jamunaGoldSponsorMigrationDone?: boolean;
+  /** Marks the one-time backfill of the expanded core adjudicator roster. */
+  adjudicatorRosterMigrationDone?: boolean;
   meta: MetaContent;
   socials: SocialLink[];
   houses: ClubHouse[];
@@ -470,6 +472,7 @@ export function buildDefaultContent(): SiteContent {
     sponsorBrandsMigrationDone: true,
     platinumSponsorOrderMigrationDone: true,
     jamunaGoldSponsorMigrationDone: true,
+    adjudicatorRosterMigrationDone: true,
     meta: { ...FEST_METADATA },
     socials: SOCIAL_LINKS.map((s) => ({ name: s.name, url: s.url, icon: s.icon })),
     houses: structuredClone(FOUR_HOUSES),
@@ -736,6 +739,20 @@ export function normalizeContent(doc: SiteContent): SiteContent {
     member.name?.trim() || member.institution?.trim() || member.image?.trim() ||
     member.achievements?.some((achievement) => achievement.trim())
   );
+  // Existing published snapshots replace the adjudicator array wholesale, so
+  // backfill the expanded core roster into older saved content once. Profiles
+  // already present keep their published values (admin edits win); only
+  // missing factory profiles are appended, in factory order. The marker then
+  // persists with the next publish, so later deletions are respected.
+  if (!out.adjudicatorRosterMigrationDone) {
+    const knownIds = new Set(out.adjudicators.map((member) => member?.id));
+    for (const factoryMember of DEFAULT_ADJUDICATORS) {
+      if (!knownIds.has(factoryMember.id)) {
+        out.adjudicators.push(structuredClone(factoryMember));
+      }
+    }
+    out.adjudicatorRosterMigrationDone = true;
+  }
   out.adjudicators = out.adjudicators.map(member => member.id === 'adjudicator-1' && member.name.trim() === 'ZH Masud' && !member.image?.trim() ? { ...member, image: '/images/adjudicators/zh-masud.webp' } : member);
   if (typeof out.adjudicatorsEnabled !== 'boolean') out.adjudicatorsEnabled = true;
   // Special Guests were introduced after launch — older snapshots receive the

@@ -56,7 +56,7 @@ test('migrates old published segments once and respects later edits', () => {
 
 test('adjudicator panel supports a variable number of profiles and a visibility setting', () => {
   const doc = buildDefaultContent();
-  assert.equal(doc.adjudicators.length, 1);
+  assert.equal(doc.adjudicators.length, 13);
   assert.equal(doc.adjudicatorsEnabled, true);
   assert.equal(doc.adjudicators[0].name, 'ZH Masud');
   assert.equal(doc.adjudicators[0].achievements.length, 5);
@@ -64,11 +64,44 @@ test('adjudicator panel supports a variable number of profiles and a visibility 
   doc.adjudicators.push({ id: 'old-placeholder', name: '', institution: '', image: '', achievements: [] });
   doc.adjudicatorsEnabled = false;
   const updated = normalizeContent(doc);
-  assert.equal(updated.adjudicators.length, 2);
-  assert.equal(updated.adjudicators[1].name, 'A new adjudicator');
+  assert.equal(updated.adjudicators.length, 14);
+  assert.equal(updated.adjudicators.find((m) => m.id === 'new')?.name, 'A new adjudicator');
   assert.equal(updated.adjudicatorsEnabled, false);
   updated.adjudicators = [];
   assert.equal(normalizeContent(updated).adjudicators.length, 0);
+});
+
+test('expanded adjudicator roster backfills older published snapshots once', () => {
+  const doc = buildDefaultContent();
+  doc.adjudicatorRosterMigrationDone = false;
+  // Simulate the pre-expansion published snapshot: only ZH Masud, with
+  // committee-edited fields that must win over the factory profile.
+  doc.adjudicators = [{
+    id: 'adjudicator-1',
+    name: 'ZH Masud',
+    institution: 'Edited Institution',
+    image: 'https://example.com/custom.jpg',
+    achievements: ['A custom achievement'],
+  }];
+  const migrated = normalizeContent(doc);
+  assert.equal(migrated.adjudicators.length, 13);
+  assert.equal(migrated.adjudicators[0].institution, 'Edited Institution');
+  assert.equal(migrated.adjudicators[0].image, 'https://example.com/custom.jpg');
+  assert.deepEqual(migrated.adjudicators[0].achievements, ['A custom achievement']);
+  assert.equal(migrated.adjudicators[1].name, 'Shafayet Maruf');
+  assert.equal(migrated.adjudicators.at(-1).name, 'Erfan Apurbo');
+  assert.equal(migrated.adjudicatorRosterMigrationDone, true);
+  // Later deletions are respected once the marker has been set.
+  migrated.adjudicators = migrated.adjudicators.filter((m) => m.id !== 'adjudicator-2');
+  const again = normalizeContent(migrated);
+  assert.equal(again.adjudicators.length, 12);
+  assert.equal(again.adjudicators.some((m) => m.id === 'adjudicator-2'), false);
+
+  // A snapshot with no adjudicators at all receives the full factory roster.
+  const empty = buildDefaultContent();
+  empty.adjudicatorRosterMigrationDone = false;
+  empty.adjudicators = [];
+  assert.equal(normalizeContent(empty).adjudicators.length, 13);
 });
 
 test('existing Masud profile gains the supplied portrait without overwriting a custom one', () => {
